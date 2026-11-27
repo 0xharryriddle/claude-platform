@@ -1,0 +1,692 @@
+<title>Sổ tay Claude Platform</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (wide screens), one reading column ~72ch; problem entries as 4-row spec cards. */
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --fg:#1b2129; --muted:#5a6573; --line:#d9dee5;
+  --accent:#0b6e69; --accent-soft:#e1f0ee; --warn:#a15c07; --warn-soft:#fbefdc; --bad:#b42318; --bad-soft:#fde8e6; --ok:#2f7d32;
+  --code-bg:#eef1f4;
+  --f-display:"Be Vietnam Pro",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1317; --surface:#161b21; --fg:#e4e8ed; --muted:#97a2ae; --line:#2a323b;
+  --accent:#4fc1b8; --accent-soft:#12302e; --warn:#e9a54b; --warn-soft:#33240f; --bad:#f2786d; --bad-soft:#3a1714; --ok:#7cc47f;
+  --code-bg:#1c232b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1317; --surface:#161b21; --fg:#e4e8ed; --muted:#97a2ae; --line:#2a323b;
+  --accent:#4fc1b8; --accent-soft:#12302e; --warn:#e9a54b; --warn-soft:#33240f; --bad:#f2786d; --bad-soft:#3a1714; --ok:#7cc47f;
+  --code-bg:#1c232b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 4rem}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px}
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;max-height:100vh;overflow:auto;padding-block:2rem;font-size:.86rem}
+nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:.22rem 0 .22rem .7rem;border-left:2px solid var(--line)}
+nav.toc a:hover,nav.toc a:focus-visible{color:var(--accent);border-left-color:var(--accent);outline:none}
+nav.toc .grp{margin-top:.9rem;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+main{min-width:0;padding-block:2.5rem}
+main > *{max-width:78ch}
+main > .wide{max-width:none}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.25;text-wrap:balance}
+h1{font-size:2.3rem;font-weight:800;margin:.2rem 0 1rem}
+h2{font-size:1.6rem;font-weight:800;margin:3.6rem 0 1rem;padding-top:1rem;border-top:1px solid var(--line)}
+h3{font-size:1.18rem;font-weight:700;margin:2.2rem 0 .6rem}
+h4{font-size:1rem;font-weight:700;margin:1.4rem 0 .4rem}
+.eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted)}
+p{margin:.6rem 0}
+a{color:var(--accent)}
+code,kbd{font-family:var(--f-mono);font-size:.86em;background:var(--code-bg);padding:.08em .35em;border-radius:4px}
+pre{font-family:var(--f-mono);font-size:.82rem;line-height:1.5;background:var(--code-bg);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+pre.mermaid{background:var(--surface);border:1px solid var(--line);text-align:center}
+ul,ol{padding-left:1.3rem}
+li{margin:.25rem 0}
+.tbl{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;vertical-align:top;padding:.55rem .7rem;border-bottom:1px solid var(--line)}
+th{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td{font-variant-numeric:tabular-nums}
+.note{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:.9rem 1.1rem;margin:1.2rem 0}
+.note.warn{background:var(--warn-soft);border-color:transparent}
+.note.key{background:var(--accent-soft);border-color:transparent}
+.note b.lbl{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:.25rem}
+.principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:1rem 0}
+.principles div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.9rem 1rem}
+.principles h4{margin:0 0 .3rem}
+.principles p{margin:0;font-size:.92rem;color:var(--muted)}
+.prob{border:1px solid var(--line);background:var(--surface);border-radius:10px;margin:14px 0;overflow:hidden}
+.prob header{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;padding:.75rem 1rem;border-bottom:1px solid var(--line)}
+.prob header h4{margin:0;flex:1 1 280px}
+.chip{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;padding:.12rem .5rem;border-radius:999px;white-space:nowrap}
+.chip.met{background:var(--accent-soft);color:var(--accent)}
+.chip.will{background:var(--warn-soft);color:var(--warn)}
+.chip.fix{background:var(--bad-soft);color:var(--bad)}
+.chip.layer{border:1px solid var(--line);color:var(--muted)}
+.prob dl{margin:0;display:grid;grid-template-columns:130px minmax(0,1fr)}
+.prob dt,.prob dd{padding:.5rem 1rem;border-bottom:1px solid var(--line);margin:0}
+.prob dt{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:.65rem}
+.prob dl > :nth-last-child(-n+2){border-bottom:0}
+.math{font-family:var(--f-mono);background:var(--code-bg);padding:.6rem .9rem;border-radius:6px;overflow-x:auto;white-space:nowrap}
+@media (max-width:900px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:0}
+  nav.toc{position:static;max-height:none;border-bottom:1px solid var(--line);padding-block:1.5rem 1rem;columns:2;column-gap:20px}
+  nav.toc .grp{break-after:avoid}
+  h1{font-size:1.8rem}
+}
+@media (max-width:520px){
+  nav.toc{columns:1}
+  .prob dl{grid-template-columns:minmax(0,1fr)}
+  .prob dt{border-bottom:0;padding-bottom:0}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+</style>
+
+<div class="wrap">
+<nav class="toc" aria-label="Mục lục">
+  <div class="grp">Nền tảng</div>
+  <a href="#doc-nay">Đọc tài liệu này thế nào</a>
+  <a href="#bai-toan">1. Bài toán và ràng buộc</a>
+  <a href="#vat-ly">2. Vật lý của LLM serving</a>
+  <a href="#nguyen-tac">3. Nguyên tắc thiết kế</a>
+  <div class="grp">Kiến trúc tổng thể</div>
+  <a href="#tong-the">4. Bức tranh 3 tầng</a>
+  <a href="#layer1">5. Layer 1 và Edge</a>
+  <a href="#layer2a">6. Layer 2A: Messages API</a>
+  <a href="#layer2b">7. Layer 2B: Managed Agents</a>
+  <a href="#layer3">8. Layer 3: Inference</a>
+  <a href="#luong">9. Hai luồng end-to-end</a>
+  <a href="#backpressure">10. Backpressure xuyên tầng</a>
+  <a href="#hieu-chinh">11. Hiệu chỉnh tài liệu gốc</a>
+  <div class="grp">Bản mô phỏng Layer 3</div>
+  <a href="#mini">12. Topology bản mini</a>
+  <a href="#kv">13. Bộ nhớ KV và prefix cache</a>
+  <a href="#scheduler">14. Scheduler</a>
+  <a href="#prefill">15. Remote prefill</a>
+  <a href="#kernel">16. Kernel A và B</a>
+  <a href="#thi-nghiem">17. Benchmark và thí nghiệm</a>
+  <div class="grp">Sổ tay vấn đề</div>
+  <a href="#van-de-da-gap">18. Đã gặp khi thiết kế</a>
+  <a href="#van-de-l3">19. Sẽ gặp ở Layer 3</a>
+  <a href="#van-de-l2a">20. Sẽ gặp ở Edge và 2A</a>
+  <a href="#van-de-l2b">21. Sẽ gặp ở 2B</a>
+  <a href="#van-de-chung">22. Vấn đề xuyên suốt</a>
+  <div class="grp">Tổng kết</div>
+  <a href="#bai-hoc">23. Checklist khi tự design</a>
+  <a href="#lo-trinh">24. Lộ trình</a>
+  <a href="#thuat-ngu">25. Thuật ngữ</a>
+</nav>
+
+<main>
+<div class="eyebrow">anthropic/ · tài liệu học tập · 2026-11-28</div>
+<h1>Sổ tay Claude Platform</h1>
+<p class="lede">Giải thích toàn bộ kiến trúc nền tảng AI 3 tầng mà dự án đang mô phỏng: vì sao mỗi thành phần tồn tại, nó đánh đổi điều gì, nó sẽ hỏng ra sao và cách sửa. Phần sau đi sâu vào Layer 3 (inference) đúng như spec và plan đã chốt.</p>
+
+<h2 id="doc-nay">Đọc tài liệu này thế nào</h2>
+<p>Tài liệu có 4 phần. Phần <b>Nền tảng</b> giải thích vì sao phục vụ LLM khác hẳn web thông thường. Phần <b>Kiến trúc tổng thể</b> đi qua từng tầng trong bản thiết kế gốc của bạn. Phần <b>Bản mô phỏng Layer 3</b> là những gì mình sắp code. Phần <b>Sổ tay vấn đề</b> gom mọi vấn đề đã gặp và sẽ gặp, mỗi vấn đề có nguyên nhân, cách giải và chỗ nó xuất hiện trong project.</p>
+<div class="note warn"><b class="lbl">Độ tin cậy của nguồn</b>
+Anthropic không công khai chi tiết bên trong hạ tầng của họ. Bản thiết kế gốc được dựng từ một bài nói chuyện (Rust thay Python, Go cho agent harness, giảm CPU còn 1/3) cộng với các pattern chuẩn ngành. Những con số trong bài nói chưa được kiểm chứng độc lập. Hãy xem đây là <b>một kiến trúc hợp lý cho bài toán</b>, không phải bản sao của hệ thống thật. Khi một điểm trong tài liệu gốc chưa chính xác về mặt kỹ thuật, mục 11 sẽ ghi rõ.</div>
+
+<h2 id="bai-toan">1. Bài toán và năm ràng buộc</h2>
+<p>Một web service điển hình nhận request, đọc database, trả JSON trong vài chục mili-giây. Phục vụ LLM thì khác ở mọi chiều:</p>
+<div class="tbl"><table>
+<thead><tr><th>Chiều</th><th>Web/REST thông thường</th><th>LLM serving</th><th>Hệ quả thiết kế</th></tr></thead>
+<tbody>
+<tr><td>Thời gian sống request</td><td>10–200 ms</td><td>Vài giây tới 60 phút (stream)</td><td>Deploy, load balancing, retry đều phải tính tới kết nối dài</td></tr>
+<tr><td>Chi phí mỗi request</td><td>Gần như đồng đều</td><td>Chênh nhau hàng nghìn lần (10 token vs 200k token)</td><td>Rate limit theo token, không theo request; cân bằng tải theo tải thật, không theo số request</td></tr>
+<tr><td>Trạng thái</td><td>Nằm trong DB</td><td>KV-cache nằm trong bộ nhớ GPU, rất đắt, không bền</td><td>Định tuyến theo nơi đang giữ cache</td></tr>
+<tr><td>Tài nguyên khan hiếm</td><td>CPU/RAM rẻ, co giãn được</td><td>Accelerator có hạn theo vùng, không mua thêm ngay được</td><td>Mỗi chu kỳ CPU ở tầng điều phối cũng phải tối ưu</td></tr>
+<tr><td>Mã thực thi</td><td>Do mình viết</td><td>Agent sinh và chạy code không đáng tin</td><td>Sandbox không giữ secret, egress đi qua proxy</td></tr>
+</tbody></table></div>
+<p>Năm ràng buộc phi chức năng trong tài liệu gốc đều xuất phát từ bảng trên: stream dài, phần cứng giới hạn, tách stateless khỏi durable state, zero-trust cho code của agent, và kỹ sư không được đọc nội dung khách hàng.</p>
+
+<h2 id="vat-ly">2. Vật lý của LLM serving</h2>
+<p>Phần này quan trọng nhất để hiểu vì sao Layer 3 trông như vậy. Mọi quyết định ở đó đều suy ra từ hai sự thật vật lý.</p>
+<h3>Sự thật 1: Prefill và decode là hai loại công việc khác nhau</h3>
+<ul>
+<li><b>Prefill</b> xử lý toàn bộ prompt cùng lúc. N token đi qua model trong một lần forward, nên đây là phép nhân ma trận lớn: <b>giới hạn bởi tốc độ tính toán</b> (compute-bound). Chi phí xấp xỉ <code>2 × số_tham_số × số_token</code> FLOP.</li>
+<li><b>Decode</b> sinh mỗi lần một token. Để sinh 1 token, phần cứng phải đọc <b>toàn bộ trọng số</b> model từ bộ nhớ, cộng toàn bộ KV-cache của sequence đó, chỉ để làm một lượng tính toán rất nhỏ: <b>giới hạn bởi băng thông bộ nhớ</b> (memory-bound).</li>
+</ul>
+<div class="note key"><b class="lbl">Ví dụ bằng số trên máy của bạn (ước lượng)</b>
+SmolLM2-135M ở f32 nặng khoảng 540 MB. RAM laptop có băng thông chừng 20–40 GB/s. Mỗi bước decode phải đọc 540 MB, nên mất khoảng 15–25 ms, tức <b>40–60 token/giây với batch 1</b>. Nếu ghép 32 sequence vào một bước, trọng số vẫn chỉ đọc một lần, phần tính toán tăng 32 lần nhưng vẫn rẻ, nên throughput tăng gần 32 lần trong khi mỗi bước chậm hơn không đáng kể. <b>Đây là lý do continuous batching tồn tại.</b></div>
+<p>Hệ quả: nếu chạy prefill và decode chung một máy, một prompt dài 100k token đang prefill sẽ chặn mọi sequence đang decode trên máy đó, làm TPOT (thời gian mỗi token) tăng vọt. Đây là lý do có <b>chunked prefill</b> (chia nhỏ prefill để xen kẽ với decode) và <b>disaggregation</b> (tách prefill sang cụm máy riêng).</p>
+<h3>Sự thật 2: KV-cache vừa đắt vừa đáng giữ</h3>
+<p>Mỗi token đã xử lý để lại các vector Key và Value ở mỗi layer. Với model của mình:</p>
+<div class="math">KV mỗi token = 2 (K,V) × 30 layer × 3 kv_head × 64 head_dim × 4 byte = 46 080 byte ≈ 45 KB</div>
+<p>Một prompt 8k token cần khoảng 360 MB KV. Với model lớn cỡ production, con số này lên tới hàng GB mỗi request. Nhưng tính lại KV cho một prefix đã thấy thì tốn cả một lần prefill. Nếu 1000 request cùng mở đầu bằng một system prompt 4k token, giữ lại KV của prefix đó tiết kiệm 4 triệu token prefill. Vì thế: <b>prefix caching</b>, <b>định tuyến theo cache</b>, và <b>client sắp xếp payload từ bất biến tới biến đổi</b> để tối đa hoá phần prefix trùng.</p>
+<h3>Sự thật 3: Bộ nhớ bị phân mảnh nếu cấp liền khối</h3>
+<p>Nếu cấp cho mỗi sequence một vùng liền mạch đủ cho <code>max_tokens</code>, phần lớn bộ nhớ sẽ bị đặt trước mà không dùng. PagedAttention mượn ý tưởng phân trang của hệ điều hành: chia KV thành các khối cố định (16 token), mỗi sequence giữ một <b>block table</b> ánh xạ vị trí logic sang khối vật lý. Phân mảnh ngoài biến mất, phân mảnh trong tối đa 15 token mỗi sequence, và các sequence có thể <b>chia sẻ khối</b> của prefix chung.</p>
+
+<h2 id="nguyen-tac">3. Bảy nguyên tắc thiết kế xuyên suốt</h2>
+<p>Đây là phần kiến thức chuyển được sang mọi hệ thống khác. Mỗi nguyên tắc xuất hiện nhiều lần trong kiến trúc.</p>
+<div class="principles">
+<div><h4>Tách stateless khỏi stateful</h4><p>Lõi API không giữ trạng thái phiên nên nhân bản ngang tuỳ ý. Trạng thái bền (lịch sử agent, billing) dồn vào vài chỗ được thiết kế riêng cho việc đó.</p></div>
+<div><h4>Tách control plane khỏi data plane</h4><p>Bộ não ra quyết định (agent loop, router) tách khỏi nơi thực thi nặng (sandbox, GPU). Mỗi bên co giãn và hỏng độc lập.</p></div>
+<div><h4>Gợi ý khác sự thật</h4><p>Index cache ở gateway, cache rate limit cục bộ đều chỉ là gợi ý. Sai thì chậm hơn chứ không sai kết quả. Nguồn sự thật luôn nằm ở nơi sở hữu dữ liệu.</p></div>
+<div><h4>Ai sở hữu tài nguyên thì người đó cấp và thu hồi</h4><p>Decode node tự cấp khối rồi mới gọi prefill, nên không có khối mồ côi. Cùng ý tưởng: ai mở kết nối thì người đó đóng.</p></div>
+<div><h4>Backpressure từ đầu tới cuối</h4><p>Mọi hàng đợi phải có giới hạn. Khi bên nhận chậm, tín hiệu phải lan ngược về tận nguồn sản xuất, không được tích lại ở giữa.</p></div>
+<div><h4>Idempotency cho mọi thứ có thể thử lại</h4><p>Mạng sẽ đứt, client sẽ retry. Billing, tool call, request đều cần khoá idempotency để thử lại không gây tác dụng phụ hai lần.</p></div>
+<div><h4>Đo trước khi viết lại</h4><p>"Viết lại bằng Rust/C++" chỉ đáng ở đúng chỗ overhead chiếm phần lớn thời gian. Project này được thiết kế để tự đo điều đó.</p></div>
+</div>
+
+<h2 id="tong-the">4. Bức tranh 3 tầng</h2>
+<p>Nguyên lý bao trùm là <b>unified dogfooding</b>: ứng dụng nội bộ (Claude web, desktop, Code) và khách hàng API đi qua cùng một đường ống. Lợi ích: mọi tối ưu và mọi lỗi đều được chính sản phẩm của mình phát hiện trước khách hàng.</p>
+<pre class="mermaid wide">
+flowchart TB
+  subgraph L1["Layer 1: Client và Edge"]
+    C1["Claude Web / Desktop"] --> EDGE
+    C2["Claude Code"] --> EDGE
+    C3["SDK doanh nghiệp"] --> EDGE
+    EDGE["Anycast → L4 Maglev → L7 Gateway"]
+  end
+  subgraph L2A["Layer 2A: Messages API (Rust)"]
+    FD["Front-door / Shadow"] --> AUTH["Auth + Rate limit 2 tầng"]
+    AUTH --> TOK["Tokenizer"] --> SAFE["Safety"] --> STREAM["Stream + Billing"]
+  end
+  subgraph L2B["Layer 2B: Managed Agents (Go)"]
+    AG["Durable Agent Server"] --> LOG["Session event log"]
+    AG --> SB["Sandbox microVM"] --> EG["Egress proxy + Vault"]
+  end
+  subgraph L3["Layer 3: Inference"]
+    GW["Prefix-aware router"] --> PF["Prefill cluster"]
+    GW --> DC["Decode cluster"]
+    PF -- "KV transfer" --> DC
+  end
+  EDGE --> FD
+  AG -- "gọi như một client" --> AUTH
+  STREAM -- "gRPC token IDs" --> GW
+</pre>
+<p>Đọc sơ đồ theo chiều dọc: tầng càng thấp càng gần phần cứng đắt tiền và càng khó co giãn. Vì vậy các tầng trên có nhiệm vụ <b>bảo vệ</b> tầng dưới: lọc request không hợp lệ, giới hạn tốc độ, gom ngữ cảnh sao cho tầng dưới tận dụng được cache.</p>
+
+<h2 id="layer1">5. Layer 1 và Edge</h2>
+<h3>Client là stateless context builder</h3>
+<p>Client giữ cây hội thoại và gửi lại toàn bộ ngữ cảnh mỗi lượt. Server không giữ phiên, nên bất kỳ node nào cũng phục vụ được lượt tiếp theo. Cái giá là payload lớn, nhưng prefix cache ở Layer 3 bù lại: phần lặp lại không phải tính lại.</p>
+<p>Thứ tự payload quyết định tỉ lệ trúng cache:</p>
+<div class="math">[System prompt] ‖ [Tool schemas] ‖ [Tài liệu tĩnh] ‖ [Lịch sử chat] ‖ [Lượt mới]</div>
+<p>Chỉ cần đổi một ký tự ở đầu, toàn bộ chuỗi hash phía sau thay đổi và cache trượt hết. Đây là lý do không nên chèn timestamp hay thứ thay đổi theo request vào system prompt.</p>
+<h3>L4: Anycast, ECMP, consistent hashing, DSR</h3>
+<ul>
+<li><b>BGP Anycast:</b> nhiều PoP quảng bá cùng một IP; router internet tự đưa gói tin tới PoP gần nhất.</li>
+<li><b>ECMP:</b> trong một PoP, router chia gói tin cho nhiều máy L4 theo hash của 5-tuple.</li>
+<li><b>Consistent hashing (Maglev):</b> mọi máy L4 dùng chung một bảng tra, nên gói tin của cùng một kết nối luôn tới cùng một L7 dù đi qua máy L4 nào. Khi thêm hoặc bớt một backend, chỉ khoảng 1/N kết nối bị ánh xạ lại. Với stream kéo dài 60 phút, điều này là bắt buộc.</li>
+<li><b>DSR:</b> chiều về đi thẳng từ backend ra client, không quay qua L4. Chiều về của LLM (token) nhỏ nhưng kéo dài; DSR giữ L4 nhẹ.</li>
+</ul>
+<h3>L7: P2C và draining</h3>
+<ul>
+<li><b>Power of Two Choices:</b> chọn ngẫu nhiên 2 backend, gửi vào cái nhẹ hơn (theo số stream đang mở và CPU). Round-robin thất bại vì chi phí request chênh nhau hàng nghìn lần. Chọn "nhẹ nhất trong tất cả" thì mọi gateway cùng dồn vào một máy (herd effect). P2C cho kết quả gần tối ưu mà không có hiệu ứng bầy đàn.</li>
+<li><b>Graceful draining:</b> khi deploy, gửi HTTP/2 <code>GOAWAY</code> để client mở kết nối mới cho lượt sau, còn stream đang chạy được phép hoàn tất trong cửa sổ tới 60 phút.</li>
+</ul>
+
+<h2 id="layer2a">6. Layer 2A: Core Messages API</h2>
+<h3>Migration front-door và shadow traffic</h3>
+<p>Chiến lược "Great Leap": dựng hệ thống Rust song song với Python cũ. Front-door trả kết quả từ nhánh chính, và sao chép request vào một <b>ring buffer có giới hạn</b> để chạy ngầm ở nhánh kia. Buffer đầy thì bỏ gói shadow, khách hàng thật không bị ảnh hưởng.</p>
+<p>Điểm tinh tế là <b>so sánh mà không đọc dữ liệu</b>: tính <code>SHA-256(token_ids)</code> ngay tại ranh giới trước khi xuống Layer 3. Nếu hash của hai nhánh khớp, mọi bước tiền xử lý (auth, template, tool parsing, tokenizer) cho cùng kết quả. So ở ranh giới đầu vào là đúng chỗ, vì đầu ra của model không tất định khi temperature lớn hơn 0.</p>
+<h3>Rate limiter hai tầng</h3>
+<ul>
+<li><b>Tầng 1, cache cục bộ:</b> chặn trong vài micro-giây các key đã biết là hết hạn mức. Chấp nhận vượt nhẹ một chút do cache trễ.</li>
+<li><b>Tầng 2, Redis + Lua:</b> script nguyên tử giữ trước <code>T_est = T_input + T_max_output</code>. Khi stream kết thúc, hoàn trả phần chưa dùng.</li>
+<li>Phải giới hạn trên nhiều chiều: RPM, input TPM, output TPM, và token đọc từ cache (rẻ hơn).</li>
+</ul>
+<h3>Tokenizer, safety, stream, billing</h3>
+<ul>
+<li><b>Tokenizer lock-free:</b> bảng từ vựng là bộ nhớ chỉ đọc dùng chung giữa các thread, nên không cần khoá.</li>
+<li><b>Safety:</b> phân loại đầu vào song song với tokenize; đầu ra quét theo cửa sổ trượt W token.</li>
+<li><b>Stream:</b> mỗi kết nối SSE trên tokio chỉ tốn vài KB, nên một node giữ được hàng chục nghìn stream.</li>
+<li><b>Billing:</b> sự kiện gắn <code>request_uuid</code> đẩy vào hàng đợi bền; sổ cái ghi idempotent nên retry không tính tiền hai lần.</li>
+</ul>
+
+<h2 id="layer2b">7. Layer 2B: Managed Agents</h2>
+<p>Ý tưởng chính: <b>bộ não không sống trong sandbox</b>. Agent loop chạy trên server bền (Go). Sandbox chỉ được gắn vào khi cần chạy lệnh, rồi thu hồi.</p>
+<ul>
+<li><b>Durable agent server:</b> máy trạng thái của agent. Gọi Messages API qua mạng nội bộ, không phải chờ container khởi động.</li>
+<li><b>Session event log (append-only):</b> mỗi bước được ghi thành sự kiện có <code>seq_id</code>. Worker thay thế đọc lại log từ checkpoint gần nhất để chạy tiếp. Đây là event sourcing.</li>
+<li><b>Sandbox pool:</b> microVM khởi động sẵn (warm pool) để giảm độ trễ cold start.</li>
+<li><b>Egress proxy + Vault:</b> sandbox không có secret nào. Mọi request ra ngoài đi qua proxy; proxy xác minh danh tính ngắn hạn của sandbox (SPIFFE), kiểm allowlist, rồi mới tiêm OAuth token thật vào header. Code độc hại trong sandbox không thể đọc được secret vì secret chưa bao giờ ở đó.</li>
+</ul>
+
+<h2 id="layer3">8. Layer 3: Inference và accelerator</h2>
+<ul>
+<li><b>KV-aware prefix router:</b> chia token thành khối, tính chuỗi hash, tra xem node nào giữ prefix dài nhất, rồi chấm điểm <code>α·T_saved − β·T_queue</code>. Thiếu vế β thì mọi request có system prompt phổ biến dồn hết vào một node.</li>
+<li><b>Prefill cluster:</b> máy tối ưu cho tính toán, sinh KV rồi chuyển qua RDMA/NVLink.</li>
+<li><b>Decode cluster:</b> máy tối ưu cho băng thông bộ nhớ, chạy PagedAttention và continuous batching.</li>
+<li><b>KV pool phân tầng:</b> HBM → DRAM → SSD. Khối nóng ở HBM, khối nguội đẩy xuống tầng rẻ hơn thay vì xoá.</li>
+</ul>
+
+<h2 id="luong">9. Hai luồng end-to-end</h2>
+<h3>Luồng A: suy luận streaming</h3>
+<pre class="mermaid wide">
+sequenceDiagram
+  participant C as Client
+  participant E as Edge L4/L7
+  participant A as Rust API (2A)
+  participant G as Inference GW
+  participant D as Decode node
+  C->>E: POST /messages (payload sắp theo prefix)
+  E->>A: P2C chọn node
+  A->>A: Auth, giữ hạn mức (Redis Lua)
+  A->>A: Tokenize, safety đầu vào
+  A->>G: gRPC token_ids
+  G->>G: Hash khối, tra index, chấm điểm
+  G->>D: Generate (kèm prefill_addr nếu cần)
+  loop từng token
+    D-->>A: token_id
+    A-->>C: SSE content_block_delta (qua safety window)
+  end
+  D-->>A: Finish(cached_tokens, output_tokens)
+  A->>A: Hoàn trả hạn mức, đẩy billing event
+  A-->>C: message_stop
+</pre>
+<h3>Luồng B: agent gọi tool với secret tiêm lúc cần</h3>
+<pre class="mermaid wide">
+sequenceDiagram
+  participant S as Durable Server
+  participant L as Event log
+  participant X as Sandbox
+  participant P as Egress proxy
+  participant V as Vault
+  S->>L: Ghi bước (seq 41)
+  S->>S: Gọi Messages API → tool_use
+  S->>X: Nhận VM từ warm pool, chạy lệnh (kèm SVID)
+  X->>P: HTTPS tới api.github.com (không có key)
+  P->>P: Kiểm allowlist + danh tính
+  P->>V: Lấy token cho session này
+  V-->>P: OAuth token
+  P->>P: Tiêm header, chuyển tiếp
+  P-->>X: Response
+  X-->>S: stdout / artifact
+  S->>L: Ghi checkpoint (seq 42)
+  S->>X: Huỷ hoặc tái chế VM
+</pre>
+
+<h2 id="backpressure">10. Backpressure xuyên tầng</h2>
+<p>GPU sinh token nhanh hơn mạng của người dùng di động rất nhiều. Nếu không có backpressure, token tích lại trong buffer ở một tầng nào đó cho tới khi hết RAM.</p>
+<pre class="mermaid wide">
+flowchart RL
+  C["Client đọc chậm"] -- "TCP window = 0" --> L7["L7 dừng ghi SSE"]
+  L7 -- "ngừng WINDOW_UPDATE HTTP/2" --> API["Rust API: mpsc bounded đầy"]
+  API -- "ngừng poll_next trên gRPC" --> SCH["Scheduler: đưa seq vào paused"]
+  SCH -- "giữ KV, nhường compute" --> GPU["Batch tiếp tục với seq khác"]
+</pre>
+<p>Mắt xích then chốt là cuối chuỗi: scheduler <b>không xoá</b> KV của sequence bị dừng, chỉ không đưa nó vào batch. Vì vậy nó tiếp tục ngay khi client đọc kịp, không phải prefill lại. Đổi lại, một sequence bị dừng vẫn chiếm bộ nhớ, và đó là một lỗ hổng (xem mục 19, vấn đề "slowloris cho LLM").</p>
+
+<h2 id="hieu-chinh">11. Hiệu chỉnh một số điểm trong tài liệu gốc</h2>
+<p>Bản thiết kế gốc nhìn chung hợp lý. Dưới đây là những chỗ nên hiểu chính xác hơn để không mang kiến thức sai vào phỏng vấn hay công việc.</p>
+<div class="tbl"><table>
+<thead><tr><th>Tài liệu gốc nói</th><th>Chính xác hơn</th></tr></thead>
+<tbody>
+<tr><td>"BGP rút tuyến trong vài mili-giây"</td><td>BGP hội tụ thường mất vài giây. Đạt dưới một giây cần BFD phát hiện lỗi nhanh. Trong lúc đó vẫn có một số gói tin bị mất.</td></tr>
+<tr><td>Client reconnect kèm <code>Idempotency-Key</code> để "mô hình viết tiếp từ điểm ngắt"</td><td>Idempotency key chống xử lý và tính tiền hai lần, không giúp model viết tiếp. Muốn viết tiếp phải gửi phần đã nhận làm assistant prefill trong request mới. Kết quả sẽ không giống hệt bản gốc nếu sampling có temperature.</td></tr>
+<tr><td>Consistent hashing trên 5-tuple cho cả HTTP/3 QUIC</td><td>QUIC hỗ trợ connection migration: khi điện thoại đổi mạng, IP và port thay đổi nhưng kết nối vẫn sống. Hash theo 5-tuple sẽ đưa gói tin tới sai máy. Load balancer phải định tuyến theo QUIC Connection ID.</td></tr>
+<tr><td>Bộ lọc đầu ra "ngắt kết nối ngay lập tức nếu phát hiện vi phạm"</td><td>Token đã gửi đi thì không thu hồi được. Muốn chặn thật phải giữ lại W token trong buffer trước khi gửi, đổi lại tăng độ trễ một khoảng tương ứng.</td></tr>
+<tr><td>So sánh <code>output_token_count</code> giữa hai nhánh migration</td><td>Chỉ có ý nghĩa khi greedy hoặc cùng seed trên cùng phần cứng. Với temperature lớn hơn 0, số token đầu ra khác nhau là bình thường. So sánh hash đầu vào là tín hiệu mạnh hơn nhiều.</td></tr>
+<tr><td>Giảm CPU còn 1/3, Rust thay Python, Go cho harness</td><td>Đây là nội dung bài nói, chưa có số liệu độc lập. Nguyên lý đằng sau thì đúng: hot path ở tầng điều phối đáng viết native khi nó chiếm phần lớn thời gian.</td></tr>
+</tbody></table></div>
+
+<h2 id="mini">12. Bản mô phỏng Layer 3: topology</h2>
+<p>Từ đây trở đi là những gì sắp được code trong <code>anthropic/inference/</code>. Một crate Rust, một binary, vai trò chọn bằng <code>--role</code>.</p>
+<pre class="mermaid wide">
+flowchart TB
+  CLI["CLI test / Layer 2A sau này"] -->|"Gateway.Generate(token_ids)"| GW
+  GW["gateway :7000<br/>hash khối, index gợi ý, chấm điểm"]
+  GW -->|"Node.Generate"| D0["decode-0 :7200"]
+  GW -->|"Node.Generate"| D1["decode-1 :7201"]
+  D0 -->|"Node.Prefill(missing_blocks)"| PF["prefill :7100<br/>pool + cache riêng"]
+  PF -.->|"stream KvBlock"| D0
+  D0 -.->|"KvEvents mỗi 50ms"| GW
+  D1 -.->|"KvEvents mỗi 50ms"| GW
+</pre>
+<div class="tbl"><table>
+<thead><tr><th>Thành phần production</th><th>Bản mini</th><th>Thay thế cho phần cứng thật</th></tr></thead>
+<tbody>
+<tr><td>Prefix router + radix index</td><td>Chuỗi hash khối, bảng <code>hash → {node}</code>, điểm theo token</td><td>Không</td></tr>
+<tr><td>Prefill cluster</td><td>1 process, có pool và cache riêng</td><td>Không</td></tr>
+<tr><td>RDMA / NVLink</td><td>gRPC stream các <code>KvBlock</code></td><td>Có, tốn thêm một lần copy</td></tr>
+<tr><td>Decode cluster</td><td>2 process, continuous batching</td><td>Không</td></tr>
+<tr><td>PagedAttention</td><td>Block table + kernel tự viết</td><td>Chạy CPU thay GPU</td></tr>
+<tr><td>KV pool HBM/DRAM/SSD</td><td>1 tầng RAM</td><td>Có, tầng offload để sau</td></tr>
+</tbody></table></div>
+
+<h2 id="kv">13. Bộ nhớ KV và prefix cache</h2>
+<h3>Bố trí</h3>
+<p>Mỗi node có một <code>Vec&lt;f32&gt;</code> duy nhất, mặc định 512 khối × 720 KB ≈ 360 MB, xếp theo khối:</p>
+<div class="math">[block][layer][K|V][kv_head][slot 0..15][head_dim]</div>
+<p>Mỗi khối liền nhau nên chuyển một khối là một lần ghi slice. vLLM xếp theo layer trước vì kernel GPU chạy từng layer; mình ưu tiên việc truyền KV đơn giản. Đây là một đánh đổi thật: không có bố trí nào tốt cho mọi thao tác.</p>
+<h3>Chuỗi hash</h3>
+<div class="math">H_k = xxh3_128( H_(k-1) ‖ tokens[16k .. 16k+16] ),   H_(-1) = 0</div>
+<p>Vì hash của khối k phụ thuộc vào hash khối k−1, hai khối có cùng 16 token nhưng đứng sau prefix khác nhau sẽ có hash khác nhau. Điều này đúng, vì KV của một token phụ thuộc vào mọi token đứng trước nó (qua attention). Chuỗi hash mức khối tương đương một radix tree mà mỗi cạnh là một khối.</p>
+<h3>Vòng đời một khối</h3>
+<pre class="mermaid wide">
+stateDiagram-v2
+  [*] --> Free
+  Free --> InUse: allocate
+  InUse --> InUse: match_prefix (refcount + 1)
+  InUse --> Cached: release, refcount = 0, đã có hash
+  InUse --> Free: release, refcount = 0, chưa đủ 16 token
+  Cached --> InUse: match_prefix trúng
+  Cached --> Free: bị thu hồi theo LRU (phát removed)
+</pre>
+<p>Bất biến luôn đúng: <code>free + cached + in_use = N</code>. Test có tính chất ngẫu nhiên sẽ kiểm bất biến này sau mỗi thao tác.</p>
+<p>Không cần copy-on-write vì chỉ khối <b>đủ 16 token</b> mới được chia sẻ. Khối cuối đang ghi dở luôn thuộc riêng một sequence.</p>
+
+<h2 id="scheduler">14. Scheduler</h2>
+<p>Mỗi node có một thread engine giữ toàn bộ trạng thái, không cần khoá. Các handler gRPC chỉ gửi tin nhắn vào.</p>
+<pre class="mermaid wide">
+stateDiagram-v2
+  [*] --> Waiting: request mới
+  Waiting --> AwaitingKv: có prefill_addr
+  AwaitingKv --> Waiting: KvReady hoặc KvFailed (prefill tại chỗ)
+  Waiting --> Running: đủ khối + watermark 5%
+  Running --> Paused: channel ra đầy (client chậm)
+  Paused --> Running: channel có chỗ
+  Running --> Waiting: bị preempt (giải phóng khối, tính lại sau)
+  Paused --> Waiting: bị preempt trước tiên
+  Running --> [*]: eos, max_tokens, client đóng
+  Paused --> [*]: quá pause_timeout
+</pre>
+<p><b>Mỗi bước:</b> nhận tin nhắn → kiểm backpressure → xếp batch theo ngân sách 256 token (decode trước, phần còn lại cho chunked prefill) → cấp khối, thiếu thì preempt → forward → sample → ghi thời gian.</p>
+<p><b>Preempt bằng cách tính lại</b> (recompute) thay vì đẩy KV ra RAM (swap): trên CPU hai tầng là một, và khối đầy của sequence bị preempt vẫn nằm trong LRU nên lúc chạy lại thường trúng cache. Thứ tự chọn nạn nhân: sequence bị dừng lâu nhất trước, rồi sequence vào gần nhất.</p>
+<p><b>Token cuối của prompt luôn được tính:</b> node chỉ tra cache trên <code>tokens[..len-1]</code>, vì phải chạy forward cho token cuối mới có logits để sinh token đầu tiên.</p>
+
+<h2 id="prefill">15. Remote prefill do decode khởi xướng</h2>
+<pre class="mermaid wide">
+sequenceDiagram
+  participant G as Gateway
+  participant D as Decode node
+  participant P as Prefill node
+  G->>D: Generate(token_ids, prefill_addr)
+  D->>D: match_prefix, cấp khối cho phần thiếu, trạng thái AwaitingKv
+  D->>P: Prefill(token_ids, missing_blocks)
+  P->>P: Tận dụng cache của chính nó, forward phần còn lại
+  P-->>D: stream KvBlock (chỉ khối thiếu)
+  D->>D: Chép vào khối đã cấp, vào Waiting để decode
+  Note over D,P: Lỗi, quá 10 giây, hoặc khối sai kích thước:<br/>D giải phóng khối và tự prefill tại chỗ
+</pre>
+<p>Vì sao decode khởi xướng mà không để prefill đẩy sang? Nếu prefill tự đẩy, nó phải biết decode còn chỗ không, và nếu decode chết giữa chừng thì khối đã cấp không ai thu hồi. Để bên sở hữu bộ nhớ chủ động thì mọi vòng đời nằm trong một chỗ.</p>
+<p>Vì sao prefill node cần cache riêng? Prefill phần đuôi cần KV của phần đầu, mà KV đó lại nằm ở decode. Gửi ngược KV sang prefill tốn gấp đôi băng thông, nên prefill tự giữ cache của nó.</p>
+
+<h2 id="kernel">16. Kernel A và B: framework hay tự viết</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>A: Gather</th><th>B: Paged</th></tr></thead>
+<tbody>
+<tr><td>Cách làm</td><td>Copy các khối thành K,V liền mạch, nhân bản K,V cho đủ head, gọi matmul/softmax của candle</td><td>Đi theo block table, đọc thẳng từ pool, online softmax một lượt</td></tr>
+<tr><td>Bộ nhớ phụ</td><td>Copy toàn bộ KV + nhân 3 lần cho GQA</td><td>Không</td></tr>
+<tr><td>Dự đoán</td><td>Thắng khi ngữ cảnh ngắn</td><td>Thắng khi ngữ cảnh dài</td></tr>
+</tbody></table></div>
+<h3>Online softmax: lõi của FlashAttention</h3>
+<p>Softmax thông thường cần hai lượt: một lượt tìm max (để tránh tràn số khi lấy exp), một lượt tính tổng. Online softmax làm trong một lượt bằng cách điều chỉnh lại các giá trị đã cộng mỗi khi gặp max mới:</p>
+<pre><code>m = -∞; l = 0; acc = 0
+với mỗi vị trí key p ≤ vị trí query:
+    s     = dot(q, k_p) / √d
+    m_new = max(m, s)
+    c     = exp(m - m_new)          // hệ số chỉnh lại phần đã cộng
+    l     = l·c + exp(s - m_new)
+    acc   = acc·c + exp(s - m_new)·v_p
+    m     = m_new
+out = acc / l</code></pre>
+<p>Nhờ vậy kernel chỉ đọc mỗi khối K,V đúng một lần, không cần giữ toàn bộ ma trận điểm attention. Trên GPU, đây là lý do FlashAttention nhanh: giảm số lần đọc ghi bộ nhớ chậm.</p>
+
+<h2 id="thi-nghiem">17. Benchmark và năm thí nghiệm</h2>
+<div class="tbl"><table>
+<thead><tr><th>Thí nghiệm</th><th>Cờ</th><th>Câu hỏi</th><th>Dự đoán</th></tr></thead>
+<tbody>
+<tr><td>Chi phí runtime</td><td><code>--batch 1</code> vs <code>32</code></td><td>Ở batch nhỏ, phần ngoài tính toán chiếm bao nhiêu?</td><td>Batch 1: tỉ lệ xếp batch + sample cao. Batch 32: tính toán áp đảo</td></tr>
+<tr><td>Framework vs tự viết</td><td><code>--attn gather|paged</code></td><td>Từ ngữ cảnh nào kernel tự viết đáng?</td><td>Điểm giao ở khoảng vài trăm tới nghìn token</td></tr>
+<tr><td>Prefix cache</td><td><code>--no-prefix-cache</code></td><td>TTFT giảm bao nhiêu khi dùng chung system prompt?</td><td>Tỉ lệ thuận với độ dài prefix chung</td></tr>
+<tr><td>Router</td><td><code>--route rr|score</code></td><td>Định tuyến theo cache hơn round-robin bao nhiêu?</td><td>Tỉ lệ trúng cache rr ≈ 1/số node</td></tr>
+<tr><td>Tách prefill</td><td><code>--prefill-threshold</code></td><td>Khi nào tách prefill có lợi?</td><td>Có lợi với prompt dài, lỗ với prompt ngắn do chi phí truyền KV</td></tr>
+</tbody></table></div>
+<p>Chỉ số: <b>TTFT</b> (thời gian ra token đầu, người dùng cảm nhận "phản hồi nhanh"), <b>TPOT</b> (thời gian mỗi token sau đó, cảm nhận "đọc mượt"), throughput, tỉ lệ trúng cache, và phần trăm thời gian mỗi bước.</p>
+
+<h2 id="van-de-da-gap">18. Vấn đề đã gặp khi thiết kế</h2>
+<p>Những vấn đề này đã được phát hiện và giải quyết trong lúc brainstorm. Mỗi cái là một bài học về cách tư duy.</p>
+
+<div class="prob"><header><h4>Không có CUDA, ổ cứng còn 5 GB</h4><span class="chip met">Đã giải</span><span class="chip layer">Môi trường</span></header><dl>
+<dt>Vì sao</dt><dd>Cài CUDA toolkit hoặc PyTorch GPU tốn 3–4 GB; image vLLM trên 10 GB.</dd>
+<dt>Cách giải</dt><dd>Chạy CPU trước, candle (Rust) thay PyTorch, model 135M. Thiết kế không phụ thuộc thiết bị nên chuyển GPU sau này chỉ là đổi backend.</dd>
+<dt>Bài học</dt><dd>Ràng buộc môi trường phải phát hiện trước khi chọn công nghệ. Hãy kiểm tra máy trước khi thiết kế.</dd></dl></div>
+
+<div class="prob"><header><h4>Prefill phần đuôi cần KV của phần đầu nằm ở node khác</h4><span class="chip met">Đã giải</span><span class="chip layer">Layer 3</span></header><dl>
+<dt>Vì sao</dt><dd>Phần 1 thiết kế ban đầu để prefill node chỉ tính phần chưa cache, nhưng attention của phần đó cần KV của prefix đang nằm ở decode node.</dd>
+<dt>Cách giải</dt><dd>Prefill node có pool và cache riêng, tự tính lại prefix nếu cần; chỉ gửi về khối decode còn thiếu.</dd>
+<dt>Bài học</dt><dd>Lần theo dữ liệu thật mà mỗi bước cần, đừng chỉ nhìn sơ đồ hộp và mũi tên.</dd></dl></div>
+
+<div class="prob"><header><h4>Khối mồ côi nếu prefill tự đẩy KV sang</h4><span class="chip met">Đã giải</span><span class="chip layer">Layer 3</span></header><dl>
+<dt>Vì sao</dt><dd>Bên đẩy không biết bên nhận còn sống hay còn chỗ.</dd>
+<dt>Cách giải</dt><dd>Decode khởi xướng: cấp khối trước, gọi prefill sau, lỗi thì tự giải phóng và prefill tại chỗ.</dd>
+<dt>Bài học</dt><dd>Ai sở hữu tài nguyên thì người đó điều khiển vòng đời.</dd></dl></div>
+
+<div class="prob"><header><h4>Prompt trúng cache 100% thì không có logits</h4><span class="chip met">Đã giải</span><span class="chip layer">Layer 3</span></header><dl>
+<dt>Vì sao</dt><dd>Nếu mọi token đều lấy từ cache, không có forward nào chạy, nên không có phân phối xác suất cho token tiếp theo.</dd>
+<dt>Cách giải</dt><dd>Chỉ tra cache trên <code>tokens[..len-1]</code>. Hệ quả: prompt 32 token chỉ trúng 16.</dd>
+<dt>Bài học</dt><dd>Kiểm tra trường hợp biên "tối ưu thành công hoàn toàn": nó thường phá vỡ một giả định ngầm.</dd></dl></div>
+
+<div class="prob"><header><h4>Index ở gateway có thể lệch với node</h4><span class="chip met">Đã giải</span><span class="chip layer">Layer 3</span></header><dl>
+<dt>Vì sao</dt><dd>Sự kiện đến trễ, mất kết nối, node khởi động lại.</dd>
+<dt>Cách giải</dt><dd>Index chỉ là gợi ý cho router; node luôn tự tra cache. Khi kết nối lại, node gửi bản chụp đầy đủ.</dd>
+<dt>Bài học</dt><dd>Phân biệt rõ dữ liệu ảnh hưởng tới hiệu năng và dữ liệu ảnh hưởng tới tính đúng. Cái trước được phép sai.</dd></dl></div>
+
+<div class="prob"><header><h4>Chia sẻ khối đang ghi dở</h4><span class="chip met">Đã giải</span><span class="chip layer">Layer 3</span></header><dl>
+<dt>Vì sao</dt><dd>Hai sequence cùng ghi vào một khối sẽ ghi đè lẫn nhau, cần copy-on-write phức tạp.</dd>
+<dt>Cách giải</dt><dd>Chỉ hash và chia sẻ khối đủ 16 token. Khối cuối luôn riêng.</dd>
+<dt>Bài học</dt><dd>Thường có một ràng buộc nhỏ giúp loại bỏ cả một lớp phức tạp.</dd></dl></div>
+
+<div class="prob"><header><h4>Thông số model chưa chắc chắn</h4><span class="chip met">Đã xử lý</span><span class="chip layer">Layer 3</span></header><dl>
+<dt>Vì sao</dt><dd>Số layer, head, vocab được nhớ chứ chưa kiểm tra.</dd>
+<dt>Cách giải</dt><dd>Mọi thông số đọc từ <code>config.json</code>; plan có bước đối chiếu sau khi tải và sửa spec nếu lệch.</dd>
+<dt>Bài học</dt><dd>Đừng viết cứng điều mình chỉ nhớ; để dữ liệu thật quyết định.</dd></dl></div>
+
+<h2 id="van-de-l3">19. Vấn đề sẽ gặp ở Layer 3</h2>
+
+<div class="prob"><header><h4>Kết quả greedy khác nhau giữa batch 1 và batch lớn</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Kernel / test</span></header><dl>
+<dt>Hiện tượng</dt><dd>Cùng prompt, cùng greedy, nhưng chạy riêng và chạy chung batch ra token khác nhau sau vài chục bước. A và B cũng có thể lệch nhau.</dd>
+<dt>Vì sao</dt><dd>Phép cộng số thực không có tính kết hợp: <code>(a+b)+c ≠ a+(b+c)</code> ở bit cuối. Kích thước batch và cách chia việc thay đổi thứ tự cộng. Khi hai token có logit gần bằng nhau, sai số nhỏ đổi kết quả argmax, rồi lệch dần.</dd>
+<dt>Cách giải</dt><dd>So logits với dung sai thay vì so token cho chuỗi dài; test token chỉ trong vài bước đầu. Muốn tất định hoàn toàn cần kernel "batch-invariant" với thứ tự cộng cố định, chậm hơn một chút.</dd>
+<dt>Trong project</dt><dd>Task 4, 5, 8: test so khớp dùng dung sai 1e-4 cho logits. Nếu test token bị chập chờn, đây là nguyên nhân đầu tiên cần nghĩ tới.</dd></dl></div>
+
+<div class="prob"><header><h4>Tranh chấp thread: rayon, candle, tokio giành CPU</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Hiệu năng</span></header><dl>
+<dt>Hiện tượng</dt><dd>Chạy 4 process trên 12 luồng CPU, mỗi process lại tự tạo pool 12 thread, nên hiệu năng tệ hơn chạy một process.</dd>
+<dt>Vì sao</dt><dd>Quá nhiều thread tranh nhau lõi, chuyển ngữ cảnh liên tục, cache CPU bị xoá.</dd>
+<dt>Cách giải</dt><dd>Đặt <code>RAYON_NUM_THREADS</code> cho từng process (ví dụ 3–4), tokio dùng ít worker vì chỉ lo I/O. Khi benchmark kernel thì chạy một mình một process.</dd>
+<dt>Trong project</dt><dd><code>scripts/up.sh</code> nên đặt biến này; ghi số thread vào kết quả benchmark.</dd></dl></div>
+
+<div class="prob"><header><h4>Preempt liên tục (thrashing)</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Scheduler</span></header><dl>
+<dt>Hiện tượng</dt><dd>Một sequence được nhận, bị preempt, lại được nhận, lại bị preempt; throughput tụt về gần 0.</dd>
+<dt>Vì sao</dt><dd>Nhận request mới khi bộ nhớ vừa đủ, rồi các sequence đang chạy tăng độ dài và cần thêm khối.</dd>
+<dt>Cách giải</dt><dd>Watermark 5% khi nhận; preempt sequence vào gần nhất (LIFO) để sequence cũ hoàn thành; không nhận request mới trong bước vừa preempt.</dd>
+<dt>Trong project</dt><dd>Task 6 có test <code>pool_full_preempts_and_recomputes</code>; nên thêm chỉ số đếm số lần preempt vào Stats.</dd></dl></div>
+
+<div class="prob"><header><h4>Prefill dài làm token của người khác bị khựng</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Scheduler</span></header><dl>
+<dt>Hiện tượng</dt><dd>TPOT p99 tăng vọt mỗi khi có prompt dài vào.</dd>
+<dt>Vì sao</dt><dd>Một bước forward chứa cả nghìn token prefill sẽ chậm, mọi sequence decode trong bước đó phải chờ.</dd>
+<dt>Cách giải</dt><dd>Ngân sách token mỗi bước (256), decode được ưu tiên, prefill chia thành chunk. Ngân sách nhỏ thì TPOT mượt nhưng TTFT của prompt dài tăng: đây là đánh đổi để đo.</dd>
+<dt>Trong project</dt><dd>Cờ <code>--step-tokens</code>; thử 64, 256, 1024 và so TTFT với TPOT.</dd></dl></div>
+
+<div class="prob"><header><h4>Prefix nóng dồn hết vào một node</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Router</span></header><dl>
+<dt>Hiện tượng</dt><dd>Mọi request dùng chung system prompt đi vào decode-0; decode-1 ngồi không.</dd>
+<dt>Vì sao</dt><dd>Router chỉ nhìn lợi ích cache sẽ luôn chọn node đang giữ prefix.</dd>
+<dt>Cách giải</dt><dd>Vế <code>β·queue_tokens</code>: khi hàng đợi đủ dài, node kia thắng điểm, nhận request và tự cache prefix. Kết quả là prefix nóng được nhân bản một cách tự nhiên.</dd>
+<dt>Trong project</dt><dd>Test <code>choose_penalizes_queue</code>; thí nghiệm với <code>--alpha</code>/<code>--beta</code> để thấy điểm cân bằng.</dd></dl></div>
+
+<div class="prob"><header><h4>Sự kiện KV đến sai thứ tự hoặc bị mất</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Router</span></header><dl>
+<dt>Hiện tượng</dt><dd>Gateway tin node giữ một khối đã bị thu hồi, hoặc ngược lại.</dd>
+<dt>Vì sao</dt><dd>Mất kết nối giữa chừng, node khởi động lại, hoặc thu hồi rồi cấp lại cùng hash trong một lô.</dd>
+<dt>Cách giải</dt><dd>Áp dụng một lô theo thứ tự stored rồi removed; bản chụp đầy đủ khi kết nối lại; chấp nhận sai vì chỉ là gợi ý. Bản production thêm số thứ tự cho mỗi lô để phát hiện lô bị mất và yêu cầu bản chụp lại.</dd>
+<dt>Trong project</dt><dd>Task 9: <code>snapshot_replaces</code>, <code>remove_node_clears</code>.</dd></dl></div>
+
+<div class="prob"><header><h4>Huỷ request trong lúc KV đang được chuyển</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Remote prefill</span></header><dl>
+<dt>Hiện tượng</dt><dd>Client đóng kết nối; sequence bị giải phóng; vài ms sau <code>KvReady</code> tới và chép vào khối giờ đã thuộc sequence khác, làm hỏng dữ liệu.</dd>
+<dt>Vì sao</dt><dd>Tin nhắn bất đồng bộ đến sau khi đối tượng đã chết.</dd>
+<dt>Cách giải</dt><dd>Mọi tin nhắn gắn <code>seq_id</code> nội bộ không bao giờ dùng lại; engine bỏ qua <code>KvReady</code> của seq không còn tồn tại.</dd>
+<dt>Trong project</dt><dd>Nên thêm test: huỷ ngay sau khi gửi Generate có prefill_addr, kiểm bất biến pool.</dd></dl></div>
+
+<div class="prob"><header><h4>"Slowloris" cho LLM: client đọc chậm giữ bộ nhớ</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Bảo mật / tài nguyên</span></header><dl>
+<dt>Hiện tượng</dt><dd>Kẻ tấn công mở nhiều stream rồi không đọc. Mỗi stream bị dừng nhưng vẫn giữ KV, cho tới khi pool đầy.</dd>
+<dt>Vì sao</dt><dd>Thiết kế backpressure giữ KV để tiếp tục nhanh.</dd>
+<dt>Cách giải</dt><dd>Pause timeout; preempt sequence bị dừng trước tiên; ở tầng 2A giới hạn số stream đồng thời mỗi API key.</dd>
+<dt>Trong project</dt><dd><code>--pause-timeout</code> và thứ tự preempt đã có trong spec.</dd></dl></div>
+
+<div class="prob"><header><h4>Model ra chữ vô nghĩa dù code chạy không lỗi</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Model</span></header><dl>
+<dt>Vì sao</dt><dd>Các nguyên nhân thường gặp: RoPE xoay theo cặp liền kề thay vì hai nửa (HF Llama dùng hai nửa); quên ánh xạ GQA <code>head → kv_head</code>; vị trí token sai khi chunked prefill; quên <code>lm_head</code> dùng chung trọng số embed; model Instruct cần chat template.</dd>
+<dt>Cách giải</dt><dd>So logits với <code>candle-transformers</code> từng layer một khi lệch; test vị trí với prefill chia chunk khác nhau phải ra cùng logits.</dd>
+<dt>Trong project</dt><dd>Task 5 test <code>logits_match_candle_reference</code>. CLI thử nghiệm cần áp chat template của tokenizer.</dd></dl></div>
+
+<div class="prob"><header><h4>Tràn số và trường hợp rỗng trong softmax</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Kernel</span></header><dl>
+<dt>Vì sao</dt><dd><code>exp</code> của số lớn ra vô cực; <code>exp(-∞ - (-∞))</code> ra NaN khi chưa có key nào.</dd>
+<dt>Cách giải</dt><dd>Luôn trừ max trước khi lấy exp; khởi tạo cẩn thận và đảm bảo mỗi query có ít nhất chính nó làm key (causal luôn có).</dd>
+<dt>Trong project</dt><dd>Proptest của Task 4 với ngữ cảnh độ dài 1.</dd></dl></div>
+
+<div class="prob"><header><h4>RAM không đủ khi chạy đủ 4 process</h4><span class="chip will">Có thể gặp</span><span class="chip layer">Môi trường</span></header><dl>
+<dt>Vì sao</dt><dd>Trọng số bf16 270 MB khi nạp lên f32 thành khoảng 540 MB mỗi process; cộng pool 360 MB; ba node có model là khoảng 2.7 GB, trong khi máy chỉ trống khoảng 6 GB.</dd>
+<dt>Cách giải</dt><dd>Giảm <code>--kv-blocks</code>; chạy một decode node khi không thí nghiệm router.</dd>
+<dt>Trong project</dt><dd>Ghi rõ trong README.</dd></dl></div>
+
+<div class="prob"><header><h4>Benchmark cho số đẹp nhưng sai</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Đo đạc</span></header><dl>
+<dt>Vì sao</dt><dd>Chạy bản debug; không khởi động trước (warmup); CPU laptop hạ xung khi nóng; tải kiểu vòng kín (client chờ xong mới gửi tiếp) che mất độ trễ thật khi hệ thống chậm, gọi là coordinated omission.</dd>
+<dt>Cách giải</dt><dd>Luôn <code>--release</code>; bỏ vài vòng đầu; ghi nhiệt độ hoặc chạy nhiều lần lấy trung vị; tạo tải theo tốc độ đến cố định (vòng mở) cho thí nghiệm độ trễ.</dd>
+<dt>Trong project</dt><dd>Task 10: macro bench nên có chế độ tốc độ đến cố định ngoài chế độ N client đồng thời.</dd></dl></div>
+
+<div class="prob"><header><h4>Giới hạn kích thước message và flow control của gRPC</h4><span class="chip will">Có thể gặp</span><span class="chip layer">Truyền KV</span></header><dl>
+<dt>Vì sao</dt><dd>tonic mặc định giới hạn message nhận 4 MB; cửa sổ flow control HTTP/2 mặc định nhỏ làm chậm stream KV lớn.</dd>
+<dt>Cách giải</dt><dd>Mỗi <code>KvBlock</code> 720 KB vẫn dưới giới hạn; với model lớn hơn thì tăng <code>max_decoding_message_size</code> hoặc chia khối nhỏ hơn; tăng initial window cho kênh truyền KV.</dd>
+<dt>Trong project</dt><dd>Không vấn đề với model 135M; ghi chú cho lúc nâng model.</dd></dl></div>
+
+<h2 id="van-de-l2a">20. Vấn đề sẽ gặp ở Edge và Layer 2A</h2>
+
+<div class="prob"><header><h4>Deploy mất 60 phút vì kết nối dài</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Edge</span></header><dl>
+<dt>Vì sao</dt><dd>Không thể cắt stream của khách hàng giữa chừng.</dd>
+<dt>Cách giải</dt><dd>GOAWAY + cửa sổ drain; deploy theo đợt nhỏ để không cạn công suất; đặt tuổi thọ tối đa cho kết nối để tránh kết nối cũ treo mãi.</dd>
+<dt>Liên quan</dt><dd>Sau khi scale out, máy mới nhận ít kết nối vì kết nối cũ không chuyển sang. P2C theo số stream đang mở giúp cân bằng dần.</dd></dl></div>
+
+<div class="prob"><header><h4>Bão retry khi hệ thống quá tải</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Client / Edge</span></header><dl>
+<dt>Vì sao</dt><dd>Hệ thống chậm → client timeout → retry → tải tăng gấp đôi → chậm hơn nữa.</dd>
+<dt>Cách giải</dt><dd>Backoff lũy thừa có jitter; retry budget (chỉ retry tối đa 10% lưu lượng); server trả lỗi quá tải sớm (load shedding) kèm <code>retry-after</code>.</dd>
+<dt>Trong project</dt><dd>Gateway Layer 3 có shedding với <code>RESOURCE_EXHAUSTED</code>.</dd></dl></div>
+
+<div class="prob"><header><h4>Proxy buffer hoặc idle timeout cắt stream SSE</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Edge / 2A</span></header><dl>
+<dt>Vì sao</dt><dd>Một số proxy gom response rồi mới gửi; load balancer đóng kết nối im lặng quá 60 giây (ví dụ khi model đang suy nghĩ lâu).</dd>
+<dt>Cách giải</dt><dd>Tắt buffering cho stream; gửi sự kiện <code>ping</code> định kỳ để giữ kết nối.</dd>
+<dt>Trong project</dt><dd>Sẽ thuộc spec Layer 2A.</dd></dl></div>
+
+<div class="prob"><header><h4>Giữ hạn mức quá tay làm từ chối nhầm</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Rate limit</span></header><dl>
+<dt>Vì sao</dt><dd>Giữ trước <code>max_tokens</code> đầy đủ trong khi đa số response ngắn hơn nhiều; khách hàng đặt <code>max_tokens</code> lớn bị chặn dù dùng ít.</dd>
+<dt>Cách giải</dt><dd>Hoàn trả ngay khi stream kết thúc; giữ trước theo ước lượng thống kê thay vì tối đa; cho vượt ngắn hạn kiểu token bucket.</dd>
+<dt>Liên quan</dt><dd>Key nóng trên Redis: chia nhỏ theo shard hoặc giữ cục bộ một phần hạn mức rồi đồng bộ theo lô. Đồng hồ lệch giữa các máy: dùng thời gian của Redis trong script Lua.</dd></dl></div>
+
+<div class="prob"><header><h4>Billing mất sự kiện hoặc tính hai lần</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Billing</span></header><dl>
+<dt>Vì sao</dt><dd>Node chết sau khi stream xong nhưng trước khi đẩy sự kiện; retry đẩy sự kiện hai lần.</dd>
+<dt>Cách giải</dt><dd>Outbox pattern: ghi sự kiện bền vững trước, đẩy sau; sổ cái dedupe theo <code>request_uuid</code>. Client ngắt giữa chừng vẫn tính phần token đã sinh.</dd>
+<dt>Trong project</dt><dd><code>Finish</code> của Layer 3 trả <code>output_tokens</code> và <code>cached_tokens</code> để 2A tính đúng.</dd></dl></div>
+
+<div class="prob"><header><h4>Tokenizer của platform lệch với model</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">2A ↔ 3</span></header><dl>
+<dt>Vì sao</dt><dd>Platform tokenize rồi gửi ID; nếu bảng từ vựng khác phiên bản, model nhận ID vô nghĩa mà không báo lỗi.</dd>
+<dt>Cách giải</dt><dd>Một nguồn duy nhất cho tokenizer; khi khởi động, so hash của file tokenizer giữa hai tầng và từ chối chạy nếu lệch.</dd>
+<dt>Trong project</dt><dd>Engine nhận ID; gateway kiểm <code>token_id &lt; vocab</code>. Nên thêm kiểm hash tokenizer khi làm Layer 2A.</dd></dl></div>
+
+<div class="prob"><header><h4>Shadow traffic gây tác dụng phụ thật</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Migration</span></header><dl>
+<dt>Vì sao</dt><dd>Nhánh shadow cũng ghi billing, cũng trừ hạn mức, cũng gọi tool.</dd>
+<dt>Cách giải</dt><dd>Nhánh shadow chạy chế độ chỉ đọc: không billing, không ghi rate limit, dừng ở ranh giới trước Layer 3 (chỉ cần hash đầu vào).</dd>
+<dt>Trong project</dt><dd>Spec Migration (phần 5) sau này.</dd></dl></div>
+
+<div class="prob"><header><h4>Bộ lọc safety cửa sổ trượt</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Safety</span></header><dl>
+<dt>Vì sao</dt><dd>Nội dung vi phạm có thể nằm vắt qua ranh giới hai cửa sổ; token đã gửi không thu hồi được.</dd>
+<dt>Cách giải</dt><dd>Cửa sổ chồng lấn; giữ lại W token cuối chưa gửi; chấp nhận độ trễ tăng tương ứng.</dd>
+<dt>Trong project</dt><dd>Spec Layer 2A.</dd></dl></div>
+
+<h2 id="van-de-l2b">21. Vấn đề sẽ gặp ở Layer 2B</h2>
+
+<div class="prob"><header><h4>Chạy lại từ log làm tool có tác dụng phụ chạy hai lần</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Agents</span></header><dl>
+<dt>Vì sao</dt><dd>Sandbox chết sau khi gọi API tạo pull request nhưng trước khi ghi kết quả vào log. Worker mới đọc log, thấy chưa xong, gọi lại.</dd>
+<dt>Cách giải</dt><dd>Ghi "ý định" trước khi thực thi và "kết quả" sau; mỗi tool call có khoá idempotency gửi kèm tới API ngoài; tool không idempotent thì kiểm tra trạng thái trước khi chạy lại.</dd>
+<dt>Bài học</dt><dd>Exactly-once không tồn tại qua mạng. Chỉ có at-least-once cộng idempotency.</dd></dl></div>
+
+<div class="prob"><header><h4>Hai worker cùng tiếp tục một session</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Agents</span></header><dl>
+<dt>Vì sao</dt><dd>Worker A bị treo (GC, mạng) nên bị coi là chết; worker B tiếp quản; A tỉnh lại và tiếp tục ghi.</dd>
+<dt>Cách giải</dt><dd>Lease có thời hạn + fencing token: mỗi lần tiếp quản tăng số hiệu, log từ chối ghi từ số hiệu cũ.</dd>
+<dt>Bài học</dt><dd>Split-brain là lỗi kinh điển của mọi hệ có failover.</dd></dl></div>
+
+<div class="prob"><header><h4>Prompt injection tuồn dữ liệu qua domain được phép</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Bảo mật</span></header><dl>
+<dt>Vì sao</dt><dd>Allowlist cho phép github.com; nội dung độc hại khiến agent tạo gist công khai chứa dữ liệu nhạy cảm.</dd>
+<dt>Cách giải</dt><dd>Allowlist ở mức method + path, không chỉ domain; token cấp cho session có phạm vi hẹp nhất; ghi log mọi egress để kiểm toán.</dd>
+<dt>Bài học</dt><dd>Không giữ secret trong sandbox là cần nhưng chưa đủ; proxy phải kiểm cả hành vi.</dd></dl></div>
+
+<div class="prob"><header><h4>Thoát sandbox và warm pool tốn tiền</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Sandbox</span></header><dl>
+<dt>Vì sao</dt><dd>Container dùng chung kernel với host; warm pool lớn thì đắt, nhỏ thì cold start chậm.</dd>
+<dt>Cách giải</dt><dd>MicroVM (Firecracker) với seccomp; không tái dùng VM giữa các khách hàng; định cỡ pool theo dự báo tải và cho phép chờ ngắn.</dd>
+<dt>Trong project</dt><dd>Spec 2B sẽ dùng docker container làm bản thay thế, ghi rõ giới hạn bảo mật.</dd></dl></div>
+
+<div class="prob"><header><h4>Event log phình to</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Agents</span></header><dl>
+<dt>Vì sao</dt><dd>Session dài hàng giờ, mỗi bước một sự kiện kèm artifact.</dd>
+<dt>Cách giải</dt><dd>Checkpoint định kỳ; khi phục hồi chỉ đọc từ checkpoint gần nhất; artifact lớn để ở object storage, log chỉ giữ URI.</dd>
+<dt>Trong project</dt><dd>Spec 2B.</dd></dl></div>
+
+<h2 id="van-de-chung">22. Vấn đề xuyên suốt</h2>
+<div class="prob"><header><h4>Quan sát hệ thống mà không đọc nội dung khách hàng</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Vận hành</span></header><dl>
+<dt>Vì sao</dt><dd>Debug cần dữ liệu, nhưng prompt và response là riêng tư.</dd>
+<dt>Cách giải</dt><dd>Log chỉ chứa số đo (token count, độ trễ, hash, mã lỗi); so sánh bằng hash thay vì nội dung; tái hiện lỗi bằng dữ liệu tổng hợp.</dd>
+<dt>Trong project</dt><dd>Engine chỉ làm việc với token ID và log chỉ có số đo.</dd></dl></div>
+<div class="prob"><header><h4>Test hệ phân tán bỏ sót lỗi hiếm</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Kiểm thử</span></header><dl>
+<dt>Vì sao</dt><dd>Lỗi phụ thuộc thứ tự sự kiện chỉ xuất hiện một lần trong hàng triệu lần chạy.</dd>
+<dt>Cách giải</dt><dd>Mô phỏng tất định (kiểu Antithesis): điều khiển thời gian, mạng và thứ tự thread để tái hiện chính xác; tiêm lỗi chủ động.</dd>
+<dt>Trong project</dt><dd>Engine một thread và model giả giúp test scheduler tất định. Test tích hợp có kịch bản tắt node.</dd></dl></div>
+<div class="prob"><header><h4>Viết lại để tối ưu nhưng tối ưu sai chỗ</h4><span class="chip will">Sẽ gặp</span><span class="chip layer">Quyết định kỹ thuật</span></header><dl>
+<dt>Vì sao</dt><dd>Trực giác về chỗ chậm thường sai.</dd>
+<dt>Cách giải</dt><dd>Đo phân rã thời gian trước, tối ưu phần lớn nhất, đo lại.</dd>
+<dt>Trong project</dt><dd>Đây chính là mục đích của Stats và benchmark.</dd></dl></div>
+
+<h2 id="bai-hoc">23. Checklist khi tự design một hệ thống</h2>
+<p>Rút ra từ toàn bộ quá trình. Dùng lại cho hệ thống bất kỳ.</p>
+<ol>
+<li><b>Hiểu vật lý của tải trước.</b> Đâu là tài nguyên khan hiếm? Request đồng đều hay chênh lệch? Sống bao lâu? (Mục 1–2.)</li>
+<li><b>Kiểm môi trường thật trước khi chọn công nghệ.</b> Ổ cứng, RAM, GPU, toolchain.</li>
+<li><b>Chia hệ thống lớn thành phần nhỏ chạy được độc lập</b>, mỗi phần một spec, xây phần nền trước.</li>
+<li><b>Với mỗi trạng thái, hỏi: ai sở hữu, ai là nguồn sự thật, cái gì chỉ là gợi ý.</b></li>
+<li><b>Lần theo dữ liệu mà từng bước thật sự cần,</b> không chỉ vẽ hộp và mũi tên.</li>
+<li><b>Mọi hàng đợi phải có giới hạn</b> và có kế hoạch khi đầy.</li>
+<li><b>Mọi thao tác có thể thử lại phải idempotent.</b></li>
+<li><b>Viết bảng lỗi:</b> mỗi thành phần chết thì chuyện gì xảy ra, ai phát hiện, phục hồi thế nào.</li>
+<li><b>Thử trường hợp biên của chính tối ưu hoá:</b> cache trúng 100%, pool đầy 100%, client không bao giờ đọc.</li>
+<li><b>Ghi rõ mọi chỗ giả lập</b> và giới hạn của nó.</li>
+<li><b>Có cách đo từ ngày đầu,</b> và nêu dự đoán trước khi đo.</li>
+</ol>
+
+<h2 id="lo-trinh">24. Lộ trình</h2>
+<div class="tbl"><table>
+<thead><tr><th>Giai đoạn</th><th>Nội dung</th><th>Trạng thái</th></tr></thead>
+<tbody>
+<tr><td>Layer 3</td><td>10 task: scaffold → KV cache → kernel A → kernel B → model → scheduler → node gRPC → remote prefill → gateway → bench</td><td>Spec và plan đã duyệt, chờ thực thi</td></tr>
+<tr><td>Layer 2A</td><td>Messages API Rust: SSE, tokenizer, rate limiter 2 tầng (Redis qua docker), billing idempotent, safety window</td><td>Chưa bắt đầu</td></tr>
+<tr><td>Layer 2B</td><td>Agent server Go, event log SQLite, sandbox docker, egress proxy tiêm secret</td><td>Chưa bắt đầu</td></tr>
+<tr><td>Edge</td><td>L7 P2C + draining; bảng Maglev như bài tập</td><td>Chưa bắt đầu</td></tr>
+<tr><td>Migration</td><td>Front-door Python, shadow qua ring buffer, so hash ranh giới</td><td>Chưa bắt đầu</td></tr>
+</tbody></table></div>
+
+<h2 id="thuat-ngu">25. Thuật ngữ</h2>
+<div class="tbl"><table>
+<thead><tr><th>Thuật ngữ</th><th>Nghĩa</th></tr></thead>
+<tbody>
+<tr><td>TTFT</td><td>Time to first token: từ lúc gửi request tới khi nhận token đầu tiên.</td></tr>
+<tr><td>TPOT</td><td>Time per output token: khoảng cách trung bình giữa các token sau token đầu.</td></tr>
+<tr><td>MFU</td><td>Model FLOPs Utilization: phần trăm năng lực tính toán lý thuyết thật sự được dùng.</td></tr>
+<tr><td>KV-cache</td><td>Các vector Key và Value của token đã xử lý, giữ lại để không phải tính lại.</td></tr>
+<tr><td>Prefill / Decode</td><td>Pha xử lý toàn bộ prompt / pha sinh từng token.</td></tr>
+<tr><td>Continuous batching</td><td>Ghép và tách sequence khỏi batch ở từng bước thay vì chờ cả batch xong.</td></tr>
+<tr><td>Chunked prefill</td><td>Chia prefill dài thành nhiều phần xen giữa các bước decode.</td></tr>
+<tr><td>PagedAttention</td><td>Quản lý KV theo khối cố định với block table, giống phân trang bộ nhớ.</td></tr>
+<tr><td>GQA</td><td>Grouped-query attention: nhiều query head dùng chung một cặp K,V head (ở đây 9 query head, 3 KV head).</td></tr>
+<tr><td>RoPE</td><td>Rotary position embedding: mã hoá vị trí bằng cách xoay vector q và k.</td></tr>
+<tr><td>Disaggregation</td><td>Tách prefill và decode ra hai cụm máy riêng.</td></tr>
+<tr><td>Preemption / recompute</td><td>Tạm đuổi sequence ra để lấy bộ nhớ, sau đó tính lại KV của nó.</td></tr>
+<tr><td>P2C</td><td>Power of two choices: chọn ngẫu nhiên 2, lấy cái nhẹ hơn.</td></tr>
+<tr><td>Maglev</td><td>Load balancer L4 của Google dùng consistent hashing với bảng tra cố định.</td></tr>
+<tr><td>DSR</td><td>Direct server return: chiều về không đi qua load balancer.</td></tr>
+<tr><td>Outbox pattern</td><td>Ghi sự kiện vào bảng bền cùng giao dịch, một tiến trình khác đẩy đi sau.</td></tr>
+<tr><td>Fencing token</td><td>Số hiệu tăng dần kèm lease để chặn người giữ lease cũ ghi dữ liệu.</td></tr>
+<tr><td>Coordinated omission</td><td>Sai lệch đo khi bộ tạo tải tự chậm lại theo hệ thống, che mất độ trễ thật.</td></tr>
+</tbody></table></div>
+</main>
+</div>
