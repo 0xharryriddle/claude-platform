@@ -25,9 +25,9 @@ Temporal and friends.
 
 ## Documents
 
-- [Architecture handbook](docs/architecture-guide.html) (Vietnamese; English
-  version planned): the whole system, how the layers communicate, the problems
-  you will hit and how to solve them, with exercises.
+- [Architecture handbook](docs/architecture-guide.html) ([Tiếng Việt](docs/architecture-guide.vi.html)):
+  the whole system, how the layers communicate, the problems you will hit and
+  how to solve them, with exercises.
 - [Inference Layer spec](docs/specs/2026-11-28-layer3-inference-design.md)
 - [Inference Layer plan](docs/plans/2026-11-28-layer3-inference.md)
 

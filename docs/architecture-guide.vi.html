@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Sổ tay Claude Platform</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -134,7 +135,7 @@ html{scroll-behavior:smooth}
 </nav>
 
 <main>
-<div class="eyebrow">claude-platform · sổ tay học tập · bản 2</div>
+<div class="eyebrow">claude-platform · sổ tay học tập · bản 2 · <a href="architecture-guide.html" lang="en">English</a></div>
 <h1>Sổ tay Claude Platform</h1>
 <p class="lede">Toàn bộ kiến trúc nền tảng AI 3 tầng: từng thành phần làm gì, cơ chế bên trong, cách implement, các thành phần nói chuyện với nhau bằng gì, hỏng thế nào và sửa ra sao. Viết để một người đang ở mức junior đọc xong có thể tự thiết kế, tự phản biện và tự vận hành một hệ thống ở quy mô này.</p>
 
@@ -1241,3 +1242,12 @@ Thêm tính năng "batch API": khách hàng gửi 10 000 request, nhận kết q
 </tbody></table></div>
 </main>
 </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return; // diagrams stay readable as text without the library
+  var root = document.documentElement.getAttribute('data-theme');
+  var dark = root ? root === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  window.mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'neutral', securityLevel: 'strict' });
+})();
+</script>

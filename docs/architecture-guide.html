@@ -1,0 +1,1266 @@
+<meta charset="utf-8">
+<title>Claude Platform Handbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter index on the left (wide screens), one reading column ~80ch; typed callout boxes mark mechanism / implementation / communication / senior lens / exercise. */
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --fg:#1b2129; --muted:#5a6573; --line:#d9dee5;
+  --accent:#0b6e69; --accent-soft:#e1f0ee; --warn:#a15c07; --warn-soft:#fbefdc; --bad:#b42318; --bad-soft:#fde8e6;
+  --info:#2c5fa8; --info-soft:#e4ecf8; --senior:#6b3fa0; --senior-soft:#efe8f7;
+  --code-bg:#eef1f4;
+  --f-display:"Be Vietnam Pro",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1317; --surface:#161b21; --fg:#e4e8ed; --muted:#97a2ae; --line:#2a323b;
+  --accent:#4fc1b8; --accent-soft:#12302e; --warn:#e9a54b; --warn-soft:#33240f; --bad:#f2786d; --bad-soft:#3a1714;
+  --info:#7fa8e8; --info-soft:#17233a; --senior:#b896e6; --senior-soft:#261c35;
+  --code-bg:#1c232b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1317; --surface:#161b21; --fg:#e4e8ed; --muted:#97a2ae; --line:#2a323b;
+  --accent:#4fc1b8; --accent-soft:#12302e; --warn:#e9a54b; --warn-soft:#33240f; --bad:#f2786d; --bad-soft:#3a1714;
+  --info:#7fa8e8; --info-soft:#17233a; --senior:#b896e6; --senior-soft:#261c35;
+  --code-bg:#1c232b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.68;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 4rem}
+.wrap{max-width:1220px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px}
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;max-height:100vh;overflow:auto;padding-block:2rem;font-size:.84rem}
+nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:.18rem 0 .18rem .7rem;border-left:2px solid var(--line)}
+nav.toc a:hover,nav.toc a:focus-visible{color:var(--accent);border-left-color:var(--accent);outline:none}
+nav.toc .grp{margin-top:1rem;font-family:var(--f-mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+main{min-width:0;padding-block:2.5rem}
+main > *{max-width:82ch}
+main > .wide{max-width:none}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.25;text-wrap:balance}
+h1{font-size:2.4rem;font-weight:800;margin:.2rem 0 1rem}
+.part{font-family:var(--f-display);font-size:2rem;font-weight:800;margin:4.5rem 0 .5rem;padding-top:1.5rem;border-top:3px solid var(--fg)}
+.part small{display:block;font-family:var(--f-mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h2{font-size:1.55rem;font-weight:800;margin:3.2rem 0 1rem;padding-top:1rem;border-top:1px solid var(--line)}
+h3{font-size:1.18rem;font-weight:700;margin:2.2rem 0 .6rem}
+h4{font-size:1rem;font-weight:700;margin:1.4rem 0 .4rem}
+.eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted)}
+p{margin:.6rem 0}
+a{color:var(--accent)}
+code,kbd{font-family:var(--f-mono);font-size:.86em;background:var(--code-bg);padding:.08em .35em;border-radius:4px}
+pre{font-family:var(--f-mono);font-size:.8rem;line-height:1.55;background:var(--code-bg);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+pre.mermaid{background:var(--surface);border:1px solid var(--line);text-align:center}
+ul,ol{padding-left:1.3rem}
+li{margin:.25rem 0}
+.tbl{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .65rem;border-bottom:1px solid var(--line)}
+th{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td{font-variant-numeric:tabular-nums}
+.box{border-radius:8px;padding:.85rem 1.1rem;margin:1.1rem 0;border:1px solid transparent}
+.box > b.lbl{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:.3rem}
+.box p:first-of-type{margin-top:0}
+.box.mech{background:var(--accent-soft)} .box.mech > b.lbl{color:var(--accent)}
+.box.impl{background:var(--surface);border-color:var(--line)} .box.impl > b.lbl{color:var(--fg)}
+.box.comm{background:var(--info-soft)} .box.comm > b.lbl{color:var(--info)}
+.box.senior{background:var(--senior-soft)} .box.senior > b.lbl{color:var(--senior)}
+.box.warn{background:var(--warn-soft)} .box.warn > b.lbl{color:var(--warn)}
+.box.ex{background:var(--surface);border:1px dashed var(--line)} .box.ex > b.lbl{color:var(--warn)}
+details{margin:.5rem 0}
+details summary{cursor:pointer;color:var(--accent);font-weight:600}
+details[open] summary{margin-bottom:.4rem}
+.principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:1rem 0}
+.principles div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.9rem 1rem}
+.principles h4{margin:0 0 .3rem}
+.principles p{margin:0;font-size:.92rem;color:var(--muted)}
+.prob{border:1px solid var(--line);background:var(--surface);border-radius:10px;margin:14px 0;overflow:hidden}
+.prob header{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;padding:.7rem 1rem;border-bottom:1px solid var(--line)}
+.prob header h4{margin:0;flex:1 1 280px}
+.chip{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;padding:.12rem .5rem;border-radius:999px;white-space:nowrap}
+.chip.met{background:var(--accent-soft);color:var(--accent)}
+.chip.will{background:var(--warn-soft);color:var(--warn)}
+.chip.layer{border:1px solid var(--line);color:var(--muted)}
+.prob dl{margin:0;display:grid;grid-template-columns:120px minmax(0,1fr)}
+.prob dt,.prob dd{padding:.45rem 1rem;border-bottom:1px solid var(--line);margin:0}
+.prob dt{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:.6rem}
+.prob dl > :nth-last-child(-n+2){border-bottom:0}
+.math{font-family:var(--f-mono);background:var(--code-bg);padding:.6rem .9rem;border-radius:6px;overflow-x:auto;white-space:pre;font-size:.85rem}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:1rem 0}
+.legend span{font-family:var(--f-mono);font-size:.72rem;padding:.25rem .6rem;border-radius:6px}
+@media (max-width:900px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:0}
+  nav.toc{position:static;max-height:none;border-bottom:1px solid var(--line);padding-block:1.5rem 1rem;columns:2;column-gap:20px}
+  h1{font-size:1.85rem} .part{font-size:1.6rem}
+}
+@media (max-width:520px){
+  nav.toc{columns:1}
+  .prob dl{grid-template-columns:minmax(0,1fr)}
+  .prob dt{border-bottom:0;padding-bottom:0}
+}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <a href="#how-to-read">How to use this handbook</a>
+  <div class="grp">I · Foundations</div>
+  <a href="#c1">1. Problem and requirements</a>
+  <a href="#c2">2. Estimating with numbers</a>
+  <a href="#c3">3. Design principles</a>
+  <div class="grp">II · Communication</div>
+  <a href="#c4">4. Map of every connection</a>
+  <a href="#c5">5. Protocols from the wire up</a>
+  <a href="#c6">6. Semantics: deadlines, retries, cancellation, errors</a>
+  <div class="grp">III · Layer by layer</div>
+  <a href="#c7">7. Client Layer</a>
+  <a href="#c8">8. Edge: L4 and L7</a>
+  <a href="#c9">9. Messages API Layer</a>
+  <a href="#c10">10. Managed Agents Layer</a>
+  <a href="#c11">11. Inference Layer</a>
+  <div class="grp">IV · Operations</div>
+  <a href="#c12">12. Observability</a>
+  <a href="#c13">13. SLOs and capacity</a>
+  <a href="#c14">14. Deploys and change</a>
+  <a href="#c15">15. Testing strategy</a>
+  <a href="#c16">16. Security model</a>
+  <div class="grp">V · Problem catalog</div>
+  <a href="#c17">17. Problems and solutions</a>
+  <a href="#c18">18. Corrections to the source design</a>
+  <div class="grp">VI · Junior to senior</div>
+  <a href="#c19">19. What separates senior from junior</a>
+  <a href="#c20">20. A framework for designing</a>
+  <a href="#c21">21. Exercises with answers</a>
+  <a href="#c22">22. Glossary</a>
+</nav>
+
+<main>
+<div class="eyebrow">claude-platform · learning handbook · edition 3 · <a href="architecture-guide.vi.html" lang="vi">Tiếng Việt</a></div>
+<h1>Claude Platform Handbook</h1>
+<p class="lede">The full architecture of a three-tier AI platform: what each component does, how it works inside, how to implement it, how the components talk to each other, how they fail and how to fix them. Written so that a junior engineer who reads it can design, critique and operate a system at this scale on their own.</p>
+
+<h2 id="how-to-read">How to use this handbook</h2>
+<p>The handbook has six parts. Read them in order if you are new: each part uses the concepts of the previous one.</p>
+<ol>
+<li><b>Foundations:</b> the problem, back-of-the-envelope estimation, principles. Without this part, every later decision looks arbitrary.</li>
+<li><b>Communication:</b> every connection between components, their protocols and their semantics (deadlines, retries, cancellation, errors). This is the part juniors skip most often, and where most real incidents happen.</li>
+<li><b>Layer by layer:</b> a deep dive into each component, with algorithms and sample code.</li>
+<li><b>Operations:</b> measuring, deploying, testing, securing.</li>
+<li><b>Problem catalog:</b> what has broken and what will break.</li>
+<li><b>Junior to senior:</b> ways of thinking, a design framework and exercises.</li>
+</ol>
+<p>The coloured boxes have fixed meanings:</p>
+<div class="legend">
+<span style="background:var(--accent-soft);color:var(--accent)">MECHANISM · how it works</span>
+<span style="background:var(--surface);border:1px solid var(--line)">IMPLEMENTATION · how to write it</span>
+<span style="background:var(--info-soft);color:var(--info)">COMMUNICATION · who it talks to, and how</span>
+<span style="background:var(--senior-soft);color:var(--senior)">SENIOR LENS · what experienced engineers watch for</span>
+<span style="background:var(--warn-soft);color:var(--warn)">WARNING</span>
+<span style="border:1px dashed var(--line);color:var(--warn)">EXERCISE</span>
+</div>
+<div class="box warn"><b class="lbl">How much to trust the sources</b>
+Anthropic does not publish the details of its internal infrastructure. The architecture here is built from one public talk plus industry-standard patterns (vLLM, SGLang, DistServe, Mooncake, Maglev, Envoy…). Read it as <b>a reasonable architecture for this problem</b>, not a copy of the real system. Every estimate states its assumptions.</div>
+
+<div class="part" id="p1"><small>Part I</small>Foundations</div>
+<h2 id="c1">1. Problem and requirements</h2>
+<p>A senior engineer does not start with boxes and arrows. They start with questions: <b>who does the system serve, what does it do, at what scale, and what must never break</b>. This chapter restates the problem that way.</p>
+
+<h3>1.1 Users and main flows</h3>
+<div class="tbl"><table>
+<thead><tr><th>User</th><th>What they do</th><th>Load shape</th></tr></thead>
+<tbody>
+<tr><td>Chat apps (web, desktop, mobile)</td><td>Send a conversation, receive a streamed answer</td><td>Very many short-to-medium requests, sensitive to TTFT</td></tr>
+<tr><td>Claude Code / IDEs</td><td>Send large repository context, many consecutive turns, tool calls</td><td>Long prompts (50k–200k tokens), prefix repeated across turns, long sessions</td></tr>
+<tr><td>Businesses via API/SDK</td><td>Integrate into their products, batch jobs, agents</td><td>Varied and bursty; needs rate limits and exact billing</td></tr>
+<tr><td>Managed Agents</td><td>Agents that run for hours, execute code, call external APIs</td><td>Long, stateful sessions running untrusted code</td></tr>
+</tbody></table></div>
+
+<h3>1.2 Functional requirements</h3>
+<ul>
+<li><b>F1.</b> Accept a conversation (system prompt, tool schemas, history, new turn) and stream the answer back incrementally.</li>
+<li><b>F2.</b> Support tool use: the model asks for a tool call, the client or agent executes it and sends the result back.</li>
+<li><b>F3.</b> Prompt caching: a repeated prompt prefix is billed cheaper and served faster.</li>
+<li><b>F4.</b> Per-account rate limits (requests, input tokens, output tokens) and exact billing.</li>
+<li><b>F5.</b> Long-running, fault-tolerant agents that execute code in a sandbox and call external services with the user's credentials.</li>
+</ul>
+
+<h3>1.3 Non-functional requirements (with numbers)</h3>
+<p>The source material gives no concrete SLOs. Below are reasonable targets to design against. A senior always sets numbers before choosing solutions, because "fast" and "highly available" cannot be measured.</p>
+<div class="tbl"><table>
+<thead><tr><th>Property</th><th>Assumed target</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><td>API availability</td><td>99.9% of requests succeed per month (≈ 43 minutes of errors)</td><td>Customers build products on it</td></tr>
+<tr><td>TTFT (short prompt)</td><td>p50 &lt; 500 ms, p99 &lt; 2 s</td><td>The answer feels immediate</td></tr>
+<tr><td>TPOT</td><td>p50 &lt; 30 ms (≈ 33 tokens/s), p99 &lt; 80 ms</td><td>Smooth reading, no stutter</td></tr>
+<tr><td>Longest stream</td><td>60 minutes</td><td>Agents and long tasks</td></tr>
+<tr><td>Billing</td><td>Never under-charge, never double-charge</td><td>Customers' money and the company's</td></tr>
+<tr><td>Security</td><td>Agent code can never read secrets; engineers cannot read content</td><td>Trust and legal obligations</td></tr>
+</tbody></table></div>
+
+<h3>1.4 Five constraints specific to LLM serving</h3>
+<div class="tbl"><table>
+<thead><tr><th>Constraint</th><th>Typical web service</th><th>LLM serving</th><th>Design consequence</th></tr></thead>
+<tbody>
+<tr><td>Request lifetime</td><td>10–200 ms</td><td>Seconds to 60 minutes</td><td>Deploys, load balancing and retries must account for long connections</td></tr>
+<tr><td>Request cost</td><td>Roughly uniform</td><td>Varies by 1000×</td><td>Rate-limit by tokens; balance on real load</td></tr>
+<tr><td>State</td><td>In a database</td><td>KV cache in GPU memory: expensive, not durable</td><td>Route to where the cache lives</td></tr>
+<tr><td>Scarce resource</td><td>Elastic CPU/RAM</td><td>Accelerators, limited per region</td><td>Optimise every cycle in the orchestration layer</td></tr>
+<tr><td>Executed code</td><td>Written by us</td><td>Generated and run by agents</td><td>Sandboxes hold no secrets; egress goes through a proxy</td></tr>
+</tbody></table></div>
+
+<h2 id="c2">2. Estimating with numbers</h2>
+<p>The clearest sign of seniority: <b>estimating quickly with numbers before designing</b> (back-of-the-envelope). Precision is not needed; the order of magnitude is. Being off by one order (10×) means the design is wrong.</p>
+
+<h3>2.1 Latency numbers to know by heart</h3>
+<div class="tbl"><table>
+<thead><tr><th>Operation</th><th>Approximate latency</th><th>Comparison</th></tr></thead>
+<tbody>
+<tr><td>CPU L1 cache read</td><td>~1 ns</td><td></td></tr>
+<tr><td>RAM read</td><td>~100 ns</td><td>100× L1</td></tr>
+<tr><td>Uncontended mutex lock/unlock</td><td>~20 ns</td><td></td></tr>
+<tr><td>Read 1 MB sequentially from RAM</td><td>~50 µs (≈ 20 GB/s)</td><td></td></tr>
+<tr><td>NVMe SSD random read</td><td>~100 µs</td><td>1000× RAM</td></tr>
+<tr><td>Round trip within a datacenter</td><td>~0.2–0.5 ms</td><td></td></tr>
+<tr><td>Redis GET within a DC</td><td>~0.3–1 ms</td><td>10 000× a local cache</td></tr>
+<tr><td>Cross-region round trip (US–EU)</td><td>~80–150 ms</td><td></td></tr>
+<tr><td>New TLS 1.3 handshake</td><td>1 extra RTT</td><td>Why connections are kept alive</td></tr>
+</tbody></table></div>
+<div class="box senior"><b class="lbl">Senior lens</b>
+This table immediately explains why the rate limiter has a <b>local cache tier</b>: asking Redis on every request costs about 0.5 ms, asking an in-memory HashMap about 50 ns. At hundreds of thousands of requests per second, the difference is a whole Redis cluster.</div>
+
+<h3>2.2 LLM numbers</h3>
+<p>Notation: <code>N</code> = model parameters, <code>L</code> = layers, <code>H_kv</code> = KV heads, <code>d</code> = head_dim, <code>b</code> = bytes per number (bf16 = 2).</p>
+<div class="math">FLOPs for one token through the model   ≈ 2 × N
+Weight bytes read per decode step       = N × b      (once for the whole batch)
+KV per token                            = 2 × L × H_kv × d × b</div>
+<h4>Example 1: our model (SmolLM2-135M, f32 on CPU)</h4>
+<div class="math">KV/token = 2 × 30 × 3 × 64 × 4 B = 46 080 B ≈ 45 KB
+Weights  = 135M × 4 B ≈ 540 MB
+Laptop RAM bandwidth ≈ 20–40 GB/s  →  each decode step ≥ 540 MB / 30 GB/s ≈ 18 ms
+→ batch 1: ≈ 50 tokens/s. Batch 32: still ≈ 18–25 ms/step but 32 tokens out → ≈ 1300 tokens/s</div>
+<h4>Example 2: a hypothetical large model (Llama-70B-style architecture)</h4>
+<div class="math">L = 80, H_kv = 8 (GQA), d = 128, bf16
+KV/token  = 2 × 80 × 8 × 128 × 2 B = 327 680 B ≈ 320 KB
+100k-token context  → 32 GB of KV for ONE request
+Weights = 70B × 2 B = 140 GB  → does not fit one 80 GB GPU → the model must be split across GPUs</div>
+<div class="box mech"><b class="lbl">Mechanism: why continuous batching and prefix caching are mandatory</b>
+<p>Decode is limited by memory bandwidth: every step reads all the weights even though it produces one token. Putting B sequences in one step divides the weight-reading cost by B. Without batching, an expensive GPU uses a few percent of its compute.</p>
+<p>The KV of a 100k-token prompt costs 32 GB and a whole prefill to produce. If 1000 Claude Code turns all start with the same 80k tokens of repository context, keeping that KV saves 80 million prefill tokens.</p></div>
+
+<h3>2.3 Capacity estimate for the whole system</h3>
+<p>A typical senior interview exercise. Assumptions (illustrative only):</p>
+<div class="math">Peak of 1 000 000 concurrent streams, each receiving 40 tokens/s on average
+→ 40 000 000 tokens/s of decode
+
+Assume one model replica (a group of 8 GPUs) decodes batch 256 at 30 ms TPOT
+→ 256 / 0.03 ≈ 8 500 tokens/s per replica
+→ 40M / 8.5k ≈ 4 700 replicas ≈ 38 000 GPUs for decode alone (before prefill and headroom)
+
+If the prefix cache removes 50% of prefill work, and prefill is ~30% of all work:
+→ saves ~15% of all GPUs ≈ 5 700 GPUs</div>
+<div class="box senior"><b class="lbl">Senior lens</b>
+The exact numbers may be wrong, but the arithmetic shows that <b>every percentage point of cache hit rate is worth hundreds of GPUs</b>. That is why a large team invests in a cache-aware router, clients that order their payloads carefully, and billing that rewards prompt caching. Estimation tells you which optimisations are worth money.</div>
+
+<h3>2.4 Estimate for the orchestration tier (CPU)</h3>
+<div class="math">1M streams × 40 SSE events/s each = 40M events/s through the Messages API Layer
+At 20 µs of CPU per event (Python) → 800 CPU cores just to move tokens
+Rust, 5 µs/event → 200 cores
+Memory: a tokio task is a few KB per stream → 1M streams ≈ a few GB; one OS thread per stream → MBs of virtual stack each plus context-switch cost → infeasible; async is required</div>
+<p>This arithmetic explains the decision in the talk to move the API core to Rust: the orchestration tier costs real money too when multiplied by millions of streams.</p>
+
+<h2 id="c3">3. Design principles</h2>
+<p>Each principle comes with an example from the system and a counter-example (what happens if you break it).</p>
+<div class="tbl"><table>
+<thead><tr><th>Principle</th><th>Where it applies</th><th>If violated</th></tr></thead>
+<tbody>
+<tr><td><b>Separate stateless from stateful</b></td><td>The API core keeps no session; the client resends the full context</td><td>A dead node loses sessions; no horizontal scaling</td></tr>
+<tr><td><b>Separate control plane from data plane</b></td><td>The agent loop is separate from the sandbox; the router is separate from the GPUs</td><td>A crashing sandbox takes the agent's brain down with it</td></tr>
+<tr><td><b>A hint is not the truth</b></td><td>The gateway's cache index; the local rate-limit cache</td><td>A stale gateway returns wrong KV instead of being merely slower</td></tr>
+<tr><td><b>Whoever owns a resource allocates and frees it</b></td><td>The decode node allocates blocks before calling prefill</td><td>Orphaned blocks slowly leak memory</td></tr>
+<tr><td><b>Every queue is bounded</b></td><td>Bounded mpsc, shadow ring buffer, block pool</td><td>One slow client OOMs the whole process</td></tr>
+<tr><td><b>Idempotency for everything retryable</b></td><td>Billing keyed by request_uuid; tool calls carry keys</td><td>Charging twice; opening two pull requests</td></tr>
+<tr><td><b>Fail fast when an invariant breaks</b></td><td><code>assert!</code> on refcounts in the KV cache</td><td>Bad data spreads and becomes hard to trace</td></tr>
+<tr><td><b>One layer retries, not every layer</b></td><td>Only the client/SDK retries a full request</td><td>Retries multiply: 3 tiers × 3 attempts = 27× the load</td></tr>
+<tr><td><b>Measure before optimising</b></td><td>Bench and Stats in the Inference Layer</td><td>Rewriting something that is not the bottleneck</td></tr>
+</tbody></table></div>
+
+<div class="part" id="p2"><small>Part II</small>How components communicate</div>
+<p>Juniors think a system is boxes. Seniors know a system is <b>arrows</b>: every connection has a protocol, a data format, a deadline, a retry policy, an authentication method and a way to fail. This part lists every arrow.</p>
+
+<h2 id="c4">4. Map of every connection</h2>
+<pre class="mermaid wide">
+flowchart LR
+  C["Client / SDK"] -->|"① HTTPS h2/h3 + SSE"| L4["L4 LB"]
+  L4 -->|"② IP packets, DSR"| L7["L7 Gateway"]
+  L7 -->|"③ HTTP/2 mTLS pool"| API["Messages API (Rust)"]
+  API -->|"④ RESP, Lua"| R[("Redis")]
+  API -->|"⑤ gRPC stream of token IDs"| IG["Inference gateway"]
+  IG -->|"⑥ gRPC Node.Generate"| DN["Decode node"]
+  DN -.->|"⑦ gRPC KvEvents"| IG
+  DN -->|"⑧ gRPC Prefill → KvBlock"| PN["Prefill node"]
+  API -->|"⑨ outbox → durable log"| Q[("Billing queue")]
+  AG["Agent server"] -->|"⑩ internal HTTP"| API
+  AG -->|"⑪ conditional append"| LOG[("Event log")]
+  AG -->|"⑫ vsock exec"| SB["Sandbox"]
+  SB -->|"⑬ HTTPS via proxy"| EG["Egress proxy"]
+  EG -->|"⑭ fetch secret"| V[("Vault")]
+</pre>
+<div class="tbl wide"><table>
+<thead><tr><th>#</th><th>From → To</th><th>Protocol</th><th>Style</th><th>Data</th><th>Deadline</th><th>Retry</th><th>Auth</th><th>On failure</th></tr></thead>
+<tbody>
+<tr><td>①</td><td>Client → Edge</td><td>HTTPS (HTTP/2, HTTP/3)</td><td>JSON request, SSE stream response</td><td>Messages JSON in; SSE events out</td><td>Set by the client (often 10 min)</td><td>SDK: jittered backoff, retryable errors only</td><td>API key header</td><td>Client reconnects and resends the full context</td></tr>
+<tr><td>②</td><td>L4 → L7</td><td>IP (encapsulation or DSR)</td><td>Per packet</td><td>Unmodified TCP/UDP packets</td><td>—</td><td>—</td><td>—</td><td>Maglev moves packets to another L7; that connection breaks</td></tr>
+<tr><td>③</td><td>L7 → Messages API</td><td>HTTP/2 + mTLS</td><td>Streams over a long-lived connection pool</td><td>TLS-terminated request plus internal headers</td><td>From the client, max 60 min</td><td>Only if no byte reached the upstream yet</td><td>Service certificate</td><td>Pick another node (P2C), mark the outlier</td></tr>
+<tr><td>④</td><td>Messages API → Redis</td><td>RESP over TCP</td><td>Unary</td><td><code>EVALSHA</code> reserve/refund script</td><td>~5 ms</td><td>No (fail open or closed per policy)</td><td>ACL/password</td><td>Fall back to local quota temporarily</td></tr>
+<tr><td>⑤</td><td>Messages API → Inference gateway</td><td>gRPC (HTTP/2)</td><td>Server stream</td><td><code>GenerateRequest</code> → stream of <code>GenerateEvent</code></td><td>gRPC deadline propagated</td><td>Never mid-stream</td><td>mTLS</td><td>Return the error; the client decides on retry</td></tr>
+<tr><td>⑥</td><td>Inference gateway → Node</td><td>gRPC</td><td>Server stream</td><td><code>NodeGenerateRequest</code></td><td>Inherited from ⑤</td><td>Another node only before the first token</td><td>mTLS</td><td>Remove the node from the candidate list</td></tr>
+<tr><td>⑦</td><td>Node → Inference gateway</td><td>gRPC</td><td>Long-lived server stream (gateway subscribes)</td><td><code>KvEventBatch</code> every 50 ms</td><td>None</td><td>Reconnect with backoff 100 ms → 5 s</td><td>mTLS</td><td>Stale index, which only affects optimisation</td></tr>
+<tr><td>⑧</td><td>Decode → Prefill</td><td>gRPC</td><td>Server stream</td><td><code>PrefillRequest</code> → stream of 720 KB <code>KvBlock</code>s</td><td>10 s</td><td>No; prefill locally instead</td><td>mTLS</td><td>Prefill locally</td></tr>
+<tr><td>⑨</td><td>Messages API → Billing</td><td>Outbox table + durable log (Kafka-style)</td><td>Asynchronous</td><td>Usage record with <code>request_uuid</code></td><td>Never blocks the request</td><td>At-least-once</td><td>Internal</td><td>Events wait in the outbox until delivered</td></tr>
+<tr><td>⑩</td><td>Agent server → Messages API</td><td>Internal HTTP</td><td>Like any client</td><td>Messages request</td><td>Per agent step</td><td>Agent server retries with idempotency</td><td>Session-scoped internal key</td><td>The agent step fails, is logged and retried</td></tr>
+<tr><td>⑪</td><td>Agent server → Event log</td><td>DB/log</td><td>Unary</td><td>Event with an expected <code>seq</code></td><td>~ms</td><td>Yes, because it is conditional</td><td>Internal</td><td>The next step does not proceed</td></tr>
+<tr><td>⑫</td><td>Agent server → Sandbox</td><td>vsock (host–VM channel)</td><td>Request/response + stdout stream</td><td>Commands, files, stdout/stderr</td><td>Per tool (e.g. 10 min)</td><td>Not automatic</td><td>VM-private channel</td><td>Provision a new VM, feed the error into the context</td></tr>
+<tr><td>⑬</td><td>Sandbox → Egress</td><td>HTTPS, proxy terminates TLS</td><td>Request/response</td><td>Outbound request without secrets</td><td>Per external API</td><td>No</td><td>Short-lived SPIFFE identity</td><td>Deny and audit</td></tr>
+<tr><td>⑭</td><td>Egress → Vault</td><td>HTTPS</td><td>Unary, short-TTL cache</td><td>Secret per session + destination</td><td>~50 ms</td><td>Yes</td><td>Proxy identity</td><td>Deny the outbound request</td></tr>
+</tbody></table></div>
+<div class="box senior"><b class="lbl">Senior lens: read the table by column</b>
+<p>Read the <b>Retry</b> column: only one place retries a full request (the client/SDK). Middle tiers retry only when they are sure nothing has happened yet (no byte sent, no token produced). If every tier retried 3 times, a small incident would become 27× the load.</p>
+<p>Read the <b>On failure</b> column: every row has an answer. A connection with no answer to "what happens when it fails" is an incident waiting to happen.</p></div>
+
+<h2 id="c5">5. Protocols from the wire up</h2>
+
+<h3>5.1 HTTP/1.1, HTTP/2, HTTP/3</h3>
+<div class="tbl"><table>
+<thead><tr><th></th><th>HTTP/1.1</th><th>HTTP/2</th><th>HTTP/3</th></tr></thead>
+<tbody>
+<tr><td>Transport</td><td>TCP</td><td>TCP</td><td>QUIC over UDP</td></tr>
+<tr><td>Many requests per connection</td><td>Sequential</td><td>Many parallel streams</td><td>Many independent streams</td></tr>
+<tr><td>Head-of-line blocking</td><td>At the HTTP layer</td><td>At the TCP layer: one lost packet blocks every stream</td><td>None: a lost packet blocks only its own stream</td></tr>
+<tr><td>Flow control</td><td>TCP only</td><td>TCP + per-stream and per-connection windows</td><td>Inside QUIC</td></tr>
+<tr><td>Network change (Wi-Fi → 4G)</td><td>Breaks</td><td>Breaks</td><td>Survives thanks to the Connection ID</td></tr>
+</tbody></table></div>
+<div class="box mech"><b class="lbl">Mechanism: HTTP/2 flow control</b>
+<p>Each stream and the connection as a whole have a "window" (65 535 bytes by default). The sender may send at most the window. When the receiver has consumed data it sends a <code>WINDOW_UPDATE</code> frame to widen the window. If the receiver stops reading, the window reaches 0 and the sender must stop.</p>
+<p>This is exactly the backpressure link between L7 and the Messages API: when a client reads slowly, L7 stops reading from upstream, the API's HTTP/2 window drops to 0, and the API's write awaits. No extra code is needed for this; just never put an unbounded buffer in the middle by accident.</p></div>
+<div class="box warn"><b class="lbl">Warning: HTTP/3 0-RTT</b>
+QUIC lets a reconnecting client send data in its very first packet (0-RTT). An attacker can <b>replay</b> that packet. Accept 0-RTT only for idempotent requests (GET), never for a POST that creates a message.</div>
+
+<h3>5.2 SSE: the stream format returned to the client</h3>
+<p>Server-Sent Events is an HTTP response kept open that sends text in <code>event:</code> and <code>data:</code> frames, each event ending with a blank line. The Messages API event sequence:</p>
+<pre><code>event: message_start
+data: {"type":"message_start","message":{"id":"msg_01","role":"assistant","usage":{"input_tokens":1250,"cache_read_input_tokens":1024}}}
+
+event: content_block_start
+data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}
+
+event: ping
+data: {"type":"ping"}
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Hello"}}
+
+event: content_block_stop
+data: {"type":"content_block_stop","index":0}
+
+event: message_delta
+data: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":42}}
+
+event: message_stop
+data: {"type":"message_stop"}</code></pre>
+<ul>
+<li><code>ping</code> is sent periodically so proxies and load balancers do not close a "silent" connection.</li>
+<li>An error in the middle of a stream is sent as <code>event: error</code>, because HTTP status 200 went out at the start and cannot change.</li>
+<li><code>usage</code> appears in <code>message_start</code> (input tokens, tokens read from cache) and <code>message_delta</code> (output tokens) so clients can reconcile billing themselves.</li>
+</ul>
+<div class="box senior"><b class="lbl">Senior lens: why SSE and not WebSocket</b>
+SSE is plain HTTP: it passes through every proxy, CDN and load balancer; it reuses HTTP auth and retries; and it is one-way, which matches the problem (the server pushes tokens). WebSocket is two-way but needs a connection upgrade and is harder to load-balance and observe. Pick the simplest tool that matches the shape of the communication.</div>
+
+<h3>5.3 gRPC and protobuf: internal communication</h3>
+<div class="box mech"><b class="lbl">Mechanism: one gRPC message on the wire</b>
+<p>gRPC runs on HTTP/2. Each message is framed by 5 bytes: 1 compression-flag byte + 4 length bytes, then the protobuf body. A streaming RPC is one HTTP/2 stream carrying many such frames. The RPC ends with a <code>grpc-status</code> trailer.</p>
+<pre><code>[0][00 00 00 0C][ 12-byte protobuf ][0][00 00 00 07][ 7-byte protobuf ] ... trailer: grpc-status: 0</code></pre></div>
+<p>The four RPC styles and where the system uses them:</p>
+<div class="tbl"><table>
+<thead><tr><th>Style</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Unary (one request, one response)</td><td><code>Node.Stats</code></td></tr>
+<tr><td>Server streaming</td><td><code>Generate</code> (tokens), <code>Prefill</code> (KV blocks), <code>KvEvents</code> (cache events)</td></tr>
+<tr><td>Client streaming</td><td>Not used</td></tr>
+<tr><td>Bidirectional</td><td>Not used; the spec stays simple</td></tr>
+</tbody></table></div>
+<p><b>How protobuf encodes:</b> each field is written as <code>(field_number &lt;&lt; 3 | wire_type)</code> followed by the value. Integers use varints: 7 bits per byte, the high bit says another byte follows. Token id 300 takes 2 bytes instead of 4. <code>repeated uint32 token_ids</code> is "packed" into one contiguous run of varints.</p>
+<div class="box impl"><b class="lbl">Implementation: protobuf schema evolution rules</b>
+<ul>
+<li>Never change or reuse a <b>field number</b>. Names can change; numbers cannot.</li>
+<li>Adding a field is always safe: old readers skip unknown fields, new readers see the default value when an old writer omits it.</li>
+<li>Removing a field: mark it <code>reserved 7;</code> so nobody reuses the number.</li>
+<li>Never change a type (uint32 to string). Add a new field instead.</li>
+</ul>
+That is what lets the gateway and the nodes run different versions during a rollout without breaking.</div>
+<div class="box mech"><b class="lbl">Mechanism: deadlines and cancellation in gRPC</b>
+<p>The client sends a <code>grpc-timeout</code> header. The server reads it and, when it calls another service, passes on <b>the time remaining</b>. When the client cancels (closes the stream), HTTP/2 sends <code>RST_STREAM</code>; the server sees its future cancelled or its next stream write fail. This cancellation chain reaches all the way to the engine (section 6.3).</p></div>
+
+<h3>5.4 mTLS and service identity (SPIFFE)</h3>
+<p>Traffic is encrypted and mutually authenticated even inside the private network: every service holds a short-lived certificate (a few hours) with an identity such as <code>spiffe://claude.internal/ns/api/sa/messages</code>. The receiver checks that identity against an allow list. Sandboxes also get a per-session identity, so the egress proxy knows exactly which session a request comes from.</p>
+
+<h2 id="c6">6. Semantics: deadlines, retries, cancellation, errors</h2>
+<h3>6.1 Deadline budgets</h3>
+<p>Each tier receives a deadline from the tier above and may only use what remains. For a request with a 600 s deadline:</p>
+<div class="math">Client sets 600 s
+ → L7: 599.98 s left
+ → Messages API: auth 1 ms, rate limit 2 ms, tokenize 3 ms → calls the Inference Layer with 599.9 s
+ → Inference gateway → Node: 599.9 s left
+ → Node → Prefill: min(10 s, remaining)  ← a child may set a tighter deadline, never a looser one</div>
+
+<h3>6.2 Retries: who retries what</h3>
+<div class="tbl"><table>
+<thead><tr><th>Error</th><th>Retryable?</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Connection refused, no byte sent</td><td>Yes, at any tier</td><td>Certainly no side effect yet</td></tr>
+<tr><td><code>429</code> rate limit</td><td>Yes, after <code>retry-after</code></td><td>The server says when to come back</td></tr>
+<tr><td><code>529</code> overloaded / <code>UNAVAILABLE</code></td><td>Yes, jittered backoff + retry budget</td><td>Transient, but a retry storm makes it worse</td></tr>
+<tr><td><code>400</code> / <code>INVALID_ARGUMENT</code></td><td>No</td><td>Sending it again is still wrong</td></tr>
+<tr><td>Broken mid-stream (tokens already received)</td><td>The client decides; it can resend with the partial answer to continue</td><td>The server cannot know how much the client displayed</td></tr>
+</tbody></table></div>
+<div class="box impl"><b class="lbl">Implementation: exponential backoff with full jitter</b>
+<pre><code>fn backoff(attempt: u32) -&gt; Duration {
+    let base = 500u64;                       // ms
+    let cap = 30_000u64;
+    let max = cap.min(base &lt;&lt; attempt.min(10));
+    Duration::from_millis(rand::random::&lt;u64&gt;() % (max + 1))  // uniform in [0, max]
+}</code></pre>
+Jitter spreads clients out in time. Without it, every client that failed at the same moment retries at the same moment and knocks the server over again (thundering herd).</div>
+<p><b>Retry budget:</b> each client may retry at most about 10% of its recent successful requests. During a wide outage, retries switch themselves off instead of multiplying the load.</p>
+
+<h3>6.3 The cancellation chain: what happens when a client closes the tab</h3>
+<pre class="mermaid wide">
+sequenceDiagram
+  participant C as Client
+  participant L7 as L7
+  participant A as Messages API
+  participant G as Inference gateway
+  participant N as Decode node
+  participant E as Engine thread
+  C->>L7: TCP close / RST_STREAM
+  L7->>A: RST_STREAM on the upstream stream
+  A->>A: request future dropped → record usage for what was generated
+  A->>G: drop the gRPC stream (RST_STREAM)
+  G->>N: drop the stream to the node
+  N->>N: token channel receiver dropped
+  E->>E: channel is closed → sequence cancelled, KV blocks released
+</pre>
+<p>The whole chain runs automatically thanks to Rust and tokio: when one end of a channel is dropped, the other end knows at once. What matters is that <b>no tier swallows the cancellation</b>, for example by spawning a detached task that keeps reading the stream.</p>
+
+<h3>6.4 Error mapping across tiers</h3>
+<div class="tbl"><table>
+<thead><tr><th>Inference Layer (gRPC)</th><th>Messages API to client (before streaming)</th><th>Messages API to client (mid-stream)</th><th>What the client should do</th></tr></thead>
+<tbody>
+<tr><td><code>INVALID_ARGUMENT</code></td><td>400 <code>invalid_request_error</code></td><td>—</td><td>Fix the request</td></tr>
+<tr><td><code>RESOURCE_EXHAUSTED</code> (shed)</td><td>529 <code>overloaded_error</code></td><td>—</td><td>Retry with backoff</td></tr>
+<tr><td><code>UNAVAILABLE</code></td><td>529 or 503</td><td><code>event: error</code></td><td>Retry</td></tr>
+<tr><td><code>DEADLINE_EXCEEDED</code></td><td>504</td><td><code>event: error</code></td><td>Raise the deadline or lower max_tokens</td></tr>
+<tr><td><code>Finish{ERROR}</code></td><td>500 <code>api_error</code></td><td><code>event: error</code></td><td>Retry</td></tr>
+<tr><td>(blocked by the Messages API) rate limit</td><td>429 <code>rate_limit_error</code> + <code>retry-after</code></td><td>—</td><td>Wait, then retry</td></tr>
+</tbody></table></div>
+<div class="box senior"><b class="lbl">Senior lens</b>
+Error messages returned to clients <b>contain no internal details</b> (node names, stack traces, IP addresses). Those details live in server-side logs, tied to the <code>request_id</code> the client receives, so support can look them up when a customer reports a problem.</div>
+
+<div class="part" id="p3"><small>Part III</small>Layer by layer: mechanisms and implementation</div>
+
+<pre class="mermaid wide">
+flowchart TB
+  subgraph L1["Client & Edge Layer"]
+    C1["Claude Web / Desktop"] --> EDGE
+    C2["Claude Code"] --> EDGE
+    C3["Business SDKs"] --> EDGE
+    EDGE["Anycast → L4 Maglev → L7 Gateway"]
+  end
+  subgraph L2A["Messages API Layer (Rust)"]
+    FD["Front door / Shadow"] --> AUTH["Auth + two-tier rate limit"]
+    AUTH --> TOK["Tokenizer"] --> SAFE["Safety"] --> STREAM["Stream + Billing"]
+  end
+  subgraph L2B["Managed Agents Layer (Go)"]
+    AG["Durable agent server"] --> LOG["Session event log"]
+    AG --> SB["Sandbox microVM"] --> EG["Egress proxy + Vault"]
+  end
+  subgraph L3["Inference Layer"]
+    GW["Prefix-aware router"] --> PF["Prefill"]
+    GW --> DC["Decode"]
+    PF -- "KV" --> DC
+  end
+  EDGE --> FD
+  AG -- "calls like a client" --> AUTH
+  STREAM -- "gRPC token IDs" --> GW
+</pre>
+
+<h2 id="c7">7. Client Layer</h2>
+<p>The client is more than a UI. It carries three architectural responsibilities: <b>holding conversation state</b> (so the server can stay stateless), <b>ordering the payload to maximise cache hits</b>, and <b>handling network failures</b>.</p>
+
+<h3>7.1 Context builder</h3>
+<div class="box mech"><b class="lbl">Mechanism</b>
+<p>The client keeps a conversation tree (users can edit an old turn and create a new branch). Each turn it picks the current branch and packs it from the least to the most frequently changing part:</p>
+<div class="math">[system] ‖ [tools] ‖ [static documents/code] ‖ [older history] ‖ [new turn]</div>
+<p>A <code>cache_control</code> breakpoint goes after the stable blocks. On the server, the prefix up to that point is hashed into blocks; every later turn that shares the prefix hits the cache.</p></div>
+<div class="box impl"><b class="lbl">Implementation (pseudo-code)</b>
+<pre><code>fn build_request(conv: &amp;Conversation, branch: NodeId) -&gt; MessagesRequest {
+    let history = conv.path_to(branch);            // from the root to the selected leaf
+    let mut req = MessagesRequest::new(conv.model);
+    req.system = conv.system.clone().with_cache_breakpoint();   // most stable
+    req.tools  = conv.tools.sorted_by_name();     // fixed order: a changed order = cache miss
+    req.messages = history.iter().map(to_message).collect();
+    if let Some(m) = req.messages.iter_mut().rev().nth(1) {
+        m.mark_cache_breakpoint();                // second-to-last turn: next time it is prefix
+    }
+    req
+}</code></pre>
+An easily forgotten detail: <b>sort tools in a fixed order</b>. If the tool order changes between two turns (for example by iterating a HashMap), every prefix after that point changes hash and the cache misses completely.</div>
+
+<h3>7.2 Reading the SSE stream</h3>
+<div class="box impl"><b class="lbl">Implementation: an incremental SSE parser</b>
+<p>Data arrives in arbitrary TCP chunks that may cut through a line or through a UTF-8 character. The parser must keep a buffer:</p>
+<pre><code>struct SseParser { buf: Vec&lt;u8&gt;, event: Option&lt;String&gt;, data: String }
+
+impl SseParser {
+    fn feed(&amp;mut self, chunk: &amp;[u8]) -&gt; Vec&lt;Event&gt; {
+        self.buf.extend_from_slice(chunk);
+        let mut out = vec![];
+        while let Some(i) = self.buf.iter().position(|&amp;b| b == b'\n') {
+            let line: Vec&lt;u8&gt; = self.buf.drain(..=i).collect();
+            let line = String::from_utf8_lossy(&amp;line).trim_end_matches(['\r','\n']).to_string();
+            if line.is_empty() {                       // blank line = end of one event
+                if let Some(ev) = self.event.take() { out.push(Event::new(ev, std::mem::take(&amp;mut self.data))); }
+            } else if let Some(v) = line.strip_prefix("event: ") { self.event = Some(v.into()); }
+              else if let Some(v) = line.strip_prefix("data: ")  { self.data.push_str(v); }
+        }
+        out
+    }
+}</code></pre>
+<p>For tool use, the tool input arrives as JSON fragments (<code>input_json_delta</code>). The client concatenates them and parses only on <code>content_block_stop</code>, because a partial JSON fragment is not valid JSON.</p></div>
+
+<h3>7.3 Retrying and resuming after a disconnect</h3>
+<ul>
+<li>Failure before any token: retry the whole request with the backoff from section 6.2.</li>
+<li>Broken mid-stream: the client keeps the text it received. To continue, it sends a new request with that text as an unfinished assistant turn (prefill), and the model continues from there. The result differs from the first attempt if sampling uses a temperature.</li>
+</ul>
+
+<h2 id="c8">8. Edge: L4 and L7</h2>
+<h3>8.1 Anycast and BGP</h3>
+<div class="box mech"><b class="lbl">Mechanism</b>
+Every point of presence (PoP) announces the same IP range over BGP. Internet routers choose the shortest path from their routing tables, so users automatically reach the nearest PoP. When a PoP has a problem it withdraws the announcement; BGP converges in seconds (under a second with BFD) and traffic moves to another PoP.</div>
+
+<h3>8.2 L4: ECMP and Maglev consistent hashing</h3>
+<div class="box mech"><b class="lbl">Mechanism</b>
+<p>Routers inside the PoP spread packets over several L4 machines with ECMP (a 5-tuple hash). The problem: when the number of L4 machines changes, ECMP re-spreads and packets of an open connection may reach a different L4 machine. That machine must pick the same L7 backend as the old one, or the TCP connection breaks.</p>
+<p>Maglev solves this by having every L4 machine compute <b>the same lookup table</b> from the same backend list. Whichever L4 machine a packet reaches, the lookup gives the same backend.</p></div>
+<div class="box impl"><b class="lbl">Implementation: building the Maglev table</b>
+<pre><code>// M is a prime much larger than the number of backends, e.g. 65 537
+fn build_table(backends: &amp;[String], m: usize) -&gt; Vec&lt;usize&gt; {
+    let n = backends.len();
+    let perm: Vec&lt;(usize, usize)&gt; = backends.iter().map(|b| {
+        let offset = h1(b) % m;
+        let skip = h2(b) % (m - 1) + 1;          // 1..m-1, coprime with m
+        (offset, skip)
+    }).collect();
+    let mut next = vec![0usize; n];               // next position in each backend's permutation
+    let mut table = vec![usize::MAX; m];
+    let mut filled = 0;
+    'outer: loop {
+        for i in 0..n {                           // backends take turns claiming one slot
+            let (off, skip) = perm[i];
+            let mut c = (off + next[i] * skip) % m;
+            while table[c] != usize::MAX {        // slot taken → try the next one in the permutation
+                next[i] += 1;
+                c = (off + next[i] * skip) % m;
+            }
+            table[c] = i; next[i] += 1; filled += 1;
+            if filled == m { break 'outer; }
+        }
+    }
+    table
+}
+// Lookup: backend = table[hash(5-tuple) % m]</code></pre>
+<p>Properties: each backend owns close to M/N slots (balance), and removing a backend reassigns only its own slots (minimal disruption). Why M must be prime: so that each <code>skip</code> step visits every slot before repeating.</p></div>
+<div class="box mech"><b class="lbl">Mechanism: Direct Server Return</b>
+L4 only rewrites the destination MAC address (or encapsulates IP-in-IP) and forwards the packet to L7 without changing the source IP. L7 has the public virtual IP (VIP) configured on its loopback interface, so it answers the client directly instead of going back through L4. Return traffic is often many times larger than inbound traffic; DSR keeps L4 very light.</div>
+<div class="box warn"><b class="lbl">Warning: QUIC</b>
+With HTTP/3, when a phone changes networks its IP and port change but the QUIC connection survives. Hashing on the 5-tuple sends packets to the wrong L7. L4 must read the <b>Connection ID</b> in the QUIC header and route by it; L7 encodes its own identity into the Connection IDs it issues.</div>
+
+<h3>8.3 L7 gateway</h3>
+<div class="tbl"><table>
+<thead><tr><th>Job</th><th>Details</th></tr></thead>
+<tbody>
+<tr><td>TLS termination</td><td>TLS 1.3, 1 RTT; session resumption for returning clients</td></tr>
+<tr><td>Routing</td><td>By path and header; adds internal headers (request_id, traceparent)</td></tr>
+<tr><td>Load balancing</td><td>P2C on the number of open streams</td></tr>
+<tr><td>Detecting bad nodes</td><td>Active health checks + outlier detection (a node that keeps failing is ejected for a while)</td></tr>
+<tr><td>Upstream connection pool</td><td>Long-lived HTTP/2 connections to the Messages API, many streams each</td></tr>
+<tr><td>Draining</td><td>GOAWAY on deploy, wait for old streams to finish</td></tr>
+</tbody></table></div>
+<div class="box impl"><b class="lbl">Implementation: Power of Two Choices</b>
+<pre><code>fn pick(backends: &amp;[Backend]) -&gt; &amp;Backend {
+    let a = &amp;backends[rand() % backends.len()];
+    let b = &amp;backends[rand() % backends.len()];
+    // load = open streams, optionally blended with a latency EWMA
+    if a.active_streams.load(Relaxed) &lt;= b.active_streams.load(Relaxed) { a } else { b }
+}</code></pre>
+<p>Why not pick the least-loaded backend of all? Because every L7 instance sees the same (delayed) information, so they all pile onto the same "least loaded" backend at the same moment. Sampling two at random breaks that synchronisation and is still close to optimal: the maximum load drops from log n / log log n to log log n.</p></div>
+<div class="box mech"><b class="lbl">Mechanism: draining during a deploy</b>
+<ol>
+<li>Mark the node "draining": the load balancer sends it no new requests.</li>
+<li>Send HTTP/2 <code>GOAWAY</code> on every connection: clients know to open a new connection for their next request.</li>
+<li>Running streams continue until they finish, up to the drain window (60 minutes).</li>
+<li>When the window ends, cut; those streams' clients retry on their own.</li>
+</ol>
+To keep deploys from taking hours, deploy in small parallel waves and cap connection lifetime so old connections do not live forever.</div>
+
+<h2 id="c9">9. Messages API Layer</h2>
+<p>This layer turns an HTTP request into a safe, rate-limited, billed inference call. The whole lifecycle of one request in code:</p>
+<div class="box impl"><b class="lbl">Implementation: request lifecycle (Rust, simplified)</b>
+<pre><code>async fn handle(req: HttpRequest, s: Arc&lt;AppState&gt;) -&gt; Result&lt;SseStream, ApiError&gt; {
+    let rid = RequestId::new();                                  // request_uuid for billing and logs
+    let key = s.auth.verify(req.header("x-api-key")?).await?;     // 9.2
+    let body: MessagesRequest = parse_borrowed(&amp;req.body)?;      // zero-copy JSON
+    let prompt = s.template.render(&amp;body)?;                      // render into the chat format
+    let (tokens, safety) = tokio::join!(                          // run in parallel
+        s.tokenizer.encode(&amp;prompt),                              // 9.4
+        s.safety.classify_input(&amp;body),                           // 9.5
+    );
+    safety?.ensure_allowed()?;
+    let est = tokens.len() as u64 + body.max_tokens as u64;
+    let lease = s.limiter.reserve(&amp;key, tokens.len(), body.max_tokens).await?;  // 9.3
+    s.shadow.mirror(&amp;rid, &amp;tokens);                              // 9.1, never blocks
+    let upstream = s.inference.generate(&amp;rid, tokens, &amp;body).await?;             // gRPC to the Inference Layer
+    Ok(stream_to_client(rid, upstream, lease, s.clone()))         // 9.6 + 9.7
+}</code></pre></div>
+
+<h3>9.1 Migration front door and shadow traffic</h3>
+<div class="box mech"><b class="lbl">Mechanism</b>
+<p>A thin front door sits in front of both the old system (Python) and the new one (Rust). For each traffic share it has three modes: <i>old only</i>, <i>old primary + new in shadow</i>, <i>new primary + old as fallback</i>. Copies of requests for the shadow path go into a <b>bounded ring buffer</b>: when it is full the copy is dropped, so the real request is never slowed down.</p>
+<p>Comparison: at the boundary just before the Inference Layer, each path computes <code>SHA-256(token_ids)</code> and sends it with the request_id to a comparator. Matching hashes mean every preprocessing step produced the same result, without anyone reading the content. The shadow path stops at that boundary: no inference call, no quota spent, no billing.</p></div>
+<div class="box impl"><b class="lbl">Implementation: a non-blocking ring buffer</b>
+<pre><code>let (tx, rx) = tokio::sync::mpsc::channel::&lt;ShadowJob&gt;(10_000);
+// on the real request path:
+if tx.try_send(job).is_err() { metrics.shadow_dropped.inc(); }   // full → drop, never await
+// separate worker:
+while let Some(job) = rx.recv().await { compare(job).await; }</code></pre>
+The key is <code>try_send</code> instead of <code>send().await</code>: the real request never waits for the shadow path.</div>
+
+<h3>9.2 API key authentication</h3>
+<ul>
+<li>Keys look like <code>sk-ant-...</code> with a long random secret part. The database stores only <code>SHA-256(key)</code>. For a high-entropy random string, SHA-256 is enough; slow algorithms like argon2 are for human-chosen passwords.</li>
+<li>In-memory cache: <code>hash → (org, permissions, quotas)</code> with a short TTL (30–60 s), plus a <b>negative cache</b> for bad keys so key-guessing cannot overload the database.</li>
+<li>Revocation: delete in the database, then broadcast a cache-invalidation event; in the worst case a revoked key keeps working for one more TTL.</li>
+</ul>
+
+<h3>9.3 Two-tier rate limiter</h3>
+<p>Limits apply on several dimensions at once: requests per minute (RPM), input tokens per minute, output tokens per minute, and tokens read from cache. The algorithms:</p>
+<div class="tbl"><table>
+<thead><tr><th>Algorithm</th><th>How it works</th><th>Pros</th><th>Cons</th></tr></thead>
+<tbody>
+<tr><td>Fixed window</td><td>Count per minute</td><td>Simple</td><td>Allows double the rate at minute boundaries</td></tr>
+<tr><td>Sliding log</td><td>Store every timestamp</td><td>Exact</td><td>Memory-hungry</td></tr>
+<tr><td>Sliding window counter</td><td>Weighted sum of the previous and current windows</td><td>Nearly exact, cheap</td><td>Approximate</td></tr>
+<tr><td><b>Token bucket</b></td><td>A bucket refills at rate r up to B; requests take tokens out</td><td>Controlled bursts; easy to reserve and refund</td><td>Two parameters to choose</td></tr>
+</tbody></table></div>
+<div class="box impl"><b class="lbl">Implementation: reserve and refund in Lua (token bucket)</b>
+<pre><code>-- KEYS[1] = the org's output-TPM bucket; ARGV = rate/s, burst, need, now_ms
+local rate, burst, need, now = tonumber(ARGV[1]), tonumber(ARGV[2]), tonumber(ARGV[3]), tonumber(ARGV[4])
+local b = redis.call('HMGET', KEYS[1], 'tokens', 'ts')
+local tokens = tonumber(b[1]) or burst
+local ts = tonumber(b[2]) or now
+tokens = math.min(burst, tokens + (now - ts) / 1000 * rate)   -- refill for the elapsed time
+if tokens &lt; need then
+  return {0, math.ceil((need - tokens) / rate * 1000)}         -- deny + ms to wait
+end
+redis.call('HSET', KEYS[1], 'tokens', tokens - need, 'ts', now)
+redis.call('PEXPIRE', KEYS[1], 120000)
+return {1, 0}</code></pre>
+<p>Refund when the stream ends: run a similar script with a negative <code>need</code> of <code>max_tokens − actual_output</code>. Use Redis time (<code>redis.call('TIME')</code>) instead of the caller's clock if machines' clocks drift.</p></div>
+<div class="box mech"><b class="lbl">Mechanism: the local tier</b>
+<ul>
+<li><b>Deny cache:</b> a key that was just denied with a <code>retry_after</code> is blocked locally for that long, without asking Redis.</li>
+<li><b>Quota leasing:</b> a node leases a slice of the quota (say 5% of an org's) from Redis and spends it in memory, fetching more when it runs out. This cuts Redis calls for large orgs at the cost of slight overshoot.</li>
+<li><b>When Redis is down:</b> decide in advance. <i>Fail open</i> (allow, relying on estimated local quotas) keeps the service alive but loses cost control; <i>fail closed</i> is safe but turns a Redis incident into a full outage. The usual choice is fail open with local limits.</li>
+</ul></div>
+
+<h3>9.4 Tokenizer</h3>
+<div class="box mech"><b class="lbl">Mechanism: BPE</b>
+<p>Byte Pair Encoding starts from a byte sequence and repeatedly merges the adjacent pair ranked highest in a learned merge table. With merges <code>(t,h)→th</code> and <code>(th,e)→the</code>: "the" → <code>t h e</code> → <code>th e</code> → <code>the</code> → one token. Rare words split into several small tokens; common words become one token.</p></div>
+<div class="box impl"><b class="lbl">Implementation</b>
+<ul>
+<li><b>A shared read-only vocabulary:</b> loaded once into an <code>Arc&lt;Vocab&gt;</code> that every thread reads. The data never changes, so no locks are needed.</li>
+<li><b>Zero-copy JSON:</b> parse the body into a struct holding <code>&amp;str</code> slices that point into the request buffer instead of copying each string (serde <code>#[serde(borrow)]</code>).</li>
+<li><b>Template:</b> before tokenising, the conversation is rendered in the model's chat format, with special tokens marking roles. A wrong template makes the model answer badly without any error.</li>
+<li><b>One source of truth with the model:</b> the tokenizer in the Messages API and the model in the Inference Layer must use the exact same vocabulary file. Check the file hash at startup.</li>
+</ul></div>
+
+<h3>9.5 Safety</h3>
+<ul>
+<li><b>Input:</b> the classifier runs in parallel with tokenisation (<code>tokio::join!</code>), adding no latency.</li>
+<li><b>Output:</b> a token that has been sent cannot be taken back. To really block output, <b>hold back the last W tokens</b>, classify a sliding window, and send only tokens that leave the hold-back window.</li>
+</ul>
+<div class="box impl"><b class="lbl">Implementation: the hold-back window</b>
+<pre><code>let mut pending: VecDeque&lt;Token&gt; = VecDeque::new();
+while let Some(tok) = upstream.next().await {
+    pending.push_back(tok);
+    if classifier.flags(&amp;window_of(&amp;sent_tail, &amp;pending)) { return stop_with_error(); }
+    while pending.len() &gt; W { client.send(pending.pop_front().unwrap()).await?; }
+}
+for t in pending.drain(..) { client.send(t).await?; }   // flush the rest at the end</code></pre>
+Trade-off: TTFT grows by the time it takes to generate W tokens. A small W is fast but catches less; a large W the opposite.</div>
+
+<h3>9.6 Stream orchestrator</h3>
+<div class="box mech"><b class="lbl">Mechanism</b>
+<p>Each request is a tokio task. It reads the gRPC stream from the Inference Layer, turns token IDs into text, frames SSE and writes to the HTTP response. After 15 seconds without data it sends a <code>ping</code>.</p>
+<p>Backpressure comes for free: writing to the response is an <code>await</code>; when the client is slow the write waits, the task stops reading gRPC, the HTTP/2 window to the Inference Layer reaches 0, and the engine pauses that sequence (chapter 11).</p></div>
+<div class="box warn"><b class="lbl">Warning: tokens are not characters</b>
+A byte-level tokenizer can split one multi-byte UTF-8 character (an accented letter such as "ệ", or an emoji) across 2 tokens. Detokenising and sending each token immediately would send half a character. Keep incomplete bytes in a buffer and send only what is already valid UTF-8.
+<pre><code>bytes.extend(vocab.bytes_of(tok));
+let valid = match std::str::from_utf8(&amp;bytes) { Ok(s) =&gt; s.len(), Err(e) =&gt; e.valid_up_to() };
+send(&amp;bytes[..valid]); bytes.drain(..valid);</code></pre></div>
+
+<h3>9.7 Billing</h3>
+<div class="box impl"><b class="lbl">Implementation: an outbox and an idempotent ledger</b>
+<pre><code>-- Written when the request ends (same transaction as the local data)
+INSERT INTO usage_outbox (request_uuid, org_id, input_tokens, cached_tokens, output_tokens, model, ended_at)
+VALUES ($1, $2, $3, $4, $5, $6, now());
+
+-- A worker pushes the outbox to a durable log, then a consumer writes the ledger:
+INSERT INTO ledger (request_uuid, org_id, amount_microusd, ...)
+VALUES (...)
+ON CONFLICT (request_uuid) DO NOTHING;     -- duplicates are ignored</code></pre>
+<ul>
+<li>Client disconnects mid-stream: the tokens generated so far are still billed (the Inference Layer reports <code>output_tokens</code> in <code>Finish{CANCELLED}</code>).</li>
+<li><code>cached_tokens</code> are priced differently from <code>input_tokens</code>.</li>
+<li>Daily reconciliation: totals from the Inference Layer's logs against the ledger; a mismatch raises an alert.</li>
+</ul></div>
+
+<h2 id="c10">10. Managed Agents Layer</h2>
+<h3>10.1 The agent loop is a state machine</h3>
+<pre class="mermaid wide">
+stateDiagram-v2
+  [*] --> CallingModel
+  CallingModel --> ToolRequested: model returns tool_use
+  CallingModel --> Done: model returns end_turn
+  ToolRequested --> ExecutingTool: write INTENT to the log
+  ExecutingTool --> Observing: write RESULT to the log
+  ExecutingTool --> Observing: an error or timeout is also a result
+  Observing --> CallingModel: add the result to the context
+  CallingModel --> Failed: too many attempts
+  Done --> [*]
+  Failed --> [*]
+</pre>
+<div class="box impl"><b class="lbl">Implementation: every state transition is an event in the log</b>
+<pre><code>type Event struct {
+    SessionID  string
+    Seq        uint64          // increasing, no gaps
+    Type       string          // MODEL_CALLED, TOOL_INTENT, TOOL_RESULT, CHECKPOINT...
+    PayloadURI string          // large payloads live in object storage
+    Epoch      uint64          // fencing token of the worker holding the session
+    TimestampNs int64
+}
+
+// Conditional append: succeeds only if the next seq is the expected one AND the epoch is still valid
+func (l *Log) Append(e Event) error {
+    // INSERT ... WHERE (SELECT max(seq) FROM events WHERE session=$1) = $2-1
+    //            AND (SELECT epoch FROM leases WHERE session=$1) = $3
+}</code></pre></div>
+<div class="box mech"><b class="lbl">Mechanism: recovery</b>
+<ol>
+<li>A new worker acquires the session's lease and increments the <code>epoch</code>.</li>
+<li>It reads the latest checkpoint and the events after it, and rebuilds the state.</li>
+<li>If the last event is a <code>TOOL_INTENT</code> without a <code>TOOL_RESULT</code>, the tool may or may not have run. If the tool is idempotent (it sends a key to the external API), run it again; if not, check the external state before re-running.</li>
+<li>If the old worker wakes up, its writes are rejected because its <code>epoch</code> is stale: no split brain.</li>
+</ol></div>
+
+<h3>10.2 Sandbox</h3>
+<div class="tbl"><table>
+<thead><tr><th>State</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Warm</td><td>MicroVM already booted, owned by nobody</td></tr>
+<tr><td>Claimed</td><td>Bound to a session, holding the session's SPIFFE identity</td></tr>
+<tr><td>Running</td><td>Executing commands, streaming stdout over vsock</td></tr>
+<tr><td>Draining</td><td>Syncing files and artifacts to object storage</td></tr>
+<tr><td>Destroyed</td><td>Gone for good. <b>Never reused across customers</b></td></tr>
+</tbody></table></div>
+<p>A Firecracker microVM has its own kernel (stronger isolation than containers sharing one kernel) and boots in about 125 ms. The warm pool is sized from the load forecast: a large pool costs money, a small one means cold starts.</p>
+
+<h3>10.3 Egress proxy and secret injection</h3>
+<div class="box mech"><b class="lbl">Mechanism</b>
+<ol>
+<li>The sandbox's network interface reaches only the egress proxy (iptables redirects every outbound connection).</li>
+<li>The sandbox trusts an internal CA. The proxy <b>terminates TLS</b> with a certificate that CA issues for the destination domain. This is mandatory: to inject an <code>Authorization</code> header the proxy must see the HTTP inside; through an end-to-end encrypted CONNECT tunnel it can insert nothing.</li>
+<li>The proxy checks the sandbox's SPIFFE identity and an allow list at the level of <code>method + host + path</code> (for example only <code>POST api.github.com/repos/{repo}/pulls</code>).</li>
+<li>It fetches that session's token from Vault (cached for a few minutes), injects the header and opens a fresh TLS connection to the real destination.</li>
+<li>It writes an audit record: session, destination, method, path, status. No bodies.</li>
+</ol></div>
+<div class="box senior"><b class="lbl">Senior lens</b>
+No secrets in the sandbox is necessary but not sufficient: malicious code can still <i>use</i> the permission through the proxy (for example, create a public gist containing data). That is why rules must be narrow by path, tokens must have the narrowest scope, and the audit trail must be good enough to spot abnormal behaviour.</div>
+
+<h2 id="c11">11. Inference Layer</h2>
+<p>This is the layer built in <code>inference/</code>. All ten plan tasks are done and tested (63 tests with a fake model, 3 more on the real SmolLM2-135M weights, 87.9% line coverage). Each section names the file that implements it.</p>
+
+<h3>11.1 The picture: two levels inside the Inference Layer</h3>
+<pre class="mermaid wide">
+flowchart TB
+  subgraph CL["Cluster (gRPC)"]
+    GW["Gateway: hash → node index, scoring, validation, shedding"]
+    D0["Decode node 0"]
+    D1["Decode node 1"]
+    PF["Prefill node"]
+    GW -->|"Generate"| D0
+    GW -->|"Generate"| D1
+    D0 -->|"Prefill"| PF
+    PF -.->|"KvBlock"| D0
+    D0 -.->|"KvEvents 50ms"| GW
+    D1 -.->|"KvEvents 50ms"| GW
+  end
+  subgraph ND["Inside one node (channels)"]
+    H["gRPC handlers (tokio)"] -->|"EngineMsg over std mpsc"| EN["Engine thread: scheduler"]
+    EN -->|"GenEvent over bounded tokio mpsc (32)"| H
+    EN --> MD["Model forward"]
+    MD --> AT["Attention kernel"]
+    MD --> KV["KvCache"]
+    AT --> KV
+  end
+</pre>
+<div class="tbl"><table>
+<thead><tr><th>Component</th><th>File</th><th>Plan task</th></tr></thead>
+<tbody>
+<tr><td>gRPC contract + CLI</td><td><code>proto/inference.proto</code>, <code>src/cli.rs</code></td><td>Task 1</td></tr>
+<tr><td>KvCache</td><td><code>src/kv.rs</code></td><td>Task 2</td></tr>
+<tr><td>Gather / paged kernels</td><td><code>src/attention/</code></td><td>Tasks 3, 4</td></tr>
+<tr><td>Model forward + FakeModel</td><td><code>src/model.rs</code></td><td>Task 5</td></tr>
+<tr><td>Scheduler / engine thread</td><td><code>src/scheduler.rs</code></td><td>Task 6</td></tr>
+<tr><td>Node gRPC service</td><td><code>src/node.rs</code></td><td>Task 7</td></tr>
+<tr><td>Remote prefill</td><td><code>src/node.rs</code></td><td>Task 8</td></tr>
+<tr><td>Gateway router</td><td><code>src/gateway.rs</code></td><td>Task 9</td></tr>
+<tr><td>Benchmarks, launch script, smoke test</td><td><code>src/bench.rs</code>, <code>scripts/up.sh</code>, <code>tests/smoke.rs</code></td><td>Task 10</td></tr>
+</tbody></table></div>
+
+<h3>11.2 KvCache</h3>
+<div class="box mech"><b class="lbl">Mechanism</b>
+<p>A node's entire KV lives in one <code>Vec&lt;f32&gt;</code> split into 16-token blocks. The position of one vector:</p>
+<div class="math">offset(block, layer, kv, head) = block × block_floats
+                              + ((layer × 2 + kv) × kv_heads + head) × 16 × head_dim
+block_floats = layers × 2 × kv_heads × 16 × head_dim   (= 184 320 floats = 720 KB for SmolLM2)</div>
+<p>A sequence keeps a <code>block_table</code>: the token at position <code>p</code> lives in block <code>table[p / 16]</code>, slot <code>p % 16</code>. This is memory paging applied to KV.</p></div>
+<div class="tbl"><table>
+<thead><tr><th>API</th><th>What it does</th><th>Caller</th></tr></thead>
+<tbody>
+<tr><td><code>block_hashes(tokens)</code></td><td>Chained xxh3-128 hashes of the full blocks</td><td>Scheduler, gateway</td></tr>
+<tr><td><code>match_prefix(hashes)</code></td><td>Take the leading run of cached blocks, refcount+1</td><td>Scheduler on admission</td></tr>
+<tr><td><code>allocate(n)</code></td><td>All n blocks or none; evicts the LRU when the free list is empty</td><td>Scheduler every step</td></tr>
+<tr><td><code>commit_full(b, h)</code></td><td>Register a block that just filled, emit <code>stored</code></td><td>Scheduler after forward</td></tr>
+<tr><td><code>release(blocks)</code></td><td>refcount−1; at 0 the block goes to the LRU (if hashed) or the free list</td><td>Scheduler on finish / cancel / preempt</td></tr>
+<tr><td><code>slot_mut</code> / <code>kv_block</code></td><td>Write one vector / read 16 slots</td><td>Model / kernels</td></tr>
+<tr><td><code>drain_events</code>, <code>snapshot_hashes</code></td><td>Events for the gateway</td><td>Engine, published to the node</td></tr>
+</tbody></table></div>
+<div class="box senior"><b class="lbl">Senior lens: invariants are the contract</b>
+<code>free + lru + in_use = N</code>, refcounts never go negative, every hash in the cache points at its own block. A property test checks the invariants after every random operation and caught a real bug: two hashes committed for one block. Writing invariants down as code is the fastest way to find bugs in a stateful data structure.</div>
+
+<h3>11.3 Attention kernels</h3>
+<p>Both kernels take <code>q</code> with shape <code>[total_tokens, 9, 64]</code> and a <code>BatchMeta</code> describing each sequence (<code>q_start</code>, <code>q_len</code>, <code>ctx_len</code>, <code>block_table</code>). New token <code>j</code> sits at position <code>ctx_len − q_len + j</code> and only attends to positions ≤ itself (causal).</p>
+<div class="tbl"><table>
+<thead><tr><th></th><th>A: Gather</th><th>B: Paged</th></tr></thead>
+<tbody>
+<tr><td>Reading KV</td><td>Copies blocks into a contiguous tensor</td><td>Reads straight from the pool via the block table</td></tr>
+<tr><td>GQA</td><td>Repeats K,V from 3 to 9 heads</td><td>Maps <code>h / 3</code></td></tr>
+<tr><td>Softmax</td><td>Full score matrix <code>[9, q, ctx]</code> + mask</td><td>Online softmax per key, no score matrix</td></tr>
+<tr><td>Parallelism</td><td>Whatever candle does</td><td>Rayon over (row, head) pairs</td></tr>
+<tr><td>Extra memory</td><td>O(ctx × heads) per sequence</td><td>O(head_dim) per thread</td></tr>
+</tbody></table></div>
+<div class="box mech"><b class="lbl">Mechanism: why online softmax is correct</b>
+<p>Softmax needs <code>Σ exp(s_i − m)</code> with <code>m = max s_i</code>. Suppose k keys are done, with running max <code>m</code>, sum <code>l = Σ exp(s_i − m)</code> and <code>acc = Σ exp(s_i − m)·v_i</code>. A new key with score <code>s</code> gives a new max <code>m' = max(m, s)</code>. Because <code>exp(s_i − m') = exp(s_i − m)·exp(m − m')</code>, it is enough to multiply <code>l</code> and <code>acc</code> by <code>c = exp(m − m')</code> and add the new term <code>exp(s − m')</code>. At the end, <code>out = acc / l</code>, exactly the two-pass softmax.</p></div>
+<div class="box ex" style="border-style:solid"><b class="lbl" style="color:var(--accent)">Measured: gather vs paged (laptop CPU, release build)</b>
+<div class="tbl"><table>
+<thead><tr><th>ctx × batch</th><th>Gather</th><th>Paged</th><th>Speed-up</th></tr></thead>
+<tbody>
+<tr><td>128 × 1</td><td>568 µs</td><td>40 µs</td><td>14×</td></tr>
+<tr><td>128 × 4</td><td>2.1 ms</td><td>84 µs</td><td>25×</td></tr>
+<tr><td>1024 × 16</td><td>14.4 ms</td><td>2.2 ms</td><td>6.6×</td></tr>
+<tr><td>4096 × 1</td><td>2.9 ms</td><td>917 µs</td><td>3.2×</td></tr>
+<tr><td>4096 × 32</td><td>95.5 ms</td><td>17.3 ms</td><td>5.5×</td></tr>
+</tbody></table></div>
+<p>Memcpy bandwidth on the same machine is 34 GB/s. The paged kernel moves KV at 10–13 GB/s, about a third of that ceiling; the gather kernel stays near 2 GB/s because it spends most of its time copying blocks. Decode is memory-bound, so a kernel that avoids copies wins by a wide margin: that is the measured answer to "use the framework or own the stack".</p></div>
+
+<h3>11.4 Model forward</h3>
+<pre class="mermaid wide">
+flowchart LR
+  T["token ids"] --> E["embed"]
+  E --> N1["RMSNorm"] --> QKV["q,k,v proj"] --> R["RoPE q,k"] --> W["write k,v into KvCache"]
+  W --> A["Attention kernel"] --> O["o_proj"] --> P1["+ residual"]
+  P1 --> N2["RMSNorm"] --> M["SwiGLU MLP"] --> P2["+ residual"]
+  P2 -->|"repeat for 30 layers"| N1
+  P2 --> F["final RMSNorm"] --> LM["lm_head on each sequence's last token only"] --> LG["logits"]
+</pre>
+<ul>
+<li><b>RMSNorm:</b> normalise by the root mean square, multiply by learned weights. Cheaper than LayerNorm because it does not subtract the mean.</li>
+<li><b>RoPE:</b> rotate each pair of q, k dimensions by the angle <code>position × θ^(−2i/d)</code>. After rotation, q·k depends only on the <b>distance</b> between the two positions. Cos/sin tables are precomputed for every position; each token looks up its absolute position, so one batch can mix sequences at different positions.</li>
+<li><b>SwiGLU:</b> <code>down(silu(gate(x)) × up(x))</code>.</li>
+<li><b>What the model returns:</b> one row of logits for the last token of each sequence. Sampling (greedy or temperature) is the scheduler's job.</li>
+</ul>
+<div class="box impl"><b class="lbl">Implementation: verifying the model, with and without weights</b>
+<p>Without weights, a small random model with a fixed seed checks three properties: one-shot prefill = prefill in two chunks; prefill of n = prefill of n−1 + one decode step; kernel A = kernel B through the whole model. Those tests compare implementations with each other, so a consistent mistake (for example the wrong RoPE layout) would pass all three.</p>
+<p>With the real weights, a semantic test closes that gap: greedy decoding must continue "The capital of France is" with " Paris" and "The capital of Germany is" with " Berlin", for both kernels. It passes.</p></div>
+
+<h3>11.5 Scheduler / engine thread</h3>
+<div class="box comm"><b class="lbl">Communication inside a node</b>
+<div class="tbl"><table>
+<thead><tr><th>Channel</th><th>Direction</th><th>Type</th><th>Why this type</th></tr></thead>
+<tbody>
+<tr><td><code>EngineMsg</code></td><td>Handlers → engine</td><td><code>std::sync::mpsc</code></td><td>The engine is a plain (non-async) thread that needs a bounded wait (<code>recv_timeout</code>)</td></tr>
+<tr><td><code>GenEvent</code></td><td>Engine → handler (per request)</td><td>Bounded <code>tokio::sync::mpsc</code> (32)</td><td><code>try_send</code> from a plain thread never blocks; a full channel means a slow client → pause</td></tr>
+<tr><td><code>PrefillJob</code></td><td>Engine → tokio worker</td><td>Unbounded tokio channel</td><td>The engine must not do network I/O; the worker calls gRPC and replies with <code>KvReady</code>/<code>KvFailed</code></td></tr>
+<tr><td><code>Stats</code></td><td>Handler asks the engine</td><td><code>oneshot</code></td><td>One question, one answer</td></tr>
+<tr><td>Published state</td><td>Engine → node</td><td><code>Arc&lt;Mutex&lt;Published&gt;&gt;</code> (events, snapshot, queue_tokens, free_blocks)</td><td>Updated once per step, read every 50 ms; short critical sections off the hot path</td></tr>
+</tbody></table></div></div>
+<div class="box impl"><b class="lbl">Implementation: one scheduler step (condensed from <code>src/scheduler.rs</code>)</b>
+<pre><code>loop {
+    // 1. take work; idle on recv_timeout(5 ms) when the last step computed nothing
+    drain_inbox();                      // Generate, Prefill, KvReady, KvFailed, Stats
+
+    // 2. sweep: backpressure, cancellation, timeouts
+    for s in active {
+        if s.out.is_closed()            { finish(s, Cancelled) }   // client went away
+        else if s.out.capacity() &lt; 2    { pause(s) }               // slow client: room for token + Finish
+        if s.paused_for &gt; pause_timeout { finish(s, Cancelled) }
+    }
+
+    // 3. schedule within the token budget: decode first, then in-progress prefills, oldest first
+    for s in running.sorted_by(|s| (s.remaining &gt; 1, s.admitted)) {
+        let n = min(s.remaining, budget);
+        if grow(s, n) { batch.push(s, n); budget -= n }   // grow may preempt a newer seq
+    }
+    while budget &gt; 0 &amp;&amp; admit(waiting.first_unblocked()) {}     // prefix match + 5% watermark
+
+    // 4. forward one varlen batch, 5. sample and stream
+    let logits = model.forward(&amp;batch, &amp;mut kv)?;
+    for (s, row) in batch.zip(logits) {
+        s.computed += n; commit_newly_full_blocks(s);
+        if s.computed == s.tokens.len() { emit(sample(row, s)); check_eos_or_max_tokens(s) }
+    }
+    publish();                          // KV events, queue_tokens, free_blocks for the node
+}</code></pre></div>
+<div class="box mech"><b class="lbl">Mechanism: look up the cache on len − 1 tokens</b>
+The scheduler calls <code>match_prefix(block_hashes(&amp;tokens[..len-1]))</code>. The last token must always go through forward to produce the logits of the first new token. If the whole prompt hit the cache, there would be nothing left to compute and no logits. Consequence: a 32-token prompt sent twice reuses only its first block (16 tokens) — a test pins this down.</div>
+<div class="box mech"><b class="lbl">Mechanism: preemption by recomputation</b>
+A preempted sequence releases its blocks; its generated tokens simply stay appended to its prompt, and it goes to the front of <code>waiting</code>. Its full blocks sit in the LRU, so when it runs again it usually hits the cache and recomputes only the tail. Blocks are released <b>tail-first</b> so that, among blocks entering the LRU together, prefix blocks are evicted last. On real GPUs there is also the option of swapping KV to CPU RAM; on a CPU the two tiers are the same, so recomputation is simpler.</div>
+<div class="box senior"><b class="lbl">Senior lens: decisions the tests forced</b>
+<ul>
+<li>A sequence runs only when its output channel has room for <b>both</b> a token and a Finish; otherwise a Finish could be silently dropped. Slow readers therefore pause after 31 tokens, not 32.</li>
+<li>Requests whose <code>prompt + max_tokens</code> cannot fit the pool are rejected up front. Without that, a sequence that cannot grow would preempt itself forever.</li>
+<li>The engine also rejects out-of-vocabulary tokens itself, even though the gateway validates: one bad request must never fail the forward pass of a whole batch.</li>
+</ul></div>
+
+<h3>11.6 Node gRPC service</h3>
+<div class="tbl"><table>
+<thead><tr><th>RPC</th><th>What the handler does</th></tr></thead>
+<tbody>
+<tr><td><code>Generate</code></td><td>Creates a bounded channel, sends <code>EngineMsg::Generate</code>, returns a stream mapping <code>GenEvent</code> to <code>GenerateEvent</code>. The client drops the stream → the receiver drops → the engine sees a closed channel and frees the blocks</td></tr>
+<tr><td><code>KvEvents</code></td><td>Sends a <code>snapshot=true</code> batch with every hash right away, then every 50 ms a batch of <code>stored/removed</code> with <code>queue_tokens</code> and <code>free_blocks</code>. Empty batches are still sent as a heartbeat</td></tr>
+<tr><td><code>Prefill</code></td><td>Sends <code>EngineMsg::Prefill</code>; streams each finished block as <code>KvBlock{index, f32 LE bytes}</code></td></tr>
+<tr><td><code>Stats</code></td><td>Asks the engine over a oneshot</td></tr>
+</tbody></table></div>
+
+<h3>11.7 Remote prefill</h3>
+<pre class="mermaid wide">
+sequenceDiagram
+  participant G as Gateway
+  participant D as Decode engine
+  participant W as Prefill worker (tokio, on the decode node)
+  participant P as Prefill node
+  G->>D: Generate(tokens, prefill_addr)
+  D->>D: match_prefix, allocate missing blocks, seq waits for KV
+  D->>W: PrefillJob{seq_id, tokens[..len-1], missing_blocks}
+  W->>P: Prefill(tokens, missing_blocks), 10 s timeout
+  P-->>W: stream of KvBlock
+  W->>D: KvReady{seq_id, blocks} (or KvFailed)
+  D->>D: seq still alive? check count and sizes, copy into its blocks, compute the last token locally
+</pre>
+<p>The decode node owns its blocks from start to finish, so a lost prefill node can never leave orphaned KV. Any failure — unreachable node, RPC error, malformed bytes, wrong block count or size, timeout — falls back to local prefill, and the output is identical either way.</p>
+<div class="box warn"><b class="lbl">Warning: late messages</b>
+A client can cancel while KV is in flight. The engine has already released the blocks and may have given them to another sequence. If a late <code>KvReady</code> were copied in, it would overwrite another sequence's data. That is why every message carries an internal <code>seq_id</code> that is never reused, and the engine ignores messages for sequences that no longer exist. The test <code>cancel_during_kv_transfer</code> checks exactly this.</div>
+
+<h3>11.8 Gateway router</h3>
+<div class="box impl"><b class="lbl">Implementation: index and scoring (from <code>src/gateway.rs</code>)</b>
+<pre><code>struct ClusterIndex { nodes: HashMap&lt;NodeId, NodeState&gt; }   // NodeState { blocks: HashSet&lt;BlockHash&gt;, queue_tokens }
+
+fn cached_blocks(&amp;self, node: NodeId, hashes: &amp;[BlockHash]) -&gt; usize {
+    // a prefix hit needs every earlier block, so count the leading run only
+    self.nodes.get(&amp;node).map_or(0, |st| hashes.iter().take_while(|h| st.blocks.contains(h)).count())
+}
+
+fn choose_node(index, hashes, route, alpha, beta, rr) -&gt; Option&lt;NodeId&gt; {
+    // Score: highest alpha × cached_blocks × 16 − beta × queue_tokens, ties to the lowest id
+    // Rr:    round robin over live nodes (the experiment baseline)
+}</code></pre>
+<p>The scoring function is pure: no network, no clock. That is what makes it testable with a few lines of fake data.</p></div>
+<ul>
+<li><b>Validation:</b> non-empty prompt, token id &lt; vocab and <code>max_tokens &gt; 0</code> (<code>INVALID_ARGUMENT</code>); <code>len + max_tokens ≤ max context</code> (<code>INVALID_ARGUMENT</code>); blocks needed ≤ pool (<code>RESOURCE_EXHAUSTED</code>).</li>
+<li><b>Shedding:</b> every live node has <code>queue_tokens &gt; max_queue_tokens</code> → <code>RESOURCE_EXHAUSTED</code>; no live node → <code>UNAVAILABLE</code>. Different codes because the client should retry differently.</li>
+<li><b>Bursts:</b> work routed to a node is added to its queue optimistically until the next event batch overwrites it, so a burst between two batches spreads out instead of piling onto one node.</li>
+<li><b>Subscribers:</b> one task per node holds its <code>KvEvents</code> stream. On error, or after 1 s of silence (a hung node never closes its TCP stream), the node is removed and re-subscribed with backoff 100 ms → 5 s; the node answers with a fresh snapshot.</li>
+<li><b>Remote prefill:</b> when the uncached part of the prompt exceeds <code>--prefill-threshold</code>, the request carries the prefill node's address.</li>
+</ul>
+<p>On a 64-request benchmark with a fake model (80% of prompts sharing a 192-token prefix), the cluster reached a 56% prefix-cache hit rate against a theoretical ceiling of about 60%.</p>
+
+<h3>11.9 How the mini version differs from production</h3>
+<div class="tbl"><table>
+<thead><tr><th>Production</th><th>Mini version</th><th>What upgrading would teach</th></tr></thead>
+<tbody>
+<tr><td>Model split across GPUs (tensor parallel: each GPU holds part of each matrix, all-reduce over NVLink after every layer)</td><td>A small model in one process</td><td>The cost of GPU-to-GPU communication, why NVLink matters</td></tr>
+<tr><td>Hand-written CUDA/Triton kernels, FlashAttention, PagedAttention on GPU</td><td>Rust on CPU</td><td>The GPU memory model (HBM, SRAM), tiling</td></tr>
+<tr><td>CUDA graphs to cut kernel-launch overhead at small batch</td><td>None</td><td>CPU overhead of driving a GPU</td></tr>
+<tr><td>KV moved over RDMA, bypassing the CPU</td><td>gRPC over TCP</td><td>Zero-copy networking</td></tr>
+<tr><td>KV pool HBM → DRAM → SSD, shared across nodes (Mooncake)</td><td>One RAM tier per node</td><td>Tiered caching, the latency/capacity trade-off</td></tr>
+<tr><td>Speculative decoding, quantisation</td><td>None</td><td>Trading quality or compute for speed</td></tr>
+</tbody></table></div>
+
+<div class="part" id="p4"><small>Part IV</small>Operations</div>
+<h2 id="c12">12. Observability</h2>
+<p>Three tools: <b>metrics</b> (numbers over time, cheap, for alerting), <b>traces</b> (where one request went and how long each hop took), <b>logs</b> (event details). LLM serving adds a constraint: prompt and answer content must never be logged.</p>
+<div class="tbl"><table>
+<thead><tr><th>Layer</th><th>Key metrics</th><th>Alert when</th></tr></thead>
+<tbody>
+<tr><td>Edge</td><td>Connections, TLS error rate, load spread across backends</td><td>Large imbalance, rising errors</td></tr>
+<tr><td>Messages API</td><td>RPS, error rate by code, latency before the Inference Layer, 429s per org, Redis latency, shadow mismatches</td><td>5xx beyond the error budget; mismatches &gt; 0</td></tr>
+<tr><td>Managed Agents</td><td>Running sessions, sandbox claim time, recovery rate, blocked egress</td><td>Pool exhausted, spike in blocked egress</td></tr>
+<tr><td>Inference</td><td>TTFT, TPOT, queue_tokens, free_blocks, cache hit rate, preemptions, paused sequences, time per step phase</td><td>TTFT p99 over SLO, rising preemptions, falling cache hits</td></tr>
+</tbody></table></div>
+<div class="box comm"><b class="lbl">Communication: propagating trace context</b>
+L7 creates a W3C <code>traceparent</code> for each request. The Messages API reads it from the HTTP headers and attaches it to gRPC metadata when calling the Inference Layer, which passes it on to the prefill node. Every span (auth, rate limit, tokenise, route, prefill, decode) shares one trace id, so you can see where a slow request spent its time.</div>
+<div class="box senior"><b class="lbl">Senior lens: logging without reading data</b>
+Logs contain only: request_id, org_id, token counts, per-hop latency, error codes, hashes. To debug content, reproduce with synthetic data or ask the customer to share it. Design this in from day one; added later, the old logs already contain data.</div>
+
+<h2 id="c13">13. SLOs and capacity</h2>
+<div class="math">SLI          = share of requests that succeed AND have TTFT &lt; 2 s
+SLO          = 99.9% over 30 days
+Error budget = 0.1% × 30 days ≈ 43 "bad" minutes per month</div>
+<ul>
+<li>Budget left: ship fast, experiment.</li>
+<li>Budget spent: freeze features, work only on reliability.</li>
+</ul>
+<div class="box senior"><b class="lbl">Senior lens: which signal to autoscale on</b>
+CPU is a poor signal for the inference tier: a GPU at 100% is normal and good. The right signals are <b>queue_tokens</b> (work waiting) and TTFT. For the Messages API, open streams beat RPS, because one stream can live for 60 minutes.</div>
+
+<h2 id="c14">14. Deploys and change</h2>
+<div class="tbl"><table>
+<thead><tr><th>Technique</th><th>Use it for</th></tr></thead>
+<tbody>
+<tr><td>Canary (1% → 10% → 50% → 100%)</td><td>Every code change, watching metrics at each step</td></tr>
+<tr><td>Shadow traffic</td><td>Rewriting a whole system (Python → Rust), comparing without affecting users</td></tr>
+<tr><td>Feature flags</td><td>Toggling behaviour without a deploy; rollback in seconds</td></tr>
+<tr><td>Expand / contract</td><td>Schema or proto changes: add the new field, deploy readers, deploy writers, only then drop the old field</td></tr>
+<tr><td>Draining</td><td>Every tier that holds long connections</td></tr>
+</tbody></table></div>
+
+<h2 id="c15">15. Testing strategy</h2>
+<div class="tbl"><table>
+<thead><tr><th>Level</th><th>Example in this project</th><th>Catches</th></tr></thead>
+<tbody>
+<tr><td>Unit</td><td><code>hash_edges</code>, <code>allocate_all_or_nothing</code></td><td>Logic errors in one function</td></tr>
+<tr><td>Property</td><td><code>invariants_hold</code>, <code>paged_equals_gather</code></td><td>Cases nobody thought of</td></tr>
+<tr><td>Against a reference</td><td><code>reference_attention</code>; real weights answering known facts</td><td>Wrong formulas</td></tr>
+<tr><td>Property of the system</td><td><code>chunked_prefill_matches_single_pass</code></td><td>State bugs across calls</td></tr>
+<tr><td>Integration with fakes</td><td>Scheduler with <code>FakeModel</code>; a cluster of nodes in one process</td><td>Orchestration and communication bugs</td></tr>
+<tr><td>Fault injection</td><td>Dead node address, stub prefill servers that hang or return bad blocks</td><td>Error paths that never ran</td></tr>
+<tr><td>Load</td><td>Macro benchmark</td><td>Tail latency, bottlenecks</td></tr>
+<tr><td>Deterministic simulation</td><td>(production) Antithesis-style</td><td>Bugs that depend on rare event orderings</td></tr>
+</tbody></table></div>
+
+<h2 id="c16">16. Security model</h2>
+<div class="tbl"><table>
+<thead><tr><th>Trust boundary</th><th>Threat</th><th>Mitigation</th></tr></thead>
+<tbody>
+<tr><td>Internet → Edge</td><td>DDoS, API key guessing</td><td>Anycast absorbs load, per-IP rate limits, negative cache for bad keys</td></tr>
+<tr><td>Client → Messages API</td><td>Abnormally large requests, malicious prompts</td><td>Size limits, validation, input safety</td></tr>
+<tr><td>Between services</td><td>A compromised service calling others</td><td>mTLS + SPIFFE identity + allow lists</td></tr>
+<tr><td>Sandbox → world</td><td>Malicious code, prompt injection, data exfiltration</td><td>MicroVMs, no secrets, path-level egress rules, audit</td></tr>
+<tr><td>Engineers → customer data</td><td>Abuse of access, data leaks</td><td>Content-free logs, hash comparisons, audited access</td></tr>
+<tr><td>Deliberately slow clients</td><td>Holding KV to exhaust the pool</td><td>Pause timeout, preempt paused sequences first, per-key stream limits</td></tr>
+</tbody></table></div>
+
+<div class="part" id="p5"><small>Part V</small>Problem catalog</div>
+
+<h2 id="c17">17. Problems and solutions</h2>
+<p><span class="chip met">Met</span> marks a problem found and solved while designing or coding. <span class="chip will">Will meet</span> marks a problem expected in real operation.</p>
+<div class="tbl wide"><table>
+<thead><tr><th>Problem</th><th>Layer</th><th>Cause</th><th>Solution</th><th></th></tr></thead>
+<tbody>
+<tr><td>Prefilling the tail needs the KV of the head, which lives on another node</td><td>Inference</td><td>Looking at the diagram instead of following the data</td><td>The prefill node has its own cache</td><td><span class="chip met">Met</span></td></tr>
+<tr><td>Orphaned blocks when prefill pushes KV on its own</td><td>Inference</td><td>The pusher does not know whether the receiver is alive</td><td>Decode initiates, allocates and frees</td><td><span class="chip met">Met</span></td></tr>
+<tr><td>A 100% cache hit leaves no logits</td><td>Inference</td><td>No token left to run forward on</td><td>Look up the cache on <code>len − 1</code></td><td><span class="chip met">Met</span></td></tr>
+<tr><td>Two hashes committed for one block</td><td>Inference</td><td>Missing check that the block already has a hash</td><td>Skip already-committed blocks (found by proptest)</td><td><span class="chip met">Met</span></td></tr>
+<tr><td>Finish dropped when the output channel is full</td><td>Inference</td><td>A token filled the last slot, leaving no room for Finish</td><td>Run a sequence only with ≥ 2 free slots</td><td><span class="chip met">Met</span></td></tr>
+<tr><td>A sequence that cannot grow preempts itself forever</td><td>Inference</td><td><code>prompt + max_tokens</code> larger than the pool</td><td>Reject up front, in both the engine and the gateway</td><td><span class="chip met">Met</span></td></tr>
+<tr><td>A preempted sequence loses its cached prefix</td><td>Inference</td><td>Prefix blocks released first, so evicted first</td><td>Release blocks tail-first</td><td><span class="chip met">Met</span></td></tr>
+<tr><td>A late KvReady after cancellation</td><td>Inference</td><td>Asynchronous message arriving late</td><td><code>seq_id</code> never reused; messages for dead sequences ignored (tested)</td><td><span class="chip met">Met</span></td></tr>
+<tr><td>A hung node never closes its event stream</td><td>Inference</td><td>TCP stays open with no data</td><td>Heartbeat batches every 50 ms; drop the node after 1 s of silence</td><td><span class="chip met">Met</span></td></tr>
+<tr><td>Real-model tests killed by the OS</td><td>Environment</td><td>Each test loads its own 0.6 GB f32 model, in parallel</td><td>Run them with <code>--test-threads=1</code></td><td><span class="chip met">Met</span></td></tr>
+<tr><td>Disk almost full while building</td><td>Environment</td><td>Candle + tonic create large build directories</td><td>Turn off debug info and incremental builds</td><td><span class="chip met">Met</span></td></tr>
+<tr><td>Greedy output differs between batch 1 and a large batch</td><td>Inference</td><td>Reordered float additions flip argmax when two logits are close</td><td>Compare logits with a tolerance; batch-invariant kernels if determinism is required</td><td><span class="chip will">Will meet</span></td></tr>
+<tr><td>Rayon, candle and tokio fight over CPUs</td><td>Inference</td><td>Each process sizes its pools to all cores</td><td><code>RAYON_NUM_THREADS</code> per process, few tokio workers</td><td><span class="chip will">Will meet</span></td></tr>
+<tr><td>Preemption churn</td><td>Inference</td><td>Admitting requests when memory is just barely enough</td><td>Watermark, preempt newest first, no admissions in a step that preempted</td><td><span class="chip will">Will meet</span></td></tr>
+<tr><td>Long prefills make TPOT stutter</td><td>Inference</td><td>A forward step carrying thousands of prefill tokens</td><td>Chunked prefill within a budget, decode first</td><td><span class="chip will">Will meet</span></td></tr>
+<tr><td>A hot prefix piles onto one node</td><td>Inference</td><td>The router only looks at the cache</td><td>The β·queue term; hot prefixes replicate to other nodes naturally</td><td><span class="chip will">Will meet</span></td></tr>
+<tr><td>KV events lost or reordered</td><td>Inference</td><td>Disconnects, node restarts, overlapping subscribers</td><td>Snapshot on reconnect; the index is only a hint</td><td><span class="chip will">Will meet</span></td></tr>
+<tr><td>Slow readers holding memory</td><td>Inference / Messages API</td><td>Paused sequences keep their KV</td><td>Pause timeout, preempt paused first, per-key stream limits</td><td><span class="chip will">Will meet</span></td></tr>
+<tr><td>NaN in softmax</td><td>Inference</td><td>exp overflow; empty context</td><td>Subtract the max; causal attention always has at least one key</td><td><span class="chip will">Will meet</span></td></tr>
+<tr><td>Benchmarks giving wrong numbers</td><td>Inference</td><td>Debug builds, no warm-up, CPU throttling, coordinated omission</td><td>Release builds, discard the first iteration, open-loop load, median of several runs</td><td><span class="chip will">Will meet</span></td></tr>
+<tr><td>Deploys taking hours</td><td>Edge</td><td>60-minute streams</td><td>GOAWAY, deploy in waves, maximum connection lifetime</td><td><span class="chip will">Will meet</span></td></tr>
+<tr><td>Retry storms</td><td>Client / Edge</td><td>Every client retrying at once, several tiers retrying</td><td>Jitter, retry budgets, one tier retries, shed early</td><td><span class="chip will">Will meet</span></td></tr>
+<tr><td>Proxies silently closing streams</td><td>Edge / Messages API</td><td>Idle timeouts, buffering</td><td>Periodic <code>ping</code>, buffering off</td><td><span class="chip will">Will meet</span></td></tr>
+<tr><td>Over-reserving quota</td><td>Messages API</td><td>Reserving the full max_tokens up front</td><td>Refund immediately, statistical estimates, token bucket for bursts</td><td><span class="chip will">Will meet</span></td></tr>
+<tr><td>Redis down</td><td>Messages API</td><td>Synchronous dependency</td><td>Fail open with local limits</td><td><span class="chip will">Will meet</span></td></tr>
+<tr><td>Lost or duplicated billing</td><td>Messages API</td><td>Node dies before pushing; a retry pushes twice</td><td>Outbox + <code>ON CONFLICT DO NOTHING</code> + reconciliation</td><td><span class="chip will">Will meet</span></td></tr>
+<tr><td>Half a UTF-8 character in the stream</td><td>Messages API</td><td>A token boundary inside a multi-byte character</td><td>Buffer incomplete bytes</td><td><span class="chip will">Will meet</span></td></tr>
+<tr><td>Tokenizer out of sync with the model</td><td>Messages API ↔ Inference</td><td>Two different vocabulary versions</td><td>One source, hash checked at startup</td><td><span class="chip will">Will meet</span></td></tr>
+<tr><td>Shadow traffic with side effects</td><td>Messages API</td><td>The shadow path also bills and spends quota</td><td>Shadow path is read-only and stops at the boundary</td><td><span class="chip will">Will meet</span></td></tr>
+<tr><td>A tool runs twice during recovery</td><td>Managed Agents</td><td>Crash between INTENT and RESULT</td><td>Idempotency keys to external APIs; check external state</td><td><span class="chip will">Will meet</span></td></tr>
+<tr><td>Two workers on one session</td><td>Managed Agents</td><td>An old worker hangs and wakes up</td><td>Lease + fencing epoch, conditional appends</td><td><span class="chip will">Will meet</span></td></tr>
+<tr><td>Exfiltration through an allowed domain</td><td>Managed Agents</td><td>Domain-only allow lists</td><td>Method + path rules, narrow-scope tokens, audit</td><td><span class="chip will">Will meet</span></td></tr>
+<tr><td>Event logs growing without bound</td><td>Managed Agents</td><td>Long sessions</td><td>Checkpoints, artifacts in object storage</td><td><span class="chip will">Will meet</span></td></tr>
+<tr><td>QUIC network change lands on the wrong L7</td><td>Edge</td><td>Hashing on the 5-tuple</td><td>Route by Connection ID</td><td><span class="chip will">Will meet</span></td></tr>
+</tbody></table></div>
+
+<h2 id="c18">18. Corrections to the source design</h2>
+<div class="tbl"><table>
+<thead><tr><th>The source says</th><th>More precisely</th></tr></thead>
+<tbody>
+<tr><td>BGP withdraws a route in milliseconds</td><td>Seconds; sub-second needs BFD</td></tr>
+<tr><td>An Idempotency-Key lets the model continue from where it broke off</td><td>Idempotency prevents processing and billing twice. Continuing requires sending the partial answer as an assistant prefill</td></tr>
+<tr><td>5-tuple consistent hashing works for HTTP/3 too</td><td>QUIC needs routing by Connection ID</td></tr>
+<tr><td>The output filter cuts off immediately on a violation</td><td>Tokens already sent cannot be recalled; a hold-back window is needed</td></tr>
+<tr><td>Compare <code>output_token_count</code> between the two migration paths</td><td>Meaningful only with greedy decoding; the input hash is the main signal</td></tr>
+<tr><td>The egress proxy injects headers into HTTPS</td><td>True, but only if the proxy terminates TLS and the sandbox trusts an internal CA; the source does not state this condition</td></tr>
+<tr><td>CPU cut to a third thanks to Rust/Go</td><td>A figure from the talk, not independently verified</td></tr>
+</tbody></table></div>
+
+<div class="part" id="p6"><small>Part VI</small>From junior to senior</div>
+<h2 id="c19">19. What separates senior from junior</h2>
+<div class="tbl"><table>
+<thead><tr><th>Situation</th><th>A junior usually asks</th><th>A senior also asks</th></tr></thead>
+<tbody>
+<tr><td>Receiving a requirement</td><td>Which technology?</td><td>Who is it for, at what scale, what must never break, how do we measure success?</td></tr>
+<tr><td>Designing a component</td><td>What does it do?</td><td>Who owns the state? Where is the source of truth? What happens when it dies?</td></tr>
+<tr><td>Connecting two services</td><td>Which API do I call?</td><td>Deadline? Who retries? Is it idempotent? How does cancellation propagate? Where is the backpressure?</td></tr>
+<tr><td>Optimising</td><td>Rewrite it to be faster</td><td>Did we measure? What share of the time is this? How much money does it save?</td></tr>
+<tr><td>Writing tests</td><td>Does the code work?</td><td>What are the invariants? What are the edge cases of this very optimisation? Has the error path ever run?</td></tr>
+<tr><td>Choosing a solution</td><td>Which one is best?</td><td>What is the trade-off, and which side matters more here? When does this decision become wrong?</td></tr>
+<tr><td>Writing documentation</td><td>Describe the code</td><td>Record the reasons, the rejected options, the known limits, the upgrade path</td></tr>
+</tbody></table></div>
+
+<h2 id="c20">20. A framework for designing</h2>
+<ol>
+<li><b>Clarify requirements:</b> functional, non-functional with numbers, users, out of scope.</li>
+<li><b>Estimate:</b> QPS, data, bandwidth, memory, cost (chapter 2).</li>
+<li><b>API contract:</b> define the interfaces first (like the proto file).</li>
+<li><b>Data and state model:</b> who owns it, where it lives, whether it is durable.</li>
+<li><b>Overall architecture:</b> the tiers and the arrows.</li>
+<li><b>Go deep on the 2–3 hardest components:</b> here, the KV cache, the scheduler, the rate limiter.</li>
+<li><b>Communication table:</b> fill in every column of chapter 4 for every arrow.</li>
+<li><b>Failure table:</b> for each component, what happens when it dies, who notices, how it recovers.</li>
+<li><b>Bottlenecks and how to scale.</b></li>
+<li><b>Operations:</b> what to measure, what to alert on, how to deploy.</li>
+</ol>
+<div class="box senior"><b class="lbl">Senior lens: write decisions as trade-offs</b>
+Template: "We chose <i>A</i> over <i>B</i> because <i>context</i>; the cost is <i>X</i>; we will revisit when <i>condition</i>." Example: "We chose a block-major KV layout over a layer-major one because blocks must travel between nodes; the cost is less contiguous reads in the kernel; we will revisit when moving to GPUs."</div>
+
+<h2 id="c21">21. Exercises with answers</h2>
+<p>Answer each one yourself first, then open the solution.</p>
+
+<div class="box ex"><b class="lbl">Exercise 1 · Estimation</b>
+A model has 40 layers, 8 KV heads, head_dim 128, bf16. A GPU has 40 GB left for KV. How many tokens fit? How many 32k-token requests?
+<details><summary>Solution</summary>
+KV/token = 2 × 40 × 8 × 128 × 2 = 163 840 B = 160 KB. 40 GB / 160 KB ≈ 262 000 tokens ≈ 8 requests of 32k. Without a prefix cache, and with 32k per request, the batch is capped at 8, which is very low for decode. That is why GQA (fewer KV heads) and KV quantisation matter.</details></div>
+
+<div class="box ex"><b class="lbl">Exercise 2 · Communication</b>
+The Messages API calls the Inference Layer, receives 50 tokens, then the gRPC connection breaks. Should the Messages API retry on another node by itself?
+<details><summary>Solution</summary>
+No. The 50 tokens have reached the client; a retry would generate from scratch again (or differently with a temperature), and the client would receive duplicated or contradictory content. The Messages API sends <code>event: error</code>, bills the 50 generated tokens and lets the client decide. Automatic retries are only safe before any token has been sent.</details></div>
+
+<div class="box ex"><b class="lbl">Exercise 3 · Router</b>
+Node A holds 4 cached blocks (64 tokens) and has 200 queued tokens. Node B has no cache and 20 queued tokens. α = β = 1. Which node? If the prompt is only 70 tokens, is that sensible?
+<details><summary>Solution</summary>
+Score A = 64 − 200 = −136, B = 0 − 20 = −20, so B. Sensible: saving 64 prefill tokens does not make up for waiting behind 200. If the prompt were 100k tokens and A held 90k, A would win clearly. The break-even point depends on α/β, so measure the real cost of one prefill token against one queued token.</details></div>
+
+<div class="box ex"><b class="lbl">Exercise 4 · Scheduler</b>
+Why preempt the <i>most recently admitted</i> sequence instead of the longest one (which frees the most blocks)?
+<details><summary>Solution</summary>
+The newest sequence has had the least compute invested, so recomputing it loses the least; older sequences get to finish and free memory naturally. Preempting the longest one may evict exactly the one about to finish, wasting the most, and easily causes repeated preemption of long sequences.</details></div>
+
+<div class="box ex"><b class="lbl">Exercise 5 · Rate limiter</b>
+Redis is 200 ms slow for 5 minutes. What happens if Redis is called synchronously without a timeout? Redesign it.
+<details><summary>Solution</summary>
+Every request gets 200 ms more TTFT, tasks pile up, memory grows, and a secondary dependency can break the SLO of the whole system. Redesign: a 5 ms timeout; on expiry, use the leased local quota (fail open with limits); alert; a circuit breaker that stops calling Redis for a while after repeated failures.</details></div>
+
+<div class="box ex"><b class="lbl">Exercise 6 · KV cache</b>
+Why must block hashes be chained (each block depends on the previous one) instead of hashing each block independently?
+<details><summary>Solution</summary>
+A token's KV depends on every token before it (through attention). Two identical 16-token blocks behind different prefixes have different KV. Independent hashes would give them the same hash and silently return the wrong KV. Chaining encodes the whole prefix into each block's hash.</details></div>
+
+<div class="box ex"><b class="lbl">Exercise 7 · Agents</b>
+An agent runs the tool "transfer 100 USD"; the worker dies after the bank API accepted the order but before RESULT was written. How does the new worker recover?
+<details><summary>Solution</summary>
+The log has INTENT without RESULT. Do not blindly re-run. When INTENT is written, an idempotency key must already be generated and sent to the bank API; the new worker resends with the same key and the API returns the earlier result instead of transferring again. If the API does not support keys, query the transaction status before deciding.</details></div>
+
+<div class="box ex"><b class="lbl">Exercise 8 · Backpressure</b>
+Someone adds an unbounded <code>Vec</code> to collect tokens in the Messages API "for smoothness". What happens with clients on bad networks?
+<details><summary>Solution</summary>
+The backpressure chain is cut at the Messages API: it reads everything from the Inference Layer into the Vec, the engine never sees a slow client, sequences are never paused, and the API's memory grows with the number of slow clients. With many clients on bad networks, the API can run out of memory. Every buffer must be bounded.</details></div>
+
+<div class="box ex"><b class="lbl">Exercise 9 · Kernels</b>
+For a 4096-token context, estimate the extra bytes the gather kernel must copy per layer for one sequence (3 KV heads, head_dim 64, f32). Multiply by 30 layers.
+<details><summary>Solution</summary>
+Copying K and V: 2 × 4096 × 3 × 64 × 4 B ≈ 6.3 MB, then repeating up to 9 heads adds ×3 ≈ 18.9 MB per layer. 30 layers ≈ 566 MB of extra reads and writes per decode step for one sequence. The paged kernel pays none of it. This predicted that kernel B would win at long contexts; the benchmark in chapter 11 confirms it (3–25× faster across the grid).</details></div>
+
+<div class="box ex"><b class="lbl">Exercise 10 · Open design</b>
+Add a "batch API": customers submit 10 000 requests and get results within 24 hours at a 50% discount. Which layers change?
+<details><summary>Suggested solution</summary>
+Messages API: an endpoint that accepts a file, stores it in object storage and returns a job id, plus a job queue and workers that drain it gradually. Inference Layer: a low priority class; the scheduler gives batch requests only spare budget and preempts them first. The router can group batch requests that share a prefix on one node to hit the cache. Billing: separate pricing. Rate limiting: a separate quota that does not touch real-time quotas. The payoff: filling GPUs during off-peak hours, so selling cheaper is still profitable.</details></div>
+
+<h2 id="c22">22. Glossary</h2>
+<div class="tbl"><table>
+<thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>TTFT / TPOT</td><td>Time to first token / time per output token after that</td></tr>
+<tr><td>Prefill / Decode</td><td>Processing the whole prompt (compute-bound) / generating one token at a time (memory-bound)</td></tr>
+<tr><td>KV cache</td><td>The Key and Value vectors of processed tokens, kept so they are not recomputed</td></tr>
+<tr><td>PagedAttention</td><td>Managing KV in fixed-size blocks with a block table</td></tr>
+<tr><td>Continuous batching</td><td>Adding and removing sequences from the batch at every step</td></tr>
+<tr><td>Chunked prefill</td><td>Splitting a long prefill into parts interleaved with decode</td></tr>
+<tr><td>Disaggregation</td><td>Running prefill and decode on separate clusters</td></tr>
+<tr><td>GQA</td><td>Grouped-query attention: several query heads share one KV head</td></tr>
+<tr><td>RoPE</td><td>Rotary position embedding: encoding positions by rotating q and k</td></tr>
+<tr><td>Online softmax</td><td>One-pass softmax that rescales the running sum when a new max appears</td></tr>
+<tr><td>Tensor parallel</td><td>Splitting the model's matrices across GPUs, with an all-reduce after each layer</td></tr>
+<tr><td>Anycast / ECMP</td><td>Many sites announcing the same IP / spreading packets over equal-cost paths by hash</td></tr>
+<tr><td>Maglev</td><td>Consistent hashing for L4 via a permutation-based lookup table</td></tr>
+<tr><td>DSR</td><td>Direct Server Return: responses go straight from the backend, bypassing the load balancer</td></tr>
+<tr><td>P2C</td><td>Power of two choices: sample two at random, pick the less loaded</td></tr>
+<tr><td>GOAWAY</td><td>HTTP/2 frame telling the client not to open new streams on this connection</td></tr>
+<tr><td>WINDOW_UPDATE</td><td>HTTP/2 frame that widens the flow-control window</td></tr>
+<tr><td>SSE</td><td>Server-Sent Events: an HTTP response kept open to push text events</td></tr>
+<tr><td>mTLS / SPIFFE</td><td>Mutually authenticated TLS / a standard for service identity</td></tr>
+<tr><td>Token bucket</td><td>A rate-limiting algorithm that allows controlled bursts</td></tr>
+<tr><td>Fail open / fail closed</td><td>When a dependency dies: let traffic through / block it</td></tr>
+<tr><td>Outbox pattern</td><td>Write events in the same transaction, deliver them later</td></tr>
+<tr><td>Idempotency</td><td>Doing something several times has the same effect as doing it once</td></tr>
+<tr><td>Lease / fencing token</td><td>Time-limited ownership / a number that locks out stale owners</td></tr>
+<tr><td>Event sourcing</td><td>Storing state as a sequence of events, rebuilt by replaying them</td></tr>
+<tr><td>Coordinated omission</td><td>A measurement bias where the load generator slows down along with the system</td></tr>
+<tr><td>SLI / SLO / error budget</td><td>The measured indicator / the target / the share allowed to fail</td></tr>
+<tr><td>Thundering herd</td><td>Many clients acting at the same moment and knocking the system over</td></tr>
+</tbody></table></div>
+</main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return; // diagrams stay readable as text without the library
+  var root = document.documentElement.getAttribute('data-theme');
+  var dark = root ? root === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  window.mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'neutral', securityLevel: 'strict' });
+})();
+</script>

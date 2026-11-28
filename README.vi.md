@@ -22,7 +22,7 @@ Muốn dùng production thì xem vLLM, SGLang, mistral.rs, Dynamo, Envoy, Tempor
 
 ## Tài liệu
 
-- [Sổ tay kiến trúc](docs/architecture-guide.html): giải thích toàn bộ hệ thống, giao tiếp giữa các lớp, các vấn đề gặp phải, kèm bài tập.
+- [Sổ tay kiến trúc](docs/architecture-guide.vi.html) ([English](docs/architecture-guide.html)): giải thích toàn bộ hệ thống, giao tiếp giữa các lớp, các vấn đề gặp phải, kèm bài tập.
 - [Spec Inference Layer](docs/specs/2026-11-28-layer3-inference-design.md)
 - [Plan Inference Layer](docs/plans/2026-11-28-layer3-inference.md)
 
