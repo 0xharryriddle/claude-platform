@@ -77,10 +77,17 @@ func (p *Pool) Run(ctx context.Context) error {
 		case <-ctx.Done():
 			return nil
 		case <-tick.C:
+			if notes == nil { // lost earlier; polling kept work moving meanwhile
+				if notes, err = p.Log.Subscribe(ctx); err != nil {
+					notes = nil
+				}
+			}
 			poll()
 		case n, ok := <-notes:
 			if !ok {
-				return errors.New("event subscription closed")
+				slog.Warn("event subscription closed; polling until it is back")
+				notes = nil // a nil channel never fires
+				continue
 			}
 			switch p.eventType(ctx, n) {
 			case eventlog.TypeUserMessage:

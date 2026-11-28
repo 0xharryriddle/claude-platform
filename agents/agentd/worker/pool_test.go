@@ -300,3 +300,31 @@ func TestRenewFailureStopsWorker(t *testing.T) {
 		waitFor(t, "ASSISTANT_DONE", func() bool { return lastType(l) == eventlog.TypeAssistantDone })
 	})
 }
+
+// flakySub's first subscription closes at once, like a dropped LISTEN connection.
+type flakySub struct {
+	eventlog.Log
+	calls atomic.Int32
+}
+
+func (f *flakySub) Subscribe(ctx context.Context) (<-chan eventlog.Notification, error) {
+	if f.calls.Add(1) == 1 {
+		ch := make(chan eventlog.Notification)
+		close(ch)
+		return ch, nil
+	}
+	return f.Log.Subscribe(ctx)
+}
+
+func TestPoolSurvivesLostSubscription(t *testing.T) {
+	l := eventlog.NewMemory()
+	r, _, _ := newWorld(t, l, &fakeModel{})
+	fl := &flakySub{Log: l}
+	start(t, pool(fl, r, "a"))
+	time.Sleep(50 * time.Millisecond) // the first subscription is gone by now
+	userMessage(t, l)
+	waitFor(t, "ASSISTANT_DONE", func() bool { return lastType(l) == eventlog.TypeAssistantDone })
+	if fl.calls.Load() < 2 {
+		t.Fatal("pool never subscribed again")
+	}
+}

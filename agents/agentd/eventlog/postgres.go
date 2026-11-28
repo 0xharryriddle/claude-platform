@@ -1,12 +1,14 @@
 package eventlog
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
+	"log/slog"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -54,6 +56,12 @@ var Migrations = []string{
 type Postgres struct {
 	pool   *pgxpool.Pool
 	schema string
+	hub    struct {
+		mu   sync.Mutex
+		subs map[chan Notification]struct{}
+		stop context.CancelFunc // nil when no listener runs
+		gen  int
+	}
 }
 
 func NewPostgres(pool *pgxpool.Pool, schema string) *Postgres {
@@ -111,6 +119,7 @@ func (p *Postgres) Append(ctx context.Context, sessionID string, seq, epoch int6
 	if err != nil {
 		return err
 	}
+	raw = stripNUL(raw)
 	tag, err := p.pool.Exec(ctx, p.q(`
 		WITH ins AS (
 			INSERT INTO {s}.events (session_id, seq, type, payload, epoch)
@@ -197,39 +206,114 @@ func (p *Postgres) Runnable(ctx context.Context, limit int) ([]string, error) {
 }
 
 // Subscribe listens on a dedicated connection until ctx is done.
+// Subscribe fans one LISTEN connection out to every subscriber (SSE streams
+// subscribe too, so a connection each would starve the pool). The listener
+// starts with the first subscriber and stops with the last; if its
+// connection dies, every subscriber's channel is closed.
 func (p *Postgres) Subscribe(ctx context.Context) (<-chan Notification, error) {
+	p.hub.mu.Lock()
+	defer p.hub.mu.Unlock()
+	if p.hub.stop == nil {
+		if err := p.startListener(ctx); err != nil {
+			return nil, err
+		}
+	}
+	ch := make(chan Notification, 256)
+	p.hub.subs[ch] = struct{}{}
+	go func() {
+		<-ctx.Done()
+		p.hub.mu.Lock()
+		defer p.hub.mu.Unlock()
+		if _, ok := p.hub.subs[ch]; ok {
+			delete(p.hub.subs, ch)
+			close(ch)
+			if len(p.hub.subs) == 0 {
+				p.hub.stop()
+				p.hub.stop = nil
+			}
+		}
+	}()
+	return ch, nil
+}
+
+// startListener runs with hub.mu held.
+func (p *Postgres) startListener(ctx context.Context) error {
 	conn, err := p.pool.Acquire(ctx)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	if _, err := conn.Exec(ctx, "LISTEN "+pgx.Identifier{p.eventsChannel()}.Sanitize()); err != nil {
 		conn.Release()
-		return nil, err
+		return err
 	}
-	ch := make(chan Notification, 256)
-	go func() {
-		defer close(ch)
-		defer conn.Release()
-		for {
-			n, err := conn.Conn().WaitForNotification(ctx)
-			if err != nil {
-				if ctx.Err() == nil {
-					fmt.Println("eventlog: listen stopped:", err)
+	lctx, cancel := context.WithCancel(context.Background())
+	p.hub.gen++
+	p.hub.stop = cancel
+	if p.hub.subs == nil {
+		p.hub.subs = map[chan Notification]struct{}{}
+	}
+	go p.listen(lctx, conn, p.hub.gen)
+	return nil
+}
+
+func (p *Postgres) listen(ctx context.Context, conn *pgxpool.Conn, gen int) {
+	defer func() {
+		_, _ = conn.Exec(context.Background(), "UNLISTEN *") // fails harmlessly if the conn is gone
+		conn.Release()
+	}()
+	for {
+		n, err := conn.Conn().WaitForNotification(ctx)
+		if err != nil {
+			p.hub.mu.Lock()
+			defer p.hub.mu.Unlock()
+			if ctx.Err() == nil && p.hub.gen == gen { // died on its own: tell subscribers
+				slog.Warn("eventlog: listen stopped", "err", err)
+				for ch := range p.hub.subs {
+					close(ch)
+					delete(p.hub.subs, ch)
 				}
-				return
+				p.hub.stop()
+				p.hub.stop = nil
 			}
-			id, seqStr, ok := strings.Cut(n.Payload, ":")
-			seq, perr := strconv.ParseInt(seqStr, 10, 64)
-			if !ok || perr != nil {
-				continue
-			}
+			return
+		}
+		id, seqStr, ok := strings.Cut(n.Payload, ":")
+		seq, perr := strconv.ParseInt(seqStr, 10, 64)
+		if !ok || perr != nil {
+			continue
+		}
+		p.hub.mu.Lock()
+		for ch := range p.hub.subs {
 			select {
 			case ch <- Notification{SessionID: id, Seq: seq}:
 			default: // slow subscriber: it re-reads from the log
 			}
 		}
-	}()
-	return ch, nil
+		p.hub.mu.Unlock()
+	}
+}
+
+// stripNUL rewrites \u0000 escapes (not escaped backslashes followed by
+// "u0000") to U+FFFD: jsonb cannot store NUL, and tool output may contain it.
+func stripNUL(raw []byte) []byte {
+	if !bytes.Contains(raw, []byte(`\u0000`)) {
+		return raw
+	}
+	out := make([]byte, 0, len(raw))
+	for i := 0; i < len(raw); i++ {
+		if raw[i] == '\\' && i+1 < len(raw) {
+			if bytes.HasPrefix(raw[i:], []byte(`\u0000`)) {
+				out = append(out, `\ufffd`...)
+				i += 5
+				continue
+			}
+			out = append(out, raw[i], raw[i+1])
+			i++
+			continue
+		}
+		out = append(out, raw[i])
+	}
+	return out
 }
 
 func (p *Postgres) Lease(ctx context.Context, sessionID string) (int64, error) {

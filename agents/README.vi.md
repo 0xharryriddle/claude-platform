@@ -78,7 +78,7 @@ AGENTS_DOCKER_TESTS=1 ./scripts/test-infra.sh         # mọi module, có Postgr
 
 Đo trên máy này (Go 1.25, Docker Desktop):
 
-- **104 test** trong sáu module, đều pass với Postgres và Docker
+- **106 test** trong sáu module, đều pass với Postgres và Docker
   (`AGENTS_DOCKER_TESTS=1 ./scripts/test-infra.sh`). Coverage **81,1 %** phần
   code viết tay (59,2 % nếu tính cả code protobuf sinh tự động và phần nối dây
   trong `main.go`, vốn được các script dưới đây chạy qua).

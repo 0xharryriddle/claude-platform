@@ -88,7 +88,7 @@ AGENTS_DOCKER_TESTS=1 ./scripts/test-infra.sh         # all modules, with Postgr
 
 Measured on this machine (Go 1.25, Docker Desktop):
 
-- **104 tests** across the six modules, all passing with Postgres and Docker
+- **106 tests** across the six modules, all passing with Postgres and Docker
   (`AGENTS_DOCKER_TESTS=1 ./scripts/test-infra.sh`). Coverage **81.1 %** of
   handwritten code (59.2 % counting generated protobuf code and the `main.go`
   wiring, which the scripts below exercise).

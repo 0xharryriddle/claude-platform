@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -259,4 +260,67 @@ func TestLeaseReportsCurrentEpoch(t *testing.T) {
 			t.Fatalf("lease = %d %v, want %d (kept after release)", got, err, e)
 		}
 	})
+}
+
+// Tool output can contain NUL bytes; jsonb rejects \u0000, so the log must
+// still accept the event.
+func TestAppendAcceptsNULInPayload(t *testing.T) {
+	forEachLog(t, func(t *testing.T, l Log) {
+		ctx := context.Background()
+		newSession(t, l, s1)
+		if err := l.Append(ctx, s1, 1, 0, TypeUserMessage, map[string]string{"output": "a\x00b", "lit": `\u0000`}); err != nil {
+			t.Fatal(err)
+		}
+		evs, _ := l.Events(ctx, s1, 0)
+		var p map[string]string
+		if err := json.Unmarshal(evs[0].Payload, &p); err != nil || !strings.HasPrefix(p["output"], "a") || !strings.HasSuffix(p["output"], "b") || p["lit"] != `\u0000` {
+			t.Fatalf("payload = %q (%v)", evs[0].Payload, err)
+		}
+	})
+}
+
+// Every SSE stream subscribes; subscribers must not each pin a pooled
+// connection, or a few streams starve appends.
+func TestManySubscribersShareOneConnection(t *testing.T) {
+	url := testenv.DatabaseURL(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	pool, err := db.Connect(ctx, url+"?pool_max_conns=2")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(pool.Close)
+	p := NewPostgres(pool, testenv.FreshSchema("t_hub"))
+	if err := p.Migrate(ctx); err != nil {
+		t.Fatal(err)
+	}
+	newSession(t, p, s1)
+	subCtx, stop := context.WithCancel(ctx)
+	defer stop()
+	var chans []<-chan Notification
+	for i := 0; i < 6; i++ {
+		ch, err := p.Subscribe(subCtx)
+		if err != nil {
+			t.Fatalf("subscribe %d: %v", i, err)
+		}
+		chans = append(chans, ch)
+	}
+	if err := p.Append(ctx, s1, 1, 0, TypeUserMessage, nil); err != nil {
+		t.Fatalf("append with 6 subscribers: %v", err)
+	}
+	for i, ch := range chans {
+		select {
+		case n := <-ch:
+			if n.Seq != 1 {
+				t.Fatalf("subscriber %d got %+v", i, n)
+			}
+		case <-ctx.Done():
+			t.Fatalf("subscriber %d got nothing", i)
+		}
+	}
+	stop()
+	for _, ch := range chans { // unsubscribing closes each channel
+		for range ch {
+		}
+	}
 }
