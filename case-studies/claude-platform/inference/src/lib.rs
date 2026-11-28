@@ -3,4 +3,5 @@ pub mod cli;
 pub mod pb {
     tonic::include_proto!("inference");
 }
+pub mod attention;
 pub mod kv;
