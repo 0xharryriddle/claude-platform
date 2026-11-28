@@ -5,10 +5,23 @@ edition.workspace = true
 
 [dependencies]
 anyhow.workspace = true
+async-stream.workspace = true
+axum.workspace = true
+futures.workspace = true
+proto.workspace = true
+sha2.workspace = true
+tokio.workspace = true
+tonic.workspace = true
+uuid.workspace = true
 rand.workspace = true
 regex.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 
+[features]
+fakes = []
+
 [dev-dependencies]
+messages = { path = ".", features = ["fakes"] }
+tower.workspace = true
 proptest.workspace = true
