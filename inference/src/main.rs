@@ -16,8 +16,11 @@ async fn main() -> anyhow::Result<()> {
             eprintln!("gateway listening on {addr}");
             task.await?;
         }
+        Role::Bench if args.micro => {
+            inference::bench::run_micro();
+        }
         Role::Bench => {
-            anyhow::bail!("role {:?}: not implemented yet", args.role);
+            inference::bench::run_macro(&args).await?;
         }
     }
     Ok(())

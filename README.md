@@ -1,33 +1,41 @@
 # Build Claude Platform from scratch
 
-Dự án học system design bằng cách tự build lại, ở dạng tối giản, kiến trúc của một nền tảng AI kiểu Anthropic/Claude Platform: từ edge tới inference engine.
+*[Tiếng Việt](README.vi.md)*
 
-Mục tiêu là hiểu và chứng minh từng cơ chế, không phải làm framework:
+A learning project: rebuild, in minimal form, the architecture of an AI platform
+like Anthropic's Claude Platform, from the network edge down to the inference
+engine.
 
-- mỗi cơ chế có test chứng minh;
-- mỗi đánh đổi có số đo.
+The goal is to understand and prove each mechanism, not to ship a framework:
 
-Muốn dùng production thì xem vLLM, SGLang, mistral.rs, Dynamo, Envoy, Temporal…
+- every mechanism has a test that proves it;
+- every trade-off has a measurement.
 
-## Lộ trình
+For production use, look at vLLM, SGLang, mistral.rs, NVIDIA Dynamo, Envoy,
+Temporal and friends.
 
-| Lớp | Nội dung | Trạng thái |
+## Roadmap
+
+| Layer | Scope | Status |
 |---|---|---|
-| **Layer 3: Inference** ([`inference/`](inference/)) | Mini inference engine Rust + candle, CPU, SmolLM2-135M. Gồm: paged KV cache + prefix cache, 2 attention kernel (gather vs paged), continuous batching, tách prefill/decode, router nhận biết KV | Đang build: xong Task 1–5/10 |
-| Layer 2A: Messages API | Rust: rate limiter 2 tầng, tokenizer, safety, streaming SSE, billing | Chưa bắt đầu |
-| Layer 2B: Managed Agents | Go: durable agent, event log, sandbox, egress proxy | Chưa bắt đầu |
-| Layer 1 + Edge | Anycast, L4 Maglev, L7 P2C/draining | Chưa bắt đầu |
+| **Inference Layer** ([`inference/`](inference/)) | Mini inference engine in Rust + candle, CPU, SmolLM2-135M: paged KV cache with prefix caching, two attention kernels (gather vs paged), continuous batching, disaggregated prefill, KV-aware router | Done (Tasks 1–10), see its [README](inference/README.md) |
+| Messages API Layer | Rust: two-tier rate limiter, tokenizer, safety filter, SSE streaming, billing | Not started |
+| Managed Agents Layer | Go: durable agent runtime, event log, sandbox, egress proxy | Not started |
+| Client & Edge Layer | Anycast, L4 Maglev load balancing, L7 P2C and draining | Not started |
 
-## Tài liệu
+## Documents
 
-- [Sổ tay kiến trúc](docs/architecture-guide.html): giải thích toàn bộ hệ thống, giao tiếp giữa các lớp, các vấn đề gặp phải, kèm bài tập.
-- [Spec Layer 3](docs/specs/2026-11-28-layer3-inference-design.md)
-- [Plan Layer 3](docs/plans/2026-11-28-layer3-inference.md)
+- [Architecture handbook](docs/architecture-guide.html) (Vietnamese; English
+  version planned): the whole system, how the layers communicate, the problems
+  you will hit and how to solve them, with exercises.
+- [Inference Layer spec](docs/specs/2026-11-28-layer3-inference-design.md)
+- [Inference Layer plan](docs/plans/2026-11-28-layer3-inference.md)
 
-## Chạy thử (Layer 3)
+## Try it (Inference Layer)
 
 ```bash
 cd inference
-cargo test                 # unit + property tests
-./scripts/fetch-model.sh   # tải SmolLM2-135M (~270 MB) vào models/
+cargo test                    # all tests, no weights needed
+./scripts/up.sh --fake-model  # run the whole cluster
+./scripts/fetch-model.sh      # SmolLM2-135M (~270 MB) into models/
 ```
