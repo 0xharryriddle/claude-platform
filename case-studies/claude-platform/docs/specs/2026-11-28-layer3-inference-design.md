@@ -2,7 +2,7 @@
 
 - **Ngày:** 2026-11-28
 - **Trạng thái:** Đã duyệt thiết kế, chờ review spec
-- **Phạm vi:** Sub-project đầu tiên của bản mô phỏng Claude Platform (`anthropic/`). Chỉ Layer 3 — Layer 1/2A/2B/Edge/Migration là các spec sau.
+- **Phạm vi:** Sub-project đầu tiên của bản mô phỏng Claude Platform (`case-studies/claude-platform/`). Chỉ Layer 3 — Layer 1/2A/2B/Edge/Migration là các spec sau.
 
 ## 1. Mục tiêu & bối cảnh
 
@@ -191,7 +191,7 @@ message NodeStats { uint64 steps = 1; uint64 schedule_us = 2; uint64 gather_us =
 ## 11. Cấu trúc thư mục
 
 ```text
-anthropic/
+case-studies/claude-platform/
   docs/specs/2026-11-28-layer3-inference-design.md
   inference/
     Cargo.toml  build.rs  proto/inference.proto

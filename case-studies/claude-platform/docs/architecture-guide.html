@@ -123,7 +123,7 @@ html{scroll-behavior:smooth}
 </nav>
 
 <main>
-<div class="eyebrow">anthropic/ · tài liệu học tập · 2026-11-28</div>
+<div class="eyebrow">case-studies/claude-platform/ · tài liệu học tập · 2026-11-28</div>
 <h1>Sổ tay Claude Platform</h1>
 <p class="lede">Giải thích toàn bộ kiến trúc nền tảng AI 3 tầng mà dự án đang mô phỏng: vì sao mỗi thành phần tồn tại, nó đánh đổi điều gì, nó sẽ hỏng ra sao và cách sửa. Phần sau đi sâu vào Layer 3 (inference) đúng như spec và plan đã chốt.</p>
 
@@ -328,7 +328,7 @@ flowchart RL
 </tbody></table></div>
 
 <h2 id="mini">12. Bản mô phỏng Layer 3: topology</h2>
-<p>Từ đây trở đi là những gì sắp được code trong <code>anthropic/inference/</code>. Một crate Rust, một binary, vai trò chọn bằng <code>--role</code>.</p>
+<p>Từ đây trở đi là những gì sắp được code trong <code>case-studies/claude-platform/inference/</code>. Một crate Rust, một binary, vai trò chọn bằng <code>--role</code>.</p>
 <pre class="mermaid wide">
 flowchart TB
   CLI["CLI test / Layer 2A sau này"] -->|"Gateway.Generate(token_ids)"| GW
