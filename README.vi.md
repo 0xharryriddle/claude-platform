@@ -1,0 +1,36 @@
+# Build Claude Platform from scratch
+
+*[English](README.md)*
+
+Dự án học system design bằng cách tự build lại, ở dạng tối giản, kiến trúc của một nền tảng AI kiểu Anthropic/Claude Platform: từ edge tới inference engine.
+
+Mục tiêu là hiểu và chứng minh từng cơ chế, không phải làm framework:
+
+- mỗi cơ chế có test chứng minh;
+- mỗi đánh đổi có số đo.
+
+Muốn dùng production thì xem vLLM, SGLang, mistral.rs, Dynamo, Envoy, Temporal…
+
+## Lộ trình
+
+| Lớp | Nội dung | Trạng thái |
+|---|---|---|
+| **Inference Layer** ([`inference/`](inference/)) | Mini inference engine Rust + candle, CPU, SmolLM2-135M. Gồm: paged KV cache + prefix cache, 2 attention kernel (gather vs paged), continuous batching, tách prefill/decode, router nhận biết KV | Xong (Task 1–10), xem [README](inference/README.vi.md) |
+| Messages API Layer | Rust: rate limiter 2 tầng, tokenizer, safety, streaming SSE, billing | Chưa bắt đầu |
+| Managed Agents Layer | Go: durable agent, event log, sandbox, egress proxy | Chưa bắt đầu |
+| Client & Edge Layer | Anycast, L4 Maglev, L7 P2C/draining | Chưa bắt đầu |
+
+## Tài liệu
+
+- [Sổ tay kiến trúc](docs/architecture-guide.html): giải thích toàn bộ hệ thống, giao tiếp giữa các lớp, các vấn đề gặp phải, kèm bài tập.
+- [Spec Inference Layer](docs/specs/2026-11-28-layer3-inference-design.md)
+- [Plan Inference Layer](docs/plans/2026-11-28-layer3-inference.md)
+
+## Chạy thử (Inference Layer)
+
+```bash
+cd inference
+cargo test                    # toàn bộ test, không cần trọng số
+./scripts/up.sh --fake-model  # chạy cả cụm
+./scripts/fetch-model.sh      # tải SmolLM2-135M (~270 MB) vào models/
+```

@@ -1,19 +1,41 @@
-# System Design
+# Build Claude Platform from scratch
 
-Wiki cá nhân về system design: kiến thức khái niệm và các case study thực hành bằng cách build lại từ đầu.
+*[Tiếng Việt](README.vi.md)*
 
-## Case studies
+A learning project: rebuild, in minimal form, the architecture of an AI platform
+like Anthropic's Claude Platform, from the network edge down to the inference
+engine.
 
-| Case study | Nội dung | Trạng thái |
+The goal is to understand and prove each mechanism, not to ship a framework:
+
+- every mechanism has a test that proves it;
+- every trade-off has a measurement.
+
+For production use, look at vLLM, SGLang, mistral.rs, NVIDIA Dynamo, Envoy,
+Temporal and friends.
+
+## Roadmap
+
+| Layer | Scope | Status |
 |---|---|---|
-| [Claude Platform](case-studies/claude-platform/) | Mô phỏng hạ tầng nền tảng AI 3 tầng (edge, Messages API, Managed Agents, inference). Bắt đầu với Layer 3: mini inference engine bằng Rust. | Layer 3: spec + plan xong, chờ code |
+| **Inference Layer** ([`inference/`](inference/)) | Mini inference engine in Rust + candle, CPU, SmolLM2-135M: paged KV cache with prefix caching, two attention kernels (gather vs paged), continuous batching, disaggregated prefill, KV-aware router | Done (Tasks 1–10), see its [README](inference/README.md) |
+| Messages API Layer | Rust: two-tier rate limiter, tokenizer, safety filter, SSE streaming, billing | Not started |
+| Managed Agents Layer | Go: durable agent runtime, event log, sandbox, egress proxy | Not started |
+| Client & Edge Layer | Anycast, L4 Maglev load balancing, L7 P2C and draining | Not started |
 
-Tài liệu chính của Claude Platform:
+## Documents
 
-- [Sổ tay kiến trúc](case-studies/claude-platform/docs/architecture-guide.html)
-- [Spec Layer 3](case-studies/claude-platform/docs/specs/2026-11-28-layer3-inference-design.md)
-- [Plan Layer 3](case-studies/claude-platform/docs/plans/2026-11-28-layer3-inference.md)
+- [Architecture handbook](docs/architecture-guide.html) (Vietnamese; English
+  version planned): the whole system, how the layers communicate, the problems
+  you will hit and how to solve them, with exercises.
+- [Inference Layer spec](docs/specs/2026-11-28-layer3-inference-design.md)
+- [Inference Layer plan](docs/plans/2026-11-28-layer3-inference.md)
 
-## Concepts
+## Try it (Inference Layer)
 
-Chưa có. Thêm vào `concepts/` khi rút một khái niệm dùng chung ra khỏi case study.
+```bash
+cd inference
+cargo test                    # all tests, no weights needed
+./scripts/up.sh --fake-model  # run the whole cluster
+./scripts/fetch-model.sh      # SmolLM2-135M (~270 MB) into models/
+```

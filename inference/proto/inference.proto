@@ -1,0 +1,30 @@
+syntax = "proto3";
+package inference;
+
+service Gateway {
+  rpc Generate(GenerateRequest) returns (stream GenerateEvent);
+}
+service Node {
+  rpc Generate(NodeGenerateRequest) returns (stream GenerateEvent);
+  rpc Prefill(PrefillRequest) returns (stream KvBlock);
+  rpc KvEvents(Empty) returns (stream KvEventBatch);
+  rpc Stats(Empty) returns (NodeStats);
+}
+
+message Empty {}
+message GenerateRequest { string request_id = 1; repeated uint32 token_ids = 2;
+                          uint32 max_tokens = 3; float temperature = 4; uint64 seed = 5; }
+message GenerateEvent   { oneof e { uint32 token_id = 1; Finish finish = 2; } }
+enum Reason { STOP = 0; LENGTH = 1; CANCELLED = 2; ERROR = 3; }
+message Finish { Reason reason = 1; uint32 prompt_tokens = 2;
+                 uint32 cached_tokens = 3; uint32 output_tokens = 4; }
+message NodeGenerateRequest { GenerateRequest req = 1; optional string prefill_addr = 2; }
+message PrefillRequest { string request_id = 1; repeated uint32 token_ids = 2;
+                         repeated uint32 missing_blocks = 3; }
+message KvBlock { uint32 block_index = 1; bytes data = 2; }      // f32 LE, ~720 KB
+message KvEventBatch { repeated bytes stored = 1; repeated bytes removed = 2;  // 16-byte hash
+                       uint32 queue_tokens = 3; uint32 free_blocks = 4; bool snapshot = 5; }
+message NodeStats { uint64 steps = 1; uint64 schedule_us = 2; uint64 gather_us = 3;
+                    uint64 compute_us = 4; uint64 sample_us = 5; uint64 prompt_tokens = 6;
+                    uint64 cached_tokens = 7; uint64 output_tokens = 8;
+                    uint32 running = 9; uint32 paused = 10; uint32 waiting = 11; }

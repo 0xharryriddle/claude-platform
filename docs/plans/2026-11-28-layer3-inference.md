@@ -4,15 +4,15 @@
 
 **Goal:** Build a single Rust binary that runs a gateway + prefill + decode inference cluster over SmolLM2-135M on CPU, with paged KV, prefix caching, continuous batching, backpressure, KV-aware routing, decode-initiated remote prefill, and a benchmark harness.
 
-**Architecture:** One crate `case-studies/claude-platform/inference`, role chosen by `--role`. Each prefill/decode node has one engine thread owning `KvCache` + scheduler + model; tokio gRPC handlers talk to it via channels. Gateway keeps a hint index of block hashes per node fed by `KvEvents` streams.
+**Architecture:** One crate `inference`, role chosen by `--role`. Each prefill/decode node has one engine thread owning `KvCache` + scheduler + model; tokio gRPC handlers talk to it via channels. Gateway keeps a hint index of block hashes per node fed by `KvEvents` streams.
 
 **Tech Stack:** Rust stable, candle-core / candle-nn / candle-transformers (CPU, same version), tonic + prost, tonic-build + `protoc-bin-vendored` (no system protoc), tokio, rayon, xxhash-rust (xxh3), clap (derive), serde/serde_json, proptest (dev), anyhow.
 
-**Spec:** `case-studies/claude-platform/docs/specs/2026-11-28-layer3-inference-design.md`
+**Spec:** `docs/specs/2026-11-28-layer3-inference-design.md`
 
 ## Global Constraints
 
-- All code lives under `case-studies/claude-platform/inference/`; run every command from that directory.
+- All code lives under `inference/`; run every command from that directory.
 - CPU only; no CUDA features enabled on candle.
 - `BLOCK_SIZE = 16` tokens; KV dtype `f32`; pool layout block-major `[block][layer][K|V][kv_head][slot][head_dim]`.
 - Block hash: `H_k = xxh3_128(H_{k-1} as 16 LE bytes ‖ tokens as u32 LE)`, `H_{-1} = 0`; only full blocks are hashed.
@@ -35,7 +35,7 @@
 ### Task 1: Crate scaffold, proto, CLI
 
 **Files:**
-- Create: `case-studies/claude-platform/inference/Cargo.toml`, `build.rs`, `proto/inference.proto`, `src/main.rs`, `src/cli.rs`, `src/lib.rs`, `case-studies/claude-platform/.gitignore` (`inference/target/`, `inference/models/`)
+- Create: `inference/Cargo.toml`, `build.rs`, `proto/inference.proto`, `src/main.rs`, `src/cli.rs`, `src/lib.rs`, `.gitignore` (`inference/target/`, `inference/models/`)
 
 **Interfaces:**
 - Produces: `inference::pb` (tonic-generated module, `tonic::include_proto!("inference")`); `cli::Args` (clap) with `role: Role { Gateway, Prefill, Decode, Bench }` and fields: `listen: String`, `model_dir: PathBuf`, `kv_blocks: usize`, `attn: AttnKind { Gather, Paged }`, `step_tokens: usize`, `pause_timeout: u64`, `no_prefix_cache: bool`, `nodes: Vec<String>`, `prefill_addr: Option<String>`, `prefill_threshold: usize`, `route: Route { Score, Rr }`, `alpha: f64`, `beta: f64`, `max_queue_tokens: usize`, `target: String`, `micro: bool`, `batch: usize`, `requests: usize`, `shared_prefix: f64`, `slow_readers: f64`.
@@ -231,7 +231,7 @@ Behaviour per spec §5 (queues, step order, preemption order, recompute, timing)
 ### Task 10: Bench, launch script, real-model smoke
 
 **Files:**
-- Create: `src/bench.rs`, `scripts/up.sh`, `README.md` (in `case-studies/claude-platform/inference/`: how to fetch, run, and the 5 experiments from spec §7)
+- Create: `src/bench.rs`, `scripts/up.sh`, `README.md` (in `inference/`: how to fetch, run, and the 5 experiments from spec §7)
 - Modify: `src/main.rs`
 - Test: `tests/smoke.rs`
 
