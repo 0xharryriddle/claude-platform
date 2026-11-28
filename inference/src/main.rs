@@ -11,7 +11,12 @@ async fn main() -> anyhow::Result<()> {
             eprintln!("{:?} node listening on {addr}", args.role);
             task.await?;
         }
-        Role::Gateway | Role::Bench => {
+        Role::Gateway => {
+            let (addr, task) = inference::gateway::spawn_gateway(&args).await?;
+            eprintln!("gateway listening on {addr}");
+            task.await?;
+        }
+        Role::Bench => {
             anyhow::bail!("role {:?}: not implemented yet", args.role);
         }
     }
