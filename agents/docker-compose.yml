@@ -1,0 +1,23 @@
+# Infrastructure for the Managed Agents Layer. Postgres is shared with the
+# Messages API Layer (included below); this file adds Jaeger and the sandbox
+# networks. sandbox-net is internal: containers on it have no route out, and
+# the egress proxy (added with the proxy) is their only reachable peer.
+name: platform
+
+include:
+  - ../api/docker-compose.yml
+
+services:
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "127.0.0.1:4317:4317"
+      - "127.0.0.1:16686:16686"
+    networks: [egress-net]
+
+networks:
+  sandbox-net:
+    internal: true
+  egress-net: {}
