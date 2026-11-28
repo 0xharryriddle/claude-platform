@@ -77,6 +77,17 @@ pub fn router(state: Arc<AppState>) -> Router {
         .with_state(state)
 }
 
+/// The API key from `x-api-key`, or from `Authorization: Bearer <key>`
+/// (what recent official SDKs send).
+fn api_key(headers: &HeaderMap) -> Option<&str> {
+    let header = |name| {
+        headers
+            .get(name)
+            .and_then(|v: &HeaderValue| v.to_str().ok())
+    };
+    header("x-api-key").or_else(|| header("authorization")?.strip_prefix("Bearer "))
+}
+
 pub fn key_hash(key: &str) -> [u8; 32] {
     Sha256::digest(key.as_bytes()).into()
 }
@@ -106,10 +117,7 @@ async fn handle(
     let req: MessagesRequest = serde_json::from_slice(body)
         .map_err(|e| ApiError::invalid(format!("invalid request body: {e}")))?;
     validate(&req, &s.cfg)?;
-    let key = headers
-        .get("x-api-key")
-        .and_then(|v| v.to_str().ok())
-        .ok_or_else(ApiError::auth)?;
+    let key = api_key(headers).ok_or_else(ApiError::auth)?;
     let org = authenticate(s, key).await?;
 
     let prompt = template::render(&req);

@@ -17,13 +17,14 @@ sha2.workspace = true
 tokio.workspace = true
 tonic.workspace = true
 uuid.workspace = true
+tower = { workspace = true, optional = true }
 rand.workspace = true
 regex.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 
 [features]
-fakes = []
+fakes = ["dep:tower"]
 
 [dev-dependencies]
 messages = { path = ".", features = ["fakes"] }
@@ -34,3 +35,7 @@ ratelimit = { path = "../ratelimit" }
 safety = { path = "../safety" }
 common.workspace = true
 proptest.workspace = true
+
+[[bin]]
+name = "overhead"
+required-features = ["fakes"]

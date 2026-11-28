@@ -300,3 +300,16 @@ async fn max_tokens_finish_reason() {
     let (_, _, body) = w.post(ask("hi"), Some(KEY)).await;
     assert_eq!(body["stop_reason"], "max_tokens");
 }
+
+#[tokio::test]
+async fn accepts_bearer_authorization() {
+    // Recent official SDKs send the key as `Authorization: Bearer <key>`.
+    let w = World::new(FakeInference::text("ok"));
+    let req = Request::post("/v1/messages")
+        .header("content-type", "application/json")
+        .header("authorization", format!("Bearer {KEY}"))
+        .body(Body::from(ask("hi").to_string()))
+        .unwrap();
+    let resp = w.app().oneshot(req).await.unwrap();
+    assert_eq!(resp.status(), StatusCode::OK);
+}

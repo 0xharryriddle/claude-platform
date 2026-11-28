@@ -615,6 +615,8 @@ To keep deploys from taking hours, deploy in small parallel waves and cap connec
 
 <h2 id="c9">9. Messages API Layer</h2>
 <p>This layer turns an HTTP request into a safe, rate-limited, billed inference call. The whole lifecycle of one request in code:</p>
+<div class="box ex" style="border-style:solid"><b class="lbl" style="color:var(--accent)">Built in <code>api/</code></b>
+<p>Every mechanism in this chapter except the migration front door (9.1) is implemented as five Rust services: <code>messages</code>, <code>auth</code>, <code>ratelimit</code>, <code>safety</code> and <code>billing</code>, with Redis and Postgres. The official Anthropic SDK talks to it, and through the whole platform the real SmolLM2-135M answers "The capital of France is Paris." Measured overhead of the layer itself: p50 16 µs. Differences from the sketch below: the tool-call parser emits a call's arguments once the call is complete; recent SDKs send the key as <code>Authorization: Bearer</code>, which the API accepts alongside <code>x-api-key</code>. See <a href="../api/README.md">api/README.md</a>.</p></div>
 <div class="box impl"><b class="lbl">Implementation: request lifecycle (Rust, simplified)</b>
 <pre><code>async fn handle(req: HttpRequest, s: Arc&lt;AppState&gt;) -&gt; Result&lt;SseStream, ApiError&gt; {
     let rid = RequestId::new();                                  // request_uuid for billing and logs

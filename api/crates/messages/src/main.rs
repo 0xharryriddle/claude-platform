@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use clap::Parser;
+use clap::{Parser, Subcommand};
 use messages::app::{AppConfig, AppState, router};
 use messages::clients::{GrpcAuth, GrpcInference, GrpcRateLimit, GrpcSafety};
 use messages::tokenizer::Tokenizer;
@@ -10,6 +10,18 @@ use messages::usage::PgUsageSink;
 /// Messages API Layer — the `messages` service (POST /v1/messages).
 #[derive(Parser)]
 struct Cli {
+    #[command(subcommand)]
+    cmd: Cmd,
+}
+
+#[derive(Subcommand)]
+enum Cmd {
+    /// Serve the HTTP API.
+    Serve(ServeArgs),
+}
+
+#[derive(clap::Args)]
+struct ServeArgs {
     #[arg(long, default_value = "127.0.0.1:8080")]
     listen: String,
     #[arg(long, default_value = "http://127.0.0.1:8101")]
@@ -36,7 +48,7 @@ struct Cli {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    let cli = Cli::parse();
+    let Cmd::Serve(cli) = Cli::parse().cmd;
     let db = common::db::connect(&cli.database_url).await?;
     messages::usage::migrate(&db, "messages").await?;
     let state = AppState {

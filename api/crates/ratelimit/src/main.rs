@@ -1,8 +1,20 @@
-use clap::Parser;
+use clap::{Parser, Subcommand};
 
 /// Messages API Layer — ratelimit service.
 #[derive(Parser)]
 struct Cli {
+    #[command(subcommand)]
+    cmd: Cmd,
+}
+
+#[derive(Subcommand)]
+enum Cmd {
+    /// Serve over gRPC.
+    Serve(ServeArgs),
+}
+
+#[derive(clap::Args)]
+struct ServeArgs {
     #[arg(long, default_value = "127.0.0.1:8102")]
     listen: String,
     #[arg(long, env = "REDIS_URL", default_value = "redis://127.0.0.1:6379")]
@@ -13,7 +25,7 @@ struct Cli {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    let cli = Cli::parse();
+    let Cmd::Serve(cli) = Cli::parse().cmd;
     let limiter = ratelimit::redis_limiter::Limiter::new(&cli.redis_url, &cli.key_prefix).await?;
     let listener = tokio::net::TcpListener::bind(&cli.listen).await?;
     eprintln!("ratelimit listening on {}", listener.local_addr()?);

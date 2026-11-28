@@ -19,7 +19,7 @@ Temporal and friends.
 | Layer | Scope | Status |
 |---|---|---|
 | **Inference Layer** ([`inference/`](inference/)) | Mini inference engine in Rust + candle, CPU, SmolLM2-135M: paged KV cache with prefix caching, two attention kernels (gather vs paged), continuous batching, disaggregated prefill, KV-aware router | Done (Tasks 1–10), see its [README](inference/README.md) |
-| Messages API Layer | Rust: two-tier rate limiter, tokenizer, safety filter, SSE streaming, billing | Not started |
+| **Messages API Layer** ([`api/`](api/)) | Five Rust services: Anthropic-compatible `/v1/messages` with streaming and tool use, hand-written BPE tokenizer, two-tier rate limiting (Redis Lua + local lease), safety hold-back over a bidirectional stream, transactional billing outbox | Done (Tasks 1–10), see its [README](api/README.md) |
 | Managed Agents Layer | Go: durable agent runtime, event log, sandbox, egress proxy | Not started |
 | Client & Edge Layer | Anycast, L4 Maglev load balancing, L7 P2C and draining | Not started |
 
@@ -31,7 +31,15 @@ Temporal and friends.
 - [Inference Layer spec](docs/specs/2026-11-28-layer3-inference-design.md)
 - [Inference Layer plan](docs/plans/2026-11-28-layer3-inference.md)
 
-## Try it (Inference Layer)
+## Try it
+
+Talk to the model through the whole platform (Docker required):
+
+```bash
+cd api && ./scripts/up.sh --real-model
+```
+
+Then follow [api/README.md](api/README.md#run-it). To run the Inference Layer alone:
 
 ```bash
 cd inference

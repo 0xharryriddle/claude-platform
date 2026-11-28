@@ -615,6 +615,8 @@ Với HTTP/3, khi điện thoại đổi mạng, IP và port thay đổi nhưng 
 Để deploy không mất hàng giờ, deploy theo đợt nhỏ song song và đặt tuổi thọ tối đa cho kết nối để kết nối cũ không tồn tại mãi.</div>
 
 <h2 id="c9">9. Layer 2A: Core Messages API</h2>
+<div class="box ex" style="border-style:solid"><b class="lbl" style="color:var(--accent)">Đã build trong <code>api/</code></b>
+<p>Mọi cơ chế trong chương này, trừ front-door migration (9.1), đã được hiện thực thành năm service Rust: <code>messages</code>, <code>auth</code>, <code>ratelimit</code>, <code>safety</code>, <code>billing</code>, chạy cùng Redis và Postgres. SDK Anthropic chính thức gọi được, và qua toàn bộ nền tảng, SmolLM2-135M thật trả lời "The capital of France is Paris." Overhead đo được của riêng lớp này: p50 16 µs. Có hai điểm khác bản phác thảo dưới đây: parser tool call chỉ phát phần arguments khi tool call đã đầy đủ; SDK bản mới gửi key qua <code>Authorization: Bearer</code>, và API chấp nhận cả cách này lẫn <code>x-api-key</code>. Xem <a href="../api/README.vi.md">api/README.vi.md</a>.</p></div>
 <p>Tầng này biến một HTTP request thành một lời gọi inference an toàn, có giới hạn và được tính tiền. Toàn bộ vòng đời một request trong code:</p>
 <div class="box impl"><b class="lbl">Implement: vòng đời request (Rust, giản lược)</b>
 <pre><code>async fn handle(req: HttpRequest, s: Arc&lt;AppState&gt;) -&gt; Result&lt;SseStream, ApiError&gt; {
