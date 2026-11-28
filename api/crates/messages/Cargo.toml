@@ -5,6 +5,9 @@ edition.workspace = true
 
 [dependencies]
 anyhow.workspace = true
+clap.workspace = true
+common.workspace = true
+tokio-stream.workspace = true
 async-stream.workspace = true
 axum.workspace = true
 futures.workspace = true
@@ -24,4 +27,9 @@ fakes = []
 [dev-dependencies]
 messages = { path = ".", features = ["fakes"] }
 tower.workspace = true
+reqwest.workspace = true
+auth = { path = "../auth" }
+ratelimit = { path = "../ratelimit" }
+safety = { path = "../safety" }
+common.workspace = true
 proptest.workspace = true

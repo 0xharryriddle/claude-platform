@@ -23,6 +23,7 @@ use crate::deps::{
     UsageRecord, UsageSink,
 };
 use crate::error::ApiError;
+use crate::local::Local;
 use crate::pipeline::{self, ApiEvent, BlockKind, PipelineCtx, Settle};
 use crate::template;
 use crate::tokenizer::Tokenizer;
@@ -37,6 +38,11 @@ pub struct AppConfig {
     pub context_limit: usize,
     pub ping_interval: Duration,
     pub holdback_tokens: usize,
+    /// A rate-limit call slower than this fails open.
+    pub ratelimit_timeout: Duration,
+    /// Share of each org limit leased for local spending.
+    pub lease_fraction: f64,
+    pub lease_ttl: Duration,
 }
 
 impl Default for AppConfig {
@@ -47,6 +53,9 @@ impl Default for AppConfig {
             context_limit: 8192,
             ping_interval: Duration::from_secs(15),
             holdback_tokens: 8,
+            ratelimit_timeout: Duration::from_millis(5),
+            lease_fraction: 0.05,
+            lease_ttl: Duration::from_secs(1),
         }
     }
 }
@@ -58,6 +67,7 @@ pub struct AppState {
     pub safety: Arc<dyn SafetyClient>,
     pub inference: Arc<dyn InferenceClient>,
     pub usage: Arc<dyn UsageSink>,
+    pub local: Local,
     pub cfg: AppConfig,
 }
 
@@ -164,12 +174,22 @@ async fn handle(
         stop_sequences: req.stop_sequences.clone(),
         tools_enabled: !req.tools.is_empty() && req.tool_choice != Some(ToolChoice::None),
         input_tokens,
-        guard: None,
+        guard: match s.safety.open_output().await {
+            Ok(g) => Some(g),
+            Err(e) => {
+                eprintln!("messages: output safety unavailable ({e:?}), failing open");
+                None
+            }
+        },
         holdback_tokens: s.cfg.holdback_tokens,
         settle,
     };
     let events = pipeline::run(ctx, upstream);
-    collect(events, &req.model).await
+    if req.stream {
+        Ok(crate::sse::to_sse(events, req.model.clone(), s.cfg.ping_interval).into_response())
+    } else {
+        collect(events, &req.model).await
+    }
 }
 
 fn validate(req: &MessagesRequest, cfg: &AppConfig) -> Result<(), ApiError> {
@@ -203,33 +223,80 @@ fn validate(req: &MessagesRequest, cfg: &AppConfig) -> Result<(), ApiError> {
 }
 
 async fn authenticate(s: &AppState, key: &str) -> Result<OrgInfo, ApiError> {
-    match s.auth.verify(key_hash(key)).await {
-        Ok(Some(org)) => Ok(org),
-        Ok(None) => Err(ApiError::auth()),
-        Err(_) => Err(ApiError::unavailable("authentication service")),
+    let hash = key_hash(key);
+    if let Some(cached) = s.local.auth.get(&hash) {
+        return cached.ok_or_else(ApiError::auth);
+    }
+    match s.auth.verify(hash).await {
+        Ok(found) => {
+            s.local.auth.put(hash, found.clone());
+            found.ok_or_else(ApiError::auth)
+        }
+        // auth is down: keys verified earlier keep working, new ones cannot be checked
+        Err(_) => s
+            .local
+            .auth
+            .stale(&hash)
+            .ok_or_else(|| ApiError::unavailable("authentication service")),
     }
 }
 
 /// Returns the output tokens actually reserved (0 when the limiter failed open).
+/// Local first: a recent 429 answers without a call, a live lease pays
+/// without a call; otherwise ask ratelimit, giving up after a few ms.
 async fn reserve(
-    s: &AppState,
+    s: &Arc<AppState>,
     org: &OrgInfo,
     input_tokens: u32,
     max_tokens: u32,
 ) -> Result<u32, ApiError> {
+    let id = &org.org_id;
+    if let Some(ms) = s.local.quota.deny_remaining_ms(id) {
+        return Err(ApiError::rate_limited(ms));
+    }
     let cost = Cost {
         requests: 1,
         input_tokens,
         output_tokens: max_tokens,
     };
-    match s.ratelimit.reserve(org, cost).await {
-        Ok(d) if d.allowed => Ok(max_tokens),
-        Ok(d) => Err(ApiError::rate_limited(d.retry_after_ms)),
-        Err(e) => {
-            eprintln!("messages: ratelimit unavailable ({e:?}), failing open");
+    if s.local.quota.try_spend(id, cost) {
+        return Ok(max_tokens);
+    }
+    match tokio::time::timeout(s.cfg.ratelimit_timeout, s.ratelimit.reserve(org, cost)).await {
+        Ok(Ok(d)) if d.allowed => {
+            fetch_lease(s, org);
+            Ok(max_tokens)
+        }
+        Ok(Ok(d)) => {
+            s.local.quota.set_deny(id, d.retry_after_ms);
+            Err(ApiError::rate_limited(d.retry_after_ms))
+        }
+        Ok(Err(_)) | Err(_) => {
+            eprintln!("messages: ratelimit unavailable or slow, failing open for {id}");
             Ok(0)
         }
     }
+}
+
+/// Leases a slice of the org's limits in the background for the next requests.
+fn fetch_lease(s: &Arc<AppState>, org: &OrgInfo) {
+    if !s.local.quota.should_lease(&org.org_id) {
+        return;
+    }
+    let f = s.cfg.lease_fraction;
+    let part = |limit: u32| (limit as f64 * f) as u32;
+    let want = Cost {
+        requests: part(org.limits.rpm),
+        input_tokens: part(org.limits.input_tpm),
+        output_tokens: part(org.limits.output_tpm),
+    };
+    let (s, org) = (s.clone(), org.clone());
+    tokio::spawn(async move {
+        let granted = s.ratelimit.lease(&org, want).await.unwrap_or_default();
+        s.local
+            .quota
+            .add_lease(&org.org_id, granted, s.cfg.lease_ttl);
+    });
 }
 
 fn inference_error(e: DepError) -> ApiError {

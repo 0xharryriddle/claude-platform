@@ -40,6 +40,7 @@ impl World {
             safety: self.safety.clone(),
             inference: self.inference.clone(),
             usage: self.usage.clone(),
+            local: Default::default(),
             cfg: AppConfig::default(),
         }))
     }

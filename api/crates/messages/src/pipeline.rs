@@ -204,6 +204,29 @@ impl Stages {
     }
 }
 
+/// Flushes the text stages and closes the open block at the end of generation.
+fn stages_done(stages: &mut Stages, blocks: &mut Blocks, out: &mut Vec<ApiEvent>) {
+    let rest = std::mem::replace(
+        stages,
+        Stages {
+            utf8: Utf8Buffer::default(),
+            stop: StopMatcher::new(Vec::new()),
+            parser: ToolCallParser::new(false),
+        },
+    );
+    rest.finish().into_iter().for_each(|p| blocks.piece(p, out));
+    blocks.close(out);
+}
+
+/// The text an event adds to the response (what safety must see).
+fn delta_text(e: &ApiEvent) -> Option<&str> {
+    match e {
+        ApiEvent::TextDelta { text, .. } => Some(text),
+        ApiEvent::InputJsonDelta { partial_json, .. } => Some(partial_json),
+        _ => None,
+    }
+}
+
 fn finish_error(reason: FinishKind) -> Option<&'static str> {
     match reason {
         FinishKind::Stop | FinishKind::Length => None,
@@ -214,7 +237,9 @@ fn finish_error(reason: FinishKind) -> Option<&'static str> {
 pub fn run(ctx: PipelineCtx, mut upstream: InferStream) -> impl Stream<Item = ApiEvent> + Send {
     async_stream::stream! {
         let PipelineCtx { message_id, tokenizer, stop_sequences, tools_enabled, input_tokens, guard, holdback_tokens, mut settle } = ctx;
-        let _ = (guard, holdback_tokens); // safety hold-back is added in Task 8
+        let mut guard = guard;
+        // events per token, held back until `holdback` newer tokens exist
+        let mut held: std::collections::VecDeque<Vec<ApiEvent>> = std::collections::VecDeque::new();
         yield ApiEvent::MessageStart { id: message_id, input_tokens };
         let mut stages = Stages {
             utf8: Utf8Buffer::default(),
@@ -225,8 +250,10 @@ pub fn run(ctx: PipelineCtx, mut upstream: InferStream) -> impl Stream<Item = Ap
         let mut stop_reason = StopReason::EndTurn;
         let mut stop_sequence = None;
         let mut failure: Option<&'static str> = None;
+        let mut blocked = false;
         loop {
             let mut out = Vec::new();
+            let mut last = false;
             match upstream.next().await {
                 Some(Ok(InferEvent::Token(t))) => {
                     settle.record.output_tokens += 1;
@@ -235,6 +262,7 @@ pub fn run(ctx: PipelineCtx, mut upstream: InferStream) -> impl Stream<Item = Ap
                     if let Some(m) = matched {
                         stop_reason = StopReason::StopSequence;
                         stop_sequence = Some(m);
+                        last = true; // dropping `upstream` cancels generation in the Inference Layer
                     }
                 }
                 Some(Ok(InferEvent::Finish { reason, cached_tokens, .. })) => {
@@ -243,8 +271,7 @@ pub fn run(ctx: PipelineCtx, mut upstream: InferStream) -> impl Stream<Item = Ap
                         stop_reason = StopReason::MaxTokens;
                     }
                     failure = finish_error(reason);
-                    for e in out { yield e; }
-                    break;
+                    last = true;
                 }
                 Some(Err(e)) => {
                     eprintln!("messages: inference stream failed: {e:?}");
@@ -256,24 +283,48 @@ pub fn run(ctx: PipelineCtx, mut upstream: InferStream) -> impl Stream<Item = Ap
                     break;
                 }
             }
-            for e in out { yield e; }
-            if stop_sequence.is_some() {
-                break; // dropping `upstream` cancels generation in the Inference Layer
+            if last && failure.is_none() {
+                stages_done(&mut stages, &mut blocks, &mut out);
+            }
+            // hold back the newest `holdback` tokens' events; check the window before releasing any
+            let has_text = out.iter().any(|e| delta_text(e).is_some());
+            held.push_back(out);
+            if has_text && let Some(g) = guard.as_mut() {
+                let window: String = held.iter().flatten().filter_map(delta_text).collect();
+                match g.check(&window).await {
+                    Ok(true) => {}
+                    Ok(false) => {
+                        blocked = true;
+                        break;
+                    }
+                    Err(e) => {
+                        eprintln!("messages: output safety unavailable ({e:?}), failing open");
+                        guard = None;
+                    }
+                }
+            }
+            let keep = if guard.is_some() && !last { holdback_tokens } else { 0 };
+            while held.len() > keep {
+                for e in held.pop_front().unwrap_or_default() { yield e; }
+            }
+            if last {
+                break;
             }
         }
         drop(upstream);
+        if blocked {
+            settle.record.stop_reason = "safety".into();
+            yield ApiEvent::Error { kind: "safety_error", message: "output blocked by safety policy".into() };
+            return;
+        }
         if let Some(kind) = failure {
             settle.record.stop_reason = "error".into();
             yield ApiEvent::Error { kind, message: "generation failed".into() };
             return;
         }
-        let mut out = Vec::new();
-        stages.finish().into_iter().for_each(|p| blocks.piece(p, &mut out));
-        blocks.close(&mut out);
         if blocks.tool_used && stop_reason == StopReason::EndTurn {
             stop_reason = StopReason::ToolUse;
         }
-        for e in out { yield e; }
         settle.record.stop_reason = serde_json::to_value(stop_reason).ok().and_then(|v| v.as_str().map(String::from)).unwrap_or_default();
         let usage = Usage {
             input_tokens,
