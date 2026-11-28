@@ -8,6 +8,7 @@ anyhow.workspace = true
 clap.workspace = true
 common.workspace = true
 tokio-stream.workspace = true
+tokio-postgres.workspace = true
 async-stream.workspace = true
 axum.workspace = true
 futures.workspace = true
