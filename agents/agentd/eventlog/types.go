@@ -77,6 +77,8 @@ type Log interface {
 	Claim(ctx context.Context, sessionID, owner string, ttl time.Duration) (epoch int64, ok bool, err error)
 	Renew(ctx context.Context, sessionID, owner string, epoch int64, ttl time.Duration) error
 	Release(ctx context.Context, sessionID string, epoch int64) error
+	// Lease returns the session's latest lease epoch, live or not (0: never claimed).
+	Lease(ctx context.Context, sessionID string) (int64, error)
 	Runnable(ctx context.Context, limit int) ([]string, error)
 	Subscribe(ctx context.Context) (<-chan Notification, error)
 }

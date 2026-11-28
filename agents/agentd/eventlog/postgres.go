@@ -231,3 +231,9 @@ func (p *Postgres) Subscribe(ctx context.Context) (<-chan Notification, error) {
 	}()
 	return ch, nil
 }
+
+func (p *Postgres) Lease(ctx context.Context, sessionID string) (int64, error) {
+	var epoch int64
+	err := p.pool.QueryRow(ctx, p.q(`SELECT coalesce(max(epoch), 0) FROM {s}.leases WHERE session_id = $1`), sessionID).Scan(&epoch)
+	return epoch, err
+}

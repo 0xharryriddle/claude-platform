@@ -245,3 +245,18 @@ func must(t *testing.T, err error) {
 		t.Fatal(err)
 	}
 }
+
+func TestLeaseReportsCurrentEpoch(t *testing.T) {
+	forEachLog(t, func(t *testing.T, l Log) {
+		ctx := context.Background()
+		newSession(t, l, s1)
+		if e, err := l.Lease(ctx, s1); err != nil || e != 0 {
+			t.Fatalf("no lease: %d %v", e, err)
+		}
+		e, _, _ := l.Claim(ctx, s1, "a", time.Minute)
+		_ = l.Release(ctx, s1, e)
+		if got, err := l.Lease(ctx, s1); err != nil || got != e {
+			t.Fatalf("lease = %d %v, want %d (kept after release)", got, err, e)
+		}
+	})
+}

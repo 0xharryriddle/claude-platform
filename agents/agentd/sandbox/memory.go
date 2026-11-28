@@ -124,3 +124,10 @@ func (b *memoryBox) SetEnv(env map[string]string) {
 type fileError struct{ path string }
 
 func (e *fileError) Error() string { return e.path + ": no such file" }
+
+// Env returns the environment of the last Exec, safe to call while commands run.
+func (b *memoryBox) Env() map[string]string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.LastEnv
+}

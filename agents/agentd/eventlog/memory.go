@@ -161,3 +161,9 @@ func (m *Memory) Subscribe(ctx context.Context) (<-chan Notification, error) {
 	}()
 	return ch, nil
 }
+
+func (m *Memory) Lease(_ context.Context, sessionID string) (int64, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.leases[sessionID].epoch, nil
+}
