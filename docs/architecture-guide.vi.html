@@ -1,0 +1,1253 @@
+<meta charset="utf-8">
+<title>Sổ tay Claude Platform</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter index on the left (wide screens), one reading column ~80ch; typed callout boxes mark mechanism / implementation / communication / senior lens / exercise. */
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --fg:#1b2129; --muted:#5a6573; --line:#d9dee5;
+  --accent:#0b6e69; --accent-soft:#e1f0ee; --warn:#a15c07; --warn-soft:#fbefdc; --bad:#b42318; --bad-soft:#fde8e6;
+  --info:#2c5fa8; --info-soft:#e4ecf8; --senior:#6b3fa0; --senior-soft:#efe8f7;
+  --code-bg:#eef1f4;
+  --f-display:"Be Vietnam Pro",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1317; --surface:#161b21; --fg:#e4e8ed; --muted:#97a2ae; --line:#2a323b;
+  --accent:#4fc1b8; --accent-soft:#12302e; --warn:#e9a54b; --warn-soft:#33240f; --bad:#f2786d; --bad-soft:#3a1714;
+  --info:#7fa8e8; --info-soft:#17233a; --senior:#b896e6; --senior-soft:#261c35;
+  --code-bg:#1c232b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1317; --surface:#161b21; --fg:#e4e8ed; --muted:#97a2ae; --line:#2a323b;
+  --accent:#4fc1b8; --accent-soft:#12302e; --warn:#e9a54b; --warn-soft:#33240f; --bad:#f2786d; --bad-soft:#3a1714;
+  --info:#7fa8e8; --info-soft:#17233a; --senior:#b896e6; --senior-soft:#261c35;
+  --code-bg:#1c232b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.68;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 4rem}
+.wrap{max-width:1220px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px}
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;max-height:100vh;overflow:auto;padding-block:2rem;font-size:.84rem}
+nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:.18rem 0 .18rem .7rem;border-left:2px solid var(--line)}
+nav.toc a:hover,nav.toc a:focus-visible{color:var(--accent);border-left-color:var(--accent);outline:none}
+nav.toc .grp{margin-top:1rem;font-family:var(--f-mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+main{min-width:0;padding-block:2.5rem}
+main > *{max-width:82ch}
+main > .wide{max-width:none}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.25;text-wrap:balance}
+h1{font-size:2.4rem;font-weight:800;margin:.2rem 0 1rem}
+.part{font-family:var(--f-display);font-size:2rem;font-weight:800;margin:4.5rem 0 .5rem;padding-top:1.5rem;border-top:3px solid var(--fg)}
+.part small{display:block;font-family:var(--f-mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h2{font-size:1.55rem;font-weight:800;margin:3.2rem 0 1rem;padding-top:1rem;border-top:1px solid var(--line)}
+h3{font-size:1.18rem;font-weight:700;margin:2.2rem 0 .6rem}
+h4{font-size:1rem;font-weight:700;margin:1.4rem 0 .4rem}
+.eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted)}
+p{margin:.6rem 0}
+a{color:var(--accent)}
+code,kbd{font-family:var(--f-mono);font-size:.86em;background:var(--code-bg);padding:.08em .35em;border-radius:4px}
+pre{font-family:var(--f-mono);font-size:.8rem;line-height:1.55;background:var(--code-bg);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+pre.mermaid{background:var(--surface);border:1px solid var(--line);text-align:center}
+ul,ol{padding-left:1.3rem}
+li{margin:.25rem 0}
+.tbl{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .65rem;border-bottom:1px solid var(--line)}
+th{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td{font-variant-numeric:tabular-nums}
+.box{border-radius:8px;padding:.85rem 1.1rem;margin:1.1rem 0;border:1px solid transparent}
+.box > b.lbl{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:.3rem}
+.box p:first-of-type{margin-top:0}
+.box.mech{background:var(--accent-soft)} .box.mech > b.lbl{color:var(--accent)}
+.box.impl{background:var(--surface);border-color:var(--line)} .box.impl > b.lbl{color:var(--fg)}
+.box.comm{background:var(--info-soft)} .box.comm > b.lbl{color:var(--info)}
+.box.senior{background:var(--senior-soft)} .box.senior > b.lbl{color:var(--senior)}
+.box.warn{background:var(--warn-soft)} .box.warn > b.lbl{color:var(--warn)}
+.box.ex{background:var(--surface);border:1px dashed var(--line)} .box.ex > b.lbl{color:var(--warn)}
+details{margin:.5rem 0}
+details summary{cursor:pointer;color:var(--accent);font-weight:600}
+details[open] summary{margin-bottom:.4rem}
+.principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:1rem 0}
+.principles div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.9rem 1rem}
+.principles h4{margin:0 0 .3rem}
+.principles p{margin:0;font-size:.92rem;color:var(--muted)}
+.prob{border:1px solid var(--line);background:var(--surface);border-radius:10px;margin:14px 0;overflow:hidden}
+.prob header{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;padding:.7rem 1rem;border-bottom:1px solid var(--line)}
+.prob header h4{margin:0;flex:1 1 280px}
+.chip{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;padding:.12rem .5rem;border-radius:999px;white-space:nowrap}
+.chip.met{background:var(--accent-soft);color:var(--accent)}
+.chip.will{background:var(--warn-soft);color:var(--warn)}
+.chip.layer{border:1px solid var(--line);color:var(--muted)}
+.prob dl{margin:0;display:grid;grid-template-columns:120px minmax(0,1fr)}
+.prob dt,.prob dd{padding:.45rem 1rem;border-bottom:1px solid var(--line);margin:0}
+.prob dt{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:.6rem}
+.prob dl > :nth-last-child(-n+2){border-bottom:0}
+.math{font-family:var(--f-mono);background:var(--code-bg);padding:.6rem .9rem;border-radius:6px;overflow-x:auto;white-space:pre;font-size:.85rem}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:1rem 0}
+.legend span{font-family:var(--f-mono);font-size:.72rem;padding:.25rem .6rem;border-radius:6px}
+@media (max-width:900px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:0}
+  nav.toc{position:static;max-height:none;border-bottom:1px solid var(--line);padding-block:1.5rem 1rem;columns:2;column-gap:20px}
+  h1{font-size:1.85rem} .part{font-size:1.6rem}
+}
+@media (max-width:520px){
+  nav.toc{columns:1}
+  .prob dl{grid-template-columns:minmax(0,1fr)}
+  .prob dt{border-bottom:0;padding-bottom:0}
+}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+
+<div class="wrap">
+<nav class="toc" aria-label="Mục lục">
+  <a href="#cach-doc">Cách dùng sổ tay</a>
+  <div class="grp">I · Nền tảng</div>
+  <a href="#c1">1. Bài toán và yêu cầu</a>
+  <a href="#c2">2. Ước lượng bằng con số</a>
+  <a href="#c3">3. Nguyên tắc thiết kế</a>
+  <div class="grp">II · Giao tiếp</div>
+  <a href="#c4">4. Bản đồ mọi kết nối</a>
+  <a href="#c5">5. Giao thức từ dây trở lên</a>
+  <a href="#c6">6. Ngữ nghĩa: deadline, retry, huỷ, lỗi</a>
+  <div class="grp">III · Từng tầng</div>
+  <a href="#c7">7. Layer 1: Client</a>
+  <a href="#c8">8. Edge: L4 và L7</a>
+  <a href="#c9">9. Layer 2A: Messages API</a>
+  <a href="#c10">10. Layer 2B: Managed Agents</a>
+  <a href="#c11">11. Layer 3: Inference</a>
+  <div class="grp">IV · Vận hành</div>
+  <a href="#c12">12. Quan sát hệ thống</a>
+  <a href="#c13">13. SLO và capacity</a>
+  <a href="#c14">14. Deploy và thay đổi</a>
+  <a href="#c15">15. Chiến lược test</a>
+  <a href="#c16">16. Mô hình bảo mật</a>
+  <div class="grp">V · Sổ tay vấn đề</div>
+  <a href="#c17">17. Vấn đề và cách giải</a>
+  <a href="#c18">18. Hiệu chỉnh tài liệu gốc</a>
+  <div class="grp">VI · Junior lên Senior</div>
+  <a href="#c19">19. Senior khác junior ở đâu</a>
+  <a href="#c20">20. Khung tư duy khi design</a>
+  <a href="#c21">21. Bài tập có lời giải</a>
+  <a href="#c22">22. Thuật ngữ</a>
+</nav>
+
+<main>
+<div class="eyebrow">claude-platform · sổ tay học tập · bản 2 · <a href="architecture-guide.html" lang="en">English</a></div>
+<h1>Sổ tay Claude Platform</h1>
+<p class="lede">Toàn bộ kiến trúc nền tảng AI 3 tầng: từng thành phần làm gì, cơ chế bên trong, cách implement, các thành phần nói chuyện với nhau bằng gì, hỏng thế nào và sửa ra sao. Viết để một người đang ở mức junior đọc xong có thể tự thiết kế, tự phản biện và tự vận hành một hệ thống ở quy mô này.</p>
+
+<h2 id="cach-doc">Cách dùng sổ tay</h2>
+<p>Sổ tay có 6 phần. Đọc theo thứ tự nếu bạn mới bắt đầu, vì mỗi phần dùng khái niệm của phần trước.</p>
+<ol>
+<li><b>Nền tảng:</b> bài toán, cách ước lượng bằng con số, các nguyên tắc. Không có phần này thì mọi quyết định phía sau trông như tuỳ hứng.</li>
+<li><b>Giao tiếp:</b> mọi kết nối giữa các thành phần, giao thức, và ngữ nghĩa (deadline, retry, huỷ, lỗi). Đây là phần junior hay bỏ qua nhất và là nơi phần lớn sự cố thật xảy ra.</li>
+<li><b>Từng tầng:</b> đi sâu vào từng thành phần, có thuật toán và code mẫu.</li>
+<li><b>Vận hành:</b> đo, deploy, test, bảo mật.</li>
+<li><b>Sổ tay vấn đề:</b> những gì đã và sẽ hỏng.</li>
+<li><b>Junior lên Senior:</b> cách tư duy, khung thiết kế và bài tập.</li>
+</ol>
+<p>Các hộp màu có nghĩa cố định:</p>
+<div class="legend">
+<span style="background:var(--accent-soft);color:var(--accent)">CƠ CHẾ · nó hoạt động thế nào</span>
+<span style="background:var(--surface);border:1px solid var(--line)">IMPLEMENT · viết code ra sao</span>
+<span style="background:var(--info-soft);color:var(--info)">GIAO TIẾP · nói chuyện với ai, bằng gì</span>
+<span style="background:var(--senior-soft);color:var(--senior)">GÓC NHÌN SENIOR · điều người có kinh nghiệm để ý</span>
+<span style="background:var(--warn-soft);color:var(--warn)">CẢNH BÁO</span>
+<span style="border:1px dashed var(--line);color:var(--warn)">BÀI TẬP</span>
+</div>
+<div class="box warn"><b class="lbl">Độ tin cậy của nguồn</b>
+Anthropic không công khai chi tiết hạ tầng nội bộ. Kiến trúc ở đây dựng từ một bài nói chuyện công khai cộng với các pattern chuẩn ngành (vLLM, SGLang, DistServe, Mooncake, Maglev, Envoy…). Hãy đọc nó như <b>một kiến trúc hợp lý cho bài toán này</b>, không phải bản sao hệ thống thật. Các con số ước lượng đều ghi rõ giả định.</div>
+
+<div class="part" id="p1"><small>Phần I</small>Nền tảng</div>
+
+<h2 id="c1">1. Bài toán và yêu cầu</h2>
+<p>Một người senior không bắt đầu bằng hộp và mũi tên. Họ bắt đầu bằng câu hỏi: <b>hệ thống phục vụ ai, làm gì, quy mô bao nhiêu, và cái gì tuyệt đối không được hỏng</b>. Phần này viết lại bài toán theo cách đó.</p>
+
+<h3>1.1 Người dùng và luồng chính</h3>
+<div class="tbl"><table>
+<thead><tr><th>Người dùng</th><th>Làm gì</th><th>Hình dạng tải</th></tr></thead>
+<tbody>
+<tr><td>Ứng dụng chat (web, desktop, mobile)</td><td>Gửi hội thoại, nhận câu trả lời dạng stream</td><td>Rất nhiều request ngắn tới trung bình, nhạy với TTFT</td></tr>
+<tr><td>Claude Code / IDE</td><td>Gửi repo context lớn, nhiều lượt liên tiếp, gọi tool</td><td>Prompt dài (50k–200k token), prefix lặp lại giữa các lượt, phiên kéo dài</td></tr>
+<tr><td>Doanh nghiệp qua API/SDK</td><td>Tích hợp vào sản phẩm của họ, batch, agent</td><td>Đa dạng, có burst, cần rate limit và billing chính xác</td></tr>
+<tr><td>Managed Agents</td><td>Agent chạy nhiều giờ, thực thi code, gọi API ngoài</td><td>Phiên dài, có trạng thái, chạy code không đáng tin</td></tr>
+</tbody></table></div>
+
+<h3>1.2 Yêu cầu chức năng</h3>
+<ul>
+<li><b>F1.</b> Nhận một hội thoại (system prompt, tool schemas, lịch sử, lượt mới) và stream lại câu trả lời từng phần.</li>
+<li><b>F2.</b> Hỗ trợ tool use: model yêu cầu gọi tool, client hoặc agent thực thi, gửi kết quả về.</li>
+<li><b>F3.</b> Prompt caching: phần đầu prompt lặp lại được tính rẻ hơn và nhanh hơn.</li>
+<li><b>F4.</b> Giới hạn tốc độ theo tài khoản (request, token vào, token ra) và tính tiền chính xác.</li>
+<li><b>F5.</b> Agent chạy lâu, chịu lỗi, thực thi code trong sandbox, gọi dịch vụ ngoài bằng credential của người dùng.</li>
+</ul>
+
+<h3>1.3 Yêu cầu phi chức năng (có con số)</h3>
+<p>Tài liệu gốc không đưa SLO cụ thể. Dưới đây là mục tiêu hợp lý để thiết kế theo; một senior luôn đặt con số trước khi chọn giải pháp, vì "nhanh" và "sẵn sàng cao" không đo được.</p>
+<div class="tbl"><table>
+<thead><tr><th>Thuộc tính</th><th>Mục tiêu giả định</th><th>Vì sao quan trọng</th></tr></thead>
+<tbody>
+<tr><td>Availability API</td><td>99.9% request thành công / tháng (≈ 43 phút lỗi)</td><td>Khách hàng xây sản phẩm trên đó</td></tr>
+<tr><td>TTFT (prompt ngắn)</td><td>p50 &lt; 500 ms, p99 &lt; 2 s</td><td>Cảm giác "phản hồi ngay"</td></tr>
+<tr><td>TPOT</td><td>p50 &lt; 30 ms (≈ 33 token/s), p99 &lt; 80 ms</td><td>Đọc mượt, không khựng</td></tr>
+<tr><td>Stream dài nhất</td><td>60 phút</td><td>Agent và tác vụ dài</td></tr>
+<tr><td>Billing</td><td>Không tính thiếu, không tính trùng</td><td>Tiền của khách hàng và của công ty</td></tr>
+<tr><td>Bảo mật</td><td>Code agent không bao giờ đọc được secret; kỹ sư không đọc được nội dung</td><td>Niềm tin, pháp lý</td></tr>
+</tbody></table></div>
+
+<h3>1.4 Năm ràng buộc đặc thù</h3>
+<div class="tbl"><table>
+<thead><tr><th>Ràng buộc</th><th>Web thông thường</th><th>LLM serving</th><th>Hệ quả lên thiết kế</th></tr></thead>
+<tbody>
+<tr><td>Thời gian sống request</td><td>10–200 ms</td><td>Vài giây tới 60 phút</td><td>Deploy, LB, retry phải tính tới kết nối dài</td></tr>
+<tr><td>Chi phí request</td><td>Gần đồng đều</td><td>Chênh hàng nghìn lần</td><td>Rate limit theo token; LB theo tải thật</td></tr>
+<tr><td>Trạng thái</td><td>Trong DB</td><td>KV-cache trong bộ nhớ GPU, đắt, không bền</td><td>Định tuyến theo nơi giữ cache</td></tr>
+<tr><td>Tài nguyên khan hiếm</td><td>CPU/RAM co giãn</td><td>Accelerator giới hạn theo vùng</td><td>Tối ưu từng chu kỳ ở tầng điều phối</td></tr>
+<tr><td>Mã thực thi</td><td>Do mình viết</td><td>Agent sinh và chạy code</td><td>Sandbox không giữ secret, egress qua proxy</td></tr>
+</tbody></table></div>
+
+<h2 id="c2">2. Ước lượng bằng con số</h2>
+<p>Kỹ năng phân biệt senior rõ nhất: <b>ước lượng nhanh bằng số trước khi thiết kế</b> (back-of-the-envelope). Không cần chính xác, cần đúng bậc độ lớn. Sai một bậc (10 lần) là thiết kế sai.</p>
+
+<h3>2.1 Bảng độ trễ cần thuộc</h3>
+<div class="tbl"><table>
+<thead><tr><th>Thao tác</th><th>Độ trễ xấp xỉ</th><th>So sánh</th></tr></thead>
+<tbody>
+<tr><td>Đọc L1 cache CPU</td><td>~1 ns</td><td></td></tr>
+<tr><td>Đọc RAM</td><td>~100 ns</td><td>100× L1</td></tr>
+<tr><td>Lock/unlock mutex không tranh chấp</td><td>~20 ns</td><td></td></tr>
+<tr><td>Đọc 1 MB tuần tự từ RAM</td><td>~50 µs (≈ 20 GB/s)</td><td></td></tr>
+<tr><td>Đọc ngẫu nhiên SSD NVMe</td><td>~100 µs</td><td>1000× RAM</td></tr>
+<tr><td>Round trip trong cùng datacenter</td><td>~0.2–0.5 ms</td><td></td></tr>
+<tr><td>Redis GET trong DC</td><td>~0.3–1 ms</td><td>Đắt hơn cache local 10 000 lần</td></tr>
+<tr><td>Round trip khác vùng (US–EU)</td><td>~80–150 ms</td><td></td></tr>
+<tr><td>TLS 1.3 handshake mới</td><td>1 RTT thêm</td><td>Vì sao giữ kết nối lâu</td></tr>
+</tbody></table></div>
+<div class="box senior"><b class="lbl">Góc nhìn senior</b>
+Bảng này giải thích ngay vì sao rate limiter có <b>tầng cache local</b>: hỏi Redis mỗi request tốn khoảng 0.5 ms, hỏi một HashMap trong RAM tốn khoảng 50 ns. Với hàng trăm nghìn request mỗi giây, khác biệt là cả một cụm Redis.</div>
+
+<h3>2.2 Con số của LLM</h3>
+<p>Ký hiệu: <code>N</code> = số tham số model, <code>L</code> = số layer, <code>H_kv</code> = số KV head, <code>d</code> = head_dim, <code>b</code> = byte mỗi số (bf16 = 2).</p>
+<div class="math">FLOP cho 1 token đi qua model       ≈ 2 × N
+Byte trọng số phải đọc mỗi bước decode = N × b      (cho cả batch, đọc 1 lần)
+KV mỗi token                         = 2 × L × H_kv × d × b</div>
+<h4>Ví dụ 1: model của chúng ta (SmolLM2-135M, f32 trên CPU)</h4>
+<div class="math">KV/token = 2 × 30 × 3 × 64 × 4 B = 46 080 B ≈ 45 KB
+Trọng số = 135M × 4 B ≈ 540 MB
+Băng thông RAM laptop ≈ 20–40 GB/s  →  mỗi bước decode ≥ 540 MB / 30 GB/s ≈ 18 ms
+→ batch 1: ≈ 50 token/s. Batch 32: vẫn ≈ 18–25 ms/bước nhưng ra 32 token → ≈ 1300 token/s</div>
+<h4>Ví dụ 2: một model cỡ lớn giả định (kiến trúc kiểu Llama-70B)</h4>
+<div class="math">L = 80, H_kv = 8 (GQA), d = 128, bf16
+KV/token  = 2 × 80 × 8 × 128 × 2 B = 327 680 B ≈ 320 KB
+100k token context  → 32 GB KV cho MỘT request
+Trọng số = 70B × 2 B = 140 GB  → không vừa 1 GPU 80 GB → phải chia model ra nhiều GPU</div>
+<div class="box mech"><b class="lbl">Cơ chế: vì sao continuous batching và prefix cache là bắt buộc</b>
+<p>Decode bị giới hạn bởi băng thông bộ nhớ: mỗi bước đọc toàn bộ trọng số dù chỉ sinh 1 token. Ghép B sequence vào một bước thì chi phí đọc trọng số chia cho B. Không batching thì GPU đắt tiền dùng chưa tới vài phần trăm năng lực tính toán.</p>
+<p>KV của một prompt 100k token tốn 32 GB và cả một lần prefill để tạo ra. Nếu 1000 lượt Claude Code cùng mở đầu bằng 80k token repo context, giữ lại KV đó tiết kiệm 80 triệu token prefill.</p></div>
+
+<h3>2.3 Ước lượng capacity cho cả hệ thống</h3>
+<p>Một bài tập điển hình trong phỏng vấn senior. Giả định (chỉ để minh hoạ):</p>
+<div class="math">Đỉnh 1 000 000 stream đồng thời, mỗi stream nhận trung bình 40 token/s
+→ cần sinh 40 000 000 token/s ở pha decode
+
+Giả định 1 replica model (nhóm 8 GPU) decode được batch 256 với TPOT 30 ms
+→ 256 / 0.03 ≈ 8 500 token/s mỗi replica
+→ 40M / 8.5k ≈ 4 700 replica ≈ 38 000 GPU chỉ cho decode (chưa tính prefill, dự phòng)
+
+Nếu prefix cache giảm 50% công prefill, và prefill chiếm ~30% tổng công:
+→ tiết kiệm ~15% tổng GPU ≈ 5 700 GPU</div>
+<div class="box senior"><b class="lbl">Góc nhìn senior</b>
+Con số cụ thể có thể sai, nhưng phép tính cho thấy <b>mỗi phần trăm tỉ lệ trúng cache tương đương hàng trăm GPU</b>. Đó là lý do một đội lớn đầu tư vào router hiểu cache, client sắp xếp payload, và billing khuyến khích prompt caching. Ước lượng giúp bạn biết tối ưu nào đáng tiền.</div>
+
+<h3>2.4 Ước lượng cho tầng điều phối (CPU)</h3>
+<div class="math">1M stream × mỗi stream gửi 40 sự kiện SSE/s = 40M sự kiện/s đi qua tầng 2A
+Nếu xử lý mỗi sự kiện tốn 20 µs CPU (Python) → 800 lõi CPU chỉ để chuyển token
+Rust, 5 µs/sự kiện → 200 lõi
+Bộ nhớ: tokio task ~ vài KB/stream → 1M stream ≈ vài GB; mỗi stream một OS thread → stack ảo vài MB + chi phí chuyển ngữ cảnh → không khả thi; phải dùng async</div>
+<p>Phép tính này giải thích quyết định chuyển lõi API sang Rust trong bài nói: tầng điều phối cũng tốn tiền thật khi nhân với hàng triệu stream.</p>
+
+<h2 id="c3">3. Nguyên tắc thiết kế</h2>
+<p>Mỗi nguyên tắc kèm một ví dụ trong hệ thống và một phản ví dụ (điều xảy ra nếu vi phạm).</p>
+<div class="tbl"><table>
+<thead><tr><th>Nguyên tắc</th><th>Áp dụng ở đâu</th><th>Nếu vi phạm</th></tr></thead>
+<tbody>
+<tr><td><b>Tách stateless khỏi stateful</b></td><td>Lõi API không giữ phiên; client gửi lại toàn bộ ngữ cảnh</td><td>Node chết là mất phiên; không scale ngang được</td></tr>
+<tr><td><b>Tách control plane khỏi data plane</b></td><td>Agent loop tách khỏi sandbox; router tách khỏi GPU</td><td>Sandbox sập kéo theo bộ não agent</td></tr>
+<tr><td><b>Gợi ý khác sự thật</b></td><td>Index cache ở gateway; cache rate limit local</td><td>Gateway lệch thì trả KV sai thay vì chỉ chậm hơn</td></tr>
+<tr><td><b>Ai sở hữu thì người đó cấp và thu hồi</b></td><td>Decode node cấp khối rồi mới gọi prefill</td><td>Khối mồ côi rò bộ nhớ dần</td></tr>
+<tr><td><b>Mọi hàng đợi có giới hạn</b></td><td>mpsc bounded, ring buffer shadow, pool khối</td><td>Một client chậm làm OOM cả process</td></tr>
+<tr><td><b>Idempotency cho mọi thứ thử lại được</b></td><td>Billing theo request_uuid; tool call có khoá</td><td>Tính tiền hai lần; tạo hai pull request</td></tr>
+<tr><td><b>Fail fast khi bất biến hỏng</b></td><td><code>assert!</code> refcount trong KV cache</td><td>Dữ liệu sai lan rộng và khó truy vết</td></tr>
+<tr><td><b>Một layer retry, không phải mọi layer</b></td><td>Chỉ client/SDK retry request đầy đủ</td><td>Retry nhân lên: 3 tầng × 3 lần = 27 lần tải</td></tr>
+<tr><td><b>Đo trước khi tối ưu</b></td><td>Bench và Stats trong Layer 3</td><td>Viết lại thứ không phải nút thắt</td></tr>
+</tbody></table></div>
+
+<div class="part" id="p2"><small>Phần II</small>Giao tiếp giữa các thành phần</div>
+<p>Junior nghĩ hệ thống là các hộp. Senior biết hệ thống là <b>các mũi tên</b>: mỗi kết nối có giao thức, định dạng dữ liệu, deadline, chính sách retry, cách xác thực và cách hỏng. Phần này liệt kê từng mũi tên.</p>
+
+<h2 id="c4">4. Bản đồ mọi kết nối</h2>
+<pre class="mermaid wide">
+flowchart LR
+  C["Client / SDK"] -->|"① HTTPS h2/h3 + SSE"| L4["L4 LB"]
+  L4 -->|"② gói IP, DSR"| L7["L7 Gateway"]
+  L7 -->|"③ HTTP/2 mTLS pool"| API["2A Rust API"]
+  API -->|"④ RESP, Lua"| R[("Redis")]
+  API -->|"⑤ gRPC stream token IDs"| IG["L3 Gateway"]
+  IG -->|"⑥ gRPC Node.Generate"| DN["Decode node"]
+  DN -.->|"⑦ gRPC KvEvents"| IG
+  DN -->|"⑧ gRPC Prefill → KvBlock"| PN["Prefill node"]
+  API -->|"⑨ outbox → log bền"| Q[("Billing queue")]
+  AG["2B Agent server"] -->|"⑩ HTTP nội bộ"| API
+  AG -->|"⑪ append có điều kiện"| LOG[("Event log")]
+  AG -->|"⑫ vsock exec"| SB["Sandbox"]
+  SB -->|"⑬ HTTPS qua proxy"| EG["Egress proxy"]
+  EG -->|"⑭ lấy secret"| V[("Vault")]
+</pre>
+<div class="tbl wide"><table>
+<thead><tr><th>#</th><th>Từ → Tới</th><th>Giao thức</th><th>Kiểu</th><th>Dữ liệu</th><th>Deadline</th><th>Retry</th><th>Xác thực</th><th>Khi hỏng</th></tr></thead>
+<tbody>
+<tr><td>①</td><td>Client → Edge</td><td>HTTPS (HTTP/2, HTTP/3)</td><td>Request JSON, response SSE stream</td><td>Messages JSON vào; sự kiện SSE ra</td><td>Client tự đặt (thường 10 phút)</td><td>SDK: backoff có jitter, chỉ lỗi retry được</td><td>API key header</td><td>Client mở lại, gửi lại toàn bộ ngữ cảnh</td></tr>
+<tr><td>②</td><td>L4 → L7</td><td>IP (đóng gói hoặc DSR)</td><td>Từng gói</td><td>Gói TCP/UDP nguyên vẹn</td><td>—</td><td>—</td><td>—</td><td>Maglev chuyển gói sang L7 khác; kết nối đó đứt</td></tr>
+<tr><td>③</td><td>L7 → 2A</td><td>HTTP/2 + mTLS</td><td>Stream trong pool kết nối lâu</td><td>Request đã kết thúc TLS, thêm header nội bộ</td><td>Theo client, tối đa 60 phút</td><td>Chỉ retry nếu chưa gửi byte nào tới upstream</td><td>Chứng chỉ dịch vụ</td><td>Chọn node khác (P2C), đánh dấu outlier</td></tr>
+<tr><td>④</td><td>2A → Redis</td><td>RESP qua TCP</td><td>Unary</td><td><code>EVALSHA</code> script giữ/hoàn hạn mức</td><td>~5 ms</td><td>Không (fail-open hoặc fail-closed theo chính sách)</td><td>ACL/password</td><td>Dùng hạn mức local tạm thời</td></tr>
+<tr><td>⑤</td><td>2A → L3 Gateway</td><td>gRPC (HTTP/2)</td><td>Server stream</td><td><code>GenerateRequest</code> → stream <code>GenerateEvent</code></td><td>Deadline gRPC truyền theo</td><td>2A không retry giữa chừng stream</td><td>mTLS</td><td>Trả lỗi cho client; client quyết định retry</td></tr>
+<tr><td>⑥</td><td>L3 Gateway → Node</td><td>gRPC</td><td>Server stream</td><td><code>NodeGenerateRequest</code></td><td>Kế thừa từ ⑤</td><td>Chọn node khác chỉ khi chưa có token nào</td><td>mTLS</td><td>Gỡ node khỏi danh sách</td></tr>
+<tr><td>⑦</td><td>Node → L3 Gateway</td><td>gRPC</td><td>Server stream dài hạn (gateway subscribe)</td><td><code>KvEventBatch</code> mỗi 50 ms</td><td>Không có</td><td>Reconnect backoff 100 ms → 5 s</td><td>mTLS</td><td>Index lệch, chỉ ảnh hưởng tối ưu</td></tr>
+<tr><td>⑧</td><td>Decode → Prefill</td><td>gRPC</td><td>Server stream</td><td><code>PrefillRequest</code> → stream <code>KvBlock</code> 720 KB</td><td>10 s</td><td>Không; prefill tại chỗ</td><td>mTLS</td><td>Prefill tại chỗ</td></tr>
+<tr><td>⑨</td><td>2A → Billing</td><td>Bảng outbox + log bền (kiểu Kafka)</td><td>Bất đồng bộ</td><td>Usage record có <code>request_uuid</code></td><td>Không chặn request</td><td>At-least-once</td><td>Nội bộ</td><td>Sự kiện chờ trong outbox tới khi đẩy được</td></tr>
+<tr><td>⑩</td><td>2B → 2A</td><td>HTTP nội bộ</td><td>Như một client</td><td>Messages request</td><td>Theo bước agent</td><td>Agent server tự retry có idempotency</td><td>Key nội bộ của session</td><td>Bước agent thất bại, ghi log, thử lại</td></tr>
+<tr><td>⑪</td><td>2B → Event log</td><td>DB/log</td><td>Unary</td><td>Sự kiện có <code>seq</code> mong đợi</td><td>~ms</td><td>Có, vì có điều kiện</td><td>Nội bộ</td><td>Không tiến hành bước tiếp</td></tr>
+<tr><td>⑫</td><td>2B → Sandbox</td><td>vsock (kênh host–VM)</td><td>Request/response + stream stdout</td><td>Lệnh, file, stdout/stderr</td><td>Theo tool (vd. 10 phút)</td><td>Không tự động</td><td>Kênh riêng của VM</td><td>Cấp VM mới, đưa lỗi vào ngữ cảnh</td></tr>
+<tr><td>⑬</td><td>Sandbox → Egress</td><td>HTTPS, proxy kết thúc TLS</td><td>Request/response</td><td>Request ra ngoài không có secret</td><td>Theo API ngoài</td><td>Không</td><td>Danh tính SPIFFE ngắn hạn</td><td>Từ chối, ghi audit</td></tr>
+<tr><td>⑭</td><td>Egress → Vault</td><td>HTTPS</td><td>Unary, cache TTL ngắn</td><td>Secret theo session + đích</td><td>~50 ms</td><td>Có</td><td>Danh tính của proxy</td><td>Từ chối request ra ngoài</td></tr>
+</tbody></table></div>
+<div class="box senior"><b class="lbl">Góc nhìn senior: đọc bảng theo cột</b>
+<p>Đọc cột <b>Retry</b>: chỉ có một nơi retry toàn bộ request (client/SDK). Các tầng giữa chỉ retry khi chắc chắn chưa có tác dụng phụ (chưa gửi byte, chưa sinh token). Nếu mọi tầng đều retry 3 lần, một sự cố nhỏ thành tải gấp 27.</p>
+<p>Đọc cột <b>Khi hỏng</b>: mọi dòng đều có câu trả lời. Một kết nối không có câu trả lời cho "khi hỏng" là một sự cố đang chờ xảy ra.</p></div>
+
+<h2 id="c5">5. Giao thức từ dây trở lên</h2>
+
+<h3>5.1 HTTP/1.1, HTTP/2, HTTP/3</h3>
+<div class="tbl"><table>
+<thead><tr><th></th><th>HTTP/1.1</th><th>HTTP/2</th><th>HTTP/3</th></tr></thead>
+<tbody>
+<tr><td>Vận chuyển</td><td>TCP</td><td>TCP</td><td>QUIC trên UDP</td></tr>
+<tr><td>Nhiều request trên một kết nối</td><td>Tuần tự</td><td>Nhiều stream song song</td><td>Nhiều stream độc lập</td></tr>
+<tr><td>Head-of-line blocking</td><td>Ở tầng HTTP</td><td>Ở tầng TCP: mất 1 gói chặn mọi stream</td><td>Không: mất gói chỉ chặn stream của gói đó</td></tr>
+<tr><td>Flow control</td><td>Chỉ TCP</td><td>TCP + cửa sổ từng stream và cả kết nối</td><td>Trong QUIC</td></tr>
+<tr><td>Đổi mạng (Wi-Fi → 4G)</td><td>Đứt</td><td>Đứt</td><td>Giữ được nhờ Connection ID</td></tr>
+</tbody></table></div>
+<div class="box mech"><b class="lbl">Cơ chế: flow control của HTTP/2</b>
+<p>Mỗi stream và cả kết nối có một "cửa sổ" (mặc định 65 535 byte). Bên gửi chỉ được gửi tối đa bằng cửa sổ. Bên nhận đọc xong dữ liệu thì gửi khung <code>WINDOW_UPDATE</code> để mở rộng cửa sổ. Nếu bên nhận không đọc, cửa sổ về 0 và bên gửi phải dừng.</p>
+<p>Đây chính là mắt xích backpressure giữa L7 và 2A: khi client đọc chậm, L7 không đọc thêm từ upstream, cửa sổ HTTP/2 của 2A về 0, và lệnh ghi trong 2A bị treo (await). Không cần viết thêm code nào cho cơ chế này; chỉ cần đừng vô tình dùng buffer không giới hạn ở giữa.</p></div>
+<div class="box warn"><b class="lbl">Cảnh báo: HTTP/3 0-RTT</b>
+QUIC cho phép gửi dữ liệu ngay trong gói đầu tiên khi kết nối lại (0-RTT). Kẻ tấn công có thể <b>phát lại</b> gói đó. Chỉ chấp nhận 0-RTT cho request idempotent (GET), không cho POST tạo message.</div>
+
+<h3>5.2 SSE: định dạng stream trả về client</h3>
+<p>Server-Sent Events là HTTP response giữ mở, gửi văn bản theo khung <code>event:</code> và <code>data:</code>, mỗi sự kiện kết thúc bằng một dòng trống. Trình tự sự kiện của Messages API:</p>
+<pre><code>event: message_start
+data: {"type":"message_start","message":{"id":"msg_01","role":"assistant","usage":{"input_tokens":1250,"cache_read_input_tokens":1024}}}
+
+event: content_block_start
+data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}
+
+event: ping
+data: {"type":"ping"}
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Xin chào"}}
+
+event: content_block_stop
+data: {"type":"content_block_stop","index":0}
+
+event: message_delta
+data: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":42}}
+
+event: message_stop
+data: {"type":"message_stop"}</code></pre>
+<ul>
+<li><code>ping</code> gửi định kỳ để proxy và load balancer không đóng kết nối "im lặng".</li>
+<li>Lỗi giữa chừng stream được gửi thành <code>event: error</code>, vì HTTP status 200 đã gửi đi từ đầu, không đổi được nữa.</li>
+<li><code>usage</code> nằm ở <code>message_start</code> (token vào, token đọc từ cache) và <code>message_delta</code> (token ra) để client tự đối soát billing.</li>
+</ul>
+<div class="box senior"><b class="lbl">Góc nhìn senior: vì sao SSE mà không WebSocket</b>
+SSE là HTTP thuần: đi qua mọi proxy, CDN, load balancer; dùng lại auth và retry của HTTP; một chiều đúng với bài toán (server đẩy token). WebSocket hai chiều nhưng cần nâng cấp kết nối, khó cân bằng tải và khó quan sát hơn. Chọn công cụ đơn giản nhất khớp với hình dạng giao tiếp.</div>
+
+<h3>5.3 gRPC và protobuf: giao tiếp nội bộ</h3>
+<div class="box mech"><b class="lbl">Cơ chế: một message gRPC trên dây</b>
+<p>gRPC chạy trên HTTP/2. Mỗi message được đóng khung bằng 5 byte: 1 byte cờ nén + 4 byte độ dài, rồi tới phần thân protobuf. Một RPC streaming là một stream HTTP/2 chứa nhiều khung như vậy. Kết thúc RPC bằng trailer <code>grpc-status</code>.</p>
+<pre><code>[0][00 00 00 0C][ protobuf 12 byte ][0][00 00 00 07][ protobuf 7 byte ] ... trailer: grpc-status: 0</code></pre></div>
+<p>Bốn kiểu RPC và nơi dùng trong hệ thống:</p>
+<div class="tbl"><table>
+<thead><tr><th>Kiểu</th><th>Ví dụ</th></tr></thead>
+<tbody>
+<tr><td>Unary (1 hỏi, 1 đáp)</td><td><code>Node.Stats</code></td></tr>
+<tr><td>Server streaming</td><td><code>Generate</code> (token), <code>Prefill</code> (khối KV), <code>KvEvents</code> (sự kiện cache)</td></tr>
+<tr><td>Client streaming</td><td>Không dùng</td></tr>
+<tr><td>Bidirectional</td><td>Không dùng; spec giữ đơn giản</td></tr>
+</tbody></table></div>
+<p><b>Protobuf mã hoá thế nào:</b> mỗi trường ghi thành <code>(số_trường &lt;&lt; 3 | kiểu)</code> rồi tới giá trị. Số nguyên dùng varint: 7 bit mỗi byte, bit cao báo còn byte tiếp. Token id 300 tốn 2 byte thay vì 4. <code>repeated uint32 token_ids</code> được "packed" thành một dải varint liên tục.</p>
+<div class="box impl"><b class="lbl">Implement: quy tắc tiến hoá schema protobuf</b>
+<ul>
+<li>Không bao giờ đổi hoặc dùng lại <b>số trường</b>. Tên trường đổi được, số thì không.</li>
+<li>Thêm trường mới luôn an toàn: bên cũ bỏ qua trường lạ, bên mới thấy giá trị mặc định khi bên cũ không gửi.</li>
+<li>Xoá trường: đánh dấu <code>reserved 7;</code> để không ai dùng lại số đó.</li>
+<li>Không đổi kiểu (uint32 sang string). Muốn đổi thì thêm trường mới.</li>
+</ul>
+Nhờ vậy gateway và node có thể deploy lệch phiên bản trong lúc rollout mà không vỡ.</div>
+<div class="box mech"><b class="lbl">Cơ chế: deadline và huỷ trong gRPC</b>
+<p>Client gửi header <code>grpc-timeout</code>. Server đọc nó và khi tự gọi tiếp sang dịch vụ khác thì truyền <b>phần thời gian còn lại</b>. Khi client huỷ (đóng stream), HTTP/2 gửi <code>RST_STREAM</code>; phía server thấy future bị huỷ hoặc lệnh gửi vào stream trả lỗi. Chuỗi huỷ này lan từ client tới tận engine (mục 6.3).</p></div>
+
+<h3>5.4 mTLS và danh tính dịch vụ (SPIFFE)</h3>
+<p>Trong mạng nội bộ vẫn mã hoá và xác thực hai chiều: mỗi dịch vụ có chứng chỉ ngắn hạn (vài giờ) với danh tính dạng <code>spiffe://claude.internal/ns/api/sa/messages</code>. Bên nhận kiểm danh tính đó trong danh sách được phép. Sandbox cũng có danh tính riêng theo session, nên egress proxy biết chính xác request đến từ phiên nào.</p>
+
+<h2 id="c6">6. Ngữ nghĩa: deadline, retry, huỷ, lỗi</h2>
+<h3>6.1 Ngân sách deadline</h3>
+<p>Mỗi tầng nhận deadline từ tầng trên và chỉ được dùng phần còn lại. Ví dụ request có deadline 600 s:</p>
+<div class="math">Client đặt 600 s
+ → L7: còn 599.98 s
+ → 2A: auth 1 ms, rate limit 2 ms, tokenize 3 ms → gửi xuống L3 với 599.9 s
+ → L3 Gateway → Node: còn 599.9 s
+ → Node → Prefill: min(10 s, phần còn lại)  ← tầng con có thể đặt hạn chặt hơn, không bao giờ lỏng hơn</div>
+
+<h3>6.2 Retry: ai retry, retry cái gì</h3>
+<div class="tbl"><table>
+<thead><tr><th>Lỗi</th><th>Retry được?</th><th>Vì sao</th></tr></thead>
+<tbody>
+<tr><td>Kết nối bị từ chối, chưa gửi byte nào</td><td>Có, ở mọi tầng</td><td>Chắc chắn chưa có tác dụng phụ</td></tr>
+<tr><td><code>429</code> rate limit</td><td>Có, sau <code>retry-after</code></td><td>Server chủ động nói khi nào quay lại</td></tr>
+<tr><td><code>529</code> overloaded / <code>UNAVAILABLE</code></td><td>Có, backoff có jitter + retry budget</td><td>Tạm thời, nhưng retry ồ ạt làm tệ hơn</td></tr>
+<tr><td><code>400</code> / <code>INVALID_ARGUMENT</code></td><td>Không</td><td>Gửi lại vẫn sai</td></tr>
+<tr><td>Đứt giữa stream (đã nhận token)</td><td>Client quyết định; gửi kèm phần đã nhận nếu muốn viết tiếp</td><td>Server không thể tự biết client đã hiển thị tới đâu</td></tr>
+</tbody></table></div>
+<div class="box impl"><b class="lbl">Implement: backoff lũy thừa có jitter (full jitter)</b>
+<pre><code>fn backoff(attempt: u32) -&gt; Duration {
+    let base = 500u64;                       // ms
+    let cap = 30_000u64;
+    let max = cap.min(base &lt;&lt; attempt.min(10));
+    Duration::from_millis(rand::random::&lt;u64&gt;() % (max + 1))  // ngẫu nhiên trong [0, max]
+}</code></pre>
+Jitter làm các client tách nhau ra theo thời gian. Không có jitter, mọi client bị lỗi cùng lúc sẽ retry cùng lúc và đánh sập server lần nữa (thundering herd).</div>
+<p><b>Retry budget:</b> mỗi client chỉ cho phép số lần retry bằng tối đa khoảng 10% số request thành công gần đây. Khi hệ thống lỗi diện rộng, retry tự tắt bớt thay vì nhân tải.</p>
+
+<h3>6.3 Chuỗi huỷ: client đóng tab thì chuyện gì xảy ra</h3>
+<pre class="mermaid wide">
+sequenceDiagram
+  participant C as Client
+  participant L7 as L7
+  participant A as 2A
+  participant G as L3 Gateway
+  participant N as Decode node
+  participant E as Engine thread
+  C->>L7: đóng TCP / RST_STREAM
+  L7->>A: RST_STREAM trên stream upstream
+  A->>A: future của request bị drop → ghi usage phần đã sinh
+  A->>G: drop gRPC stream (RST_STREAM)
+  G->>N: drop stream xuống node
+  N->>N: receiver của channel token bị drop
+  E->>E: lần gửi token tiếp theo trả lỗi Closed → Finish(CANCELLED), release khối
+</pre>
+<p>Toàn bộ chuỗi chạy tự động nhờ quy tắc của Rust và tokio: khi một đầu channel bị drop, đầu kia biết ngay. Điều quan trọng là <b>không tầng nào được nuốt tín hiệu huỷ</b>, ví dụ bằng cách tự sinh một task tách rời tiếp tục đọc stream.</p>
+
+<h3>6.4 Ánh xạ lỗi giữa các tầng</h3>
+<div class="tbl"><table>
+<thead><tr><th>Layer 3 (gRPC)</th><th>2A trả client (trước khi stream)</th><th>2A trả client (giữa stream)</th><th>Client nên làm gì</th></tr></thead>
+<tbody>
+<tr><td><code>INVALID_ARGUMENT</code></td><td>400 <code>invalid_request_error</code></td><td>—</td><td>Sửa request</td></tr>
+<tr><td><code>RESOURCE_EXHAUSTED</code> (shed)</td><td>529 <code>overloaded_error</code></td><td>—</td><td>Retry có backoff</td></tr>
+<tr><td><code>UNAVAILABLE</code></td><td>529 hoặc 503</td><td><code>event: error</code></td><td>Retry</td></tr>
+<tr><td><code>DEADLINE_EXCEEDED</code></td><td>504</td><td><code>event: error</code></td><td>Tăng deadline hoặc giảm max_tokens</td></tr>
+<tr><td><code>Finish{ERROR}</code></td><td>500 <code>api_error</code></td><td><code>event: error</code></td><td>Retry</td></tr>
+<tr><td>(2A tự chặn) rate limit</td><td>429 <code>rate_limit_error</code> + <code>retry-after</code></td><td>—</td><td>Chờ rồi retry</td></tr>
+</tbody></table></div>
+<div class="box senior"><b class="lbl">Góc nhìn senior</b>
+Thông báo lỗi trả cho client <b>không chứa chi tiết nội bộ</b> (tên node, stack trace, địa chỉ IP). Chi tiết đó nằm trong log phía server, gắn với <code>request_id</code> mà client nhận được, để hỗ trợ tra cứu khi khách hàng báo lỗi.</div>
+
+<div class="part" id="p3"><small>Phần III</small>Từng tầng: cơ chế và cách implement</div>
+
+<pre class="mermaid wide">
+flowchart TB
+  subgraph L1["Layer 1: Client và Edge"]
+    C1["Claude Web / Desktop"] --> EDGE
+    C2["Claude Code"] --> EDGE
+    C3["SDK doanh nghiệp"] --> EDGE
+    EDGE["Anycast → L4 Maglev → L7 Gateway"]
+  end
+  subgraph L2A["Layer 2A: Messages API (Rust)"]
+    FD["Front-door / Shadow"] --> AUTH["Auth + Rate limit 2 tầng"]
+    AUTH --> TOK["Tokenizer"] --> SAFE["Safety"] --> STREAM["Stream + Billing"]
+  end
+  subgraph L2B["Layer 2B: Managed Agents (Go)"]
+    AG["Durable Agent Server"] --> LOG["Session event log"]
+    AG --> SB["Sandbox microVM"] --> EG["Egress proxy + Vault"]
+  end
+  subgraph L3["Layer 3: Inference"]
+    GW["Prefix-aware router"] --> PF["Prefill"]
+    GW --> DC["Decode"]
+    PF -- "KV" --> DC
+  end
+  EDGE --> FD
+  AG -- "gọi như client" --> AUTH
+  STREAM -- "gRPC token IDs" --> GW
+</pre>
+
+<h2 id="c7">7. Layer 1: Client</h2>
+<p>Client không chỉ là giao diện. Nó gánh ba trách nhiệm kiến trúc: <b>giữ trạng thái hội thoại</b> (để server stateless), <b>sắp xếp payload để tối đa hoá cache</b>, và <b>xử lý lỗi mạng</b>.</p>
+
+<h3>7.1 Context builder</h3>
+<div class="box mech"><b class="lbl">Cơ chế</b>
+<p>Client giữ cây hội thoại (người dùng có thể sửa một lượt cũ, tạo nhánh mới). Mỗi lượt, nó chọn nhánh hiện tại và đóng gói theo thứ tự từ ít thay đổi nhất tới thay đổi nhiều nhất:</p>
+<div class="math">[system] ‖ [tools] ‖ [tài liệu/code tĩnh] ‖ [lịch sử cũ] ‖ [lượt mới]</div>
+<p>Đặt điểm <code>cache_control</code> sau các khối ổn định. Phía server, prefix tới điểm đó được hash thành khối; mọi lượt sau có chung prefix sẽ trúng cache.</p></div>
+<div class="box impl"><b class="lbl">Implement (giả mã)</b>
+<pre><code>fn build_request(conv: &amp;Conversation, branch: NodeId) -&gt; MessagesRequest {
+    let history = conv.path_to(branch);            // từ gốc tới lá đang chọn
+    let mut req = MessagesRequest::new(conv.model);
+    req.system = conv.system.clone().with_cache_breakpoint();   // ổn định nhất
+    req.tools  = conv.tools.sorted_by_name();     // sắp xếp cố định: thứ tự đổi = cache trượt
+    req.messages = history.iter().map(to_message).collect();
+    if let Some(m) = req.messages.iter_mut().rev().nth(1) {
+        m.mark_cache_breakpoint();                // lượt áp chót: lần sau thành prefix
+    }
+    req
+}</code></pre>
+Chi tiết dễ quên: <b>sắp xếp tools theo thứ tự cố định</b>. Nếu thứ tự tools đổi giữa hai lượt (ví dụ duyệt HashMap), toàn bộ prefix sau đó đổi hash và cache trượt hết.</div>
+
+<h3>7.2 Đọc stream SSE</h3>
+<div class="box impl"><b class="lbl">Implement: parser SSE tăng dần</b>
+<p>Dữ liệu tới theo từng mảnh TCP tuỳ ý, có thể cắt ngang giữa một dòng hoặc giữa một ký tự UTF-8. Parser phải giữ buffer:</p>
+<pre><code>struct SseParser { buf: Vec&lt;u8&gt;, event: Option&lt;String&gt;, data: String }
+
+impl SseParser {
+    fn feed(&amp;mut self, chunk: &amp;[u8]) -&gt; Vec&lt;Event&gt; {
+        self.buf.extend_from_slice(chunk);
+        let mut out = vec![];
+        while let Some(i) = self.buf.iter().position(|&amp;b| b == b'\n') {
+            let line: Vec&lt;u8&gt; = self.buf.drain(..=i).collect();
+            let line = String::from_utf8_lossy(&amp;line).trim_end_matches(['\r','\n']).to_string();
+            if line.is_empty() {                       // dòng trống = hết một sự kiện
+                if let Some(ev) = self.event.take() { out.push(Event::new(ev, std::mem::take(&amp;mut self.data))); }
+            } else if let Some(v) = line.strip_prefix("event: ") { self.event = Some(v.into()); }
+              else if let Some(v) = line.strip_prefix("data: ")  { self.data.push_str(v); }
+        }
+        out
+    }
+}</code></pre>
+<p>Với tool use, phần input của tool tới dưới dạng các mảnh JSON (<code>input_json_delta</code>). Client nối các mảnh lại và chỉ parse khi nhận <code>content_block_stop</code>, vì một mảnh JSON giữa chừng không hợp lệ.</p></div>
+
+<h3>7.3 Retry và tiếp tục sau khi đứt</h3>
+<ul>
+<li>Lỗi trước khi nhận token: retry nguyên request theo backoff ở mục 6.2.</li>
+<li>Đứt giữa chừng: client giữ phần văn bản đã nhận. Muốn viết tiếp thì gửi request mới, trong đó phần đã nhận được đặt làm lượt assistant dở dang (prefill), và model sẽ viết tiếp từ đó. Kết quả không giống hệt lần đầu nếu sampling có temperature.</li>
+</ul>
+
+<h2 id="c8">8. Edge: L4 và L7</h2>
+<h3>8.1 Anycast và BGP</h3>
+<div class="box mech"><b class="lbl">Cơ chế</b>
+Mọi điểm hiện diện (PoP) cùng quảng bá một dải IP qua BGP. Router trên internet chọn đường ngắn nhất theo bảng định tuyến, nên người dùng tự động tới PoP gần nhất. Khi một PoP gặp sự cố, nó rút quảng bá; BGP hội tụ trong vài giây (dưới một giây nếu có BFD), và lưu lượng chuyển sang PoP khác.</div>
+
+<h3>8.2 L4: ECMP và Maglev consistent hashing</h3>
+<div class="box mech"><b class="lbl">Cơ chế</b>
+<p>Router trong PoP chia gói tin cho nhiều máy L4 bằng ECMP (hash 5-tuple). Vấn đề: khi số máy L4 thay đổi, ECMP chia lại, và gói tin của một kết nối đang mở có thể tới máy L4 khác. Máy L4 đó phải chọn đúng backend L7 như máy cũ, nếu không kết nối TCP sẽ đứt.</p>
+<p>Maglev giải quyết bằng cách để mọi máy L4 tính ra <b>cùng một bảng tra</b> từ cùng danh sách backend. Gói tin nào tới máy L4 nào cũng tra ra cùng backend.</p></div>
+<div class="box impl"><b class="lbl">Implement: dựng bảng Maglev</b>
+<pre><code>// M là số nguyên tố lớn hơn nhiều số backend, ví dụ 65 537
+fn build_table(backends: &amp;[String], m: usize) -&gt; Vec&lt;usize&gt; {
+    let n = backends.len();
+    let perm: Vec&lt;(usize, usize)&gt; = backends.iter().map(|b| {
+        let offset = h1(b) % m;
+        let skip = h2(b) % (m - 1) + 1;          // 1..m-1, nguyên tố cùng nhau với m
+        (offset, skip)
+    }).collect();
+    let mut next = vec![0usize; n];               // vị trí kế tiếp trong hoán vị của mỗi backend
+    let mut table = vec![usize::MAX; m];
+    let mut filled = 0;
+    'outer: loop {
+        for i in 0..n {                           // lần lượt từng backend chọn một ô
+            let (off, skip) = perm[i];
+            let mut c = (off + next[i] * skip) % m;
+            while table[c] != usize::MAX {        // ô đã có chủ → thử ô tiếp trong hoán vị
+                next[i] += 1;
+                c = (off + next[i] * skip) % m;
+            }
+            table[c] = i; next[i] += 1; filled += 1;
+            if filled == m { break 'outer; }
+        }
+    }
+    table
+}
+// Tra: backend = table[hash(5-tuple) % m]</code></pre>
+<p>Tính chất: mỗi backend chiếm gần đúng M/N ô (cân bằng), và khi bớt một backend chỉ các ô của nó bị chia lại (gián đoạn tối thiểu). Vì sao M phải nguyên tố: để mỗi bước nhảy <code>skip</code> đi qua đủ mọi ô trước khi lặp lại.</p></div>
+<div class="box mech"><b class="lbl">Cơ chế: Direct Server Return</b>
+L4 chỉ đổi địa chỉ MAC đích (hoặc đóng gói IP-in-IP) rồi chuyển gói tới L7, không đổi IP nguồn. L7 có địa chỉ IP công khai (VIP) cấu hình trên interface loopback, nên trả lời thẳng cho client, không đi ngược qua L4. Chiều về thường lớn hơn chiều đi nhiều lần; DSR giữ L4 rất nhẹ.</div>
+<div class="box warn"><b class="lbl">Cảnh báo: QUIC</b>
+Với HTTP/3, khi điện thoại đổi mạng, IP và port thay đổi nhưng kết nối QUIC vẫn sống. Hash theo 5-tuple sẽ đưa gói tới sai L7. L4 phải đọc <b>Connection ID</b> trong header QUIC và định tuyến theo nó; L7 mã hoá danh tính của chính nó vào Connection ID khi cấp.</div>
+
+<h3>8.3 L7 Gateway</h3>
+<div class="tbl"><table>
+<thead><tr><th>Việc</th><th>Chi tiết</th></tr></thead>
+<tbody>
+<tr><td>Kết thúc TLS</td><td>TLS 1.3, 1 RTT; session resumption cho client quay lại</td></tr>
+<tr><td>Định tuyến</td><td>Theo đường dẫn và header; gắn header nội bộ (request_id, traceparent)</td></tr>
+<tr><td>Cân bằng tải</td><td>P2C theo số stream đang mở</td></tr>
+<tr><td>Phát hiện node hỏng</td><td>Health check chủ động + outlier detection (node trả lỗi liên tục bị loại tạm)</td></tr>
+<tr><td>Pool kết nối upstream</td><td>Kết nối HTTP/2 lâu dài tới 2A, nhiều stream mỗi kết nối</td></tr>
+<tr><td>Draining</td><td>GOAWAY khi deploy, chờ stream cũ kết thúc</td></tr>
+</tbody></table></div>
+<div class="box impl"><b class="lbl">Implement: Power of Two Choices</b>
+<pre><code>fn pick(backends: &amp;[Backend]) -&gt; &amp;Backend {
+    let a = &amp;backends[rand() % backends.len()];
+    let b = &amp;backends[rand() % backends.len()];
+    // tải = số stream đang mở, có thể trộn thêm EWMA độ trễ
+    if a.active_streams.load(Relaxed) &lt;= b.active_streams.load(Relaxed) { a } else { b }
+}</code></pre>
+<p>Vì sao không chọn backend nhẹ nhất trong tất cả? Vì mọi instance L7 nhìn thấy cùng thông tin (có độ trễ), nên tất cả cùng dồn vào một backend "nhẹ nhất" trong cùng một lúc. Chọn ngẫu nhiên 2 phá vỡ sự đồng bộ đó, mà kết quả vẫn gần tối ưu: tải lớn nhất giảm từ log n / log log n xuống log log n.</p></div>
+<div class="box mech"><b class="lbl">Cơ chế: draining khi deploy</b>
+<ol>
+<li>Đánh dấu node "đang rút": không nhận request mới từ load balancer.</li>
+<li>Gửi HTTP/2 <code>GOAWAY</code> trên mọi kết nối: client biết phải mở kết nối mới cho request sau.</li>
+<li>Stream đang chạy tiếp tục tới khi xong, tối đa cửa sổ drain (60 phút).</li>
+<li>Hết cửa sổ thì cắt; client của những stream đó tự retry.</li>
+</ol>
+Để deploy không mất hàng giờ, deploy theo đợt nhỏ song song và đặt tuổi thọ tối đa cho kết nối để kết nối cũ không tồn tại mãi.</div>
+
+<h2 id="c9">9. Layer 2A: Core Messages API</h2>
+<p>Tầng này biến một HTTP request thành một lời gọi inference an toàn, có giới hạn và được tính tiền. Toàn bộ vòng đời một request trong code:</p>
+<div class="box impl"><b class="lbl">Implement: vòng đời request (Rust, giản lược)</b>
+<pre><code>async fn handle(req: HttpRequest, s: Arc&lt;AppState&gt;) -&gt; Result&lt;SseStream, ApiError&gt; {
+    let rid = RequestId::new();                                  // request_uuid cho billing, log
+    let key = s.auth.verify(req.header("x-api-key")?).await?;     // 9.2
+    let body: MessagesRequest = parse_borrowed(&amp;req.body)?;      // zero-copy JSON
+    let prompt = s.template.render(&amp;body)?;                      // ghép thành chuỗi theo chat format
+    let (tokens, safety) = tokio::join!(                          // chạy song song
+        s.tokenizer.encode(&amp;prompt),                              // 9.4
+        s.safety.classify_input(&amp;body),                           // 9.5
+    );
+    safety?.ensure_allowed()?;
+    let est = tokens.len() as u64 + body.max_tokens as u64;
+    let lease = s.limiter.reserve(&amp;key, tokens.len(), body.max_tokens).await?;  // 9.3
+    s.shadow.mirror(&amp;rid, &amp;tokens);                              // 9.1, không chặn
+    let upstream = s.inference.generate(&amp;rid, tokens, &amp;body).await?;             // gRPC tới L3
+    Ok(stream_to_client(rid, upstream, lease, s.clone()))         // 9.6 + 9.7
+}</code></pre></div>
+
+<h3>9.1 Migration front-door và shadow traffic</h3>
+<div class="box mech"><b class="lbl">Cơ chế</b>
+<p>Front-door mỏng đứng trước cả hệ thống cũ (Python) và mới (Rust). Nó có 3 chế độ cho mỗi tỉ lệ lưu lượng: <i>chỉ cũ</i>, <i>cũ chính + mới chạy ngầm</i>, <i>mới chính + cũ dự phòng</i>. Bản sao request cho nhánh ngầm được đẩy vào một <b>ring buffer có giới hạn</b>: buffer đầy thì bỏ bản sao, không bao giờ làm chậm request thật.</p>
+<p>So sánh: tại ranh giới trước khi xuống Layer 3, mỗi nhánh tính <code>SHA-256(token_ids)</code> và gửi kèm request_id cho bộ so sánh. Khớp hash nghĩa là mọi bước tiền xử lý cho cùng kết quả, mà không ai phải đọc nội dung. Nhánh ngầm dừng ở ranh giới đó: không gọi inference, không trừ hạn mức, không billing.</p></div>
+<div class="box impl"><b class="lbl">Implement: ring buffer không chặn</b>
+<pre><code>let (tx, rx) = tokio::sync::mpsc::channel::&lt;ShadowJob&gt;(10_000);
+// đường request thật:
+if tx.try_send(job).is_err() { metrics.shadow_dropped.inc(); }   // đầy → bỏ, không await
+// worker riêng:
+while let Some(job) = rx.recv().await { compare(job).await; }</code></pre>
+Mấu chốt là <code>try_send</code> thay vì <code>send().await</code>: request thật không bao giờ chờ nhánh ngầm.</div>
+
+<h3>9.2 Xác thực API key</h3>
+<ul>
+<li>Key có dạng <code>sk-ant-...</code> với phần bí mật ngẫu nhiên đủ dài. DB chỉ lưu <code>SHA-256(key)</code>. Với chuỗi ngẫu nhiên entropy cao, SHA-256 là đủ; không cần thuật toán chậm như argon2 (thứ dành cho mật khẩu do người đặt).</li>
+<li>Cache trong RAM: <code>hash → (org, quyền, hạn mức)</code> với TTL ngắn (30–60 s), và <b>cache âm</b> cho key sai để kẻ dò key không làm quá tải DB.</li>
+<li>Thu hồi key: xoá trong DB rồi phát sự kiện huỷ cache; trong trường hợp xấu nhất key bị thu hồi còn dùng được thêm một TTL.</li>
+</ul>
+
+<h3>9.3 Rate limiter hai tầng</h3>
+<p>Giới hạn trên nhiều chiều cùng lúc: request/phút (RPM), input token/phút, output token/phút, và token đọc từ cache. Các thuật toán:</p>
+<div class="tbl"><table>
+<thead><tr><th>Thuật toán</th><th>Cách làm</th><th>Ưu</th><th>Nhược</th></tr></thead>
+<tbody>
+<tr><td>Fixed window</td><td>Đếm trong từng phút</td><td>Đơn giản</td><td>Vượt gấp đôi ở ranh giới phút</td></tr>
+<tr><td>Sliding log</td><td>Lưu mọi timestamp</td><td>Chính xác</td><td>Tốn bộ nhớ</td></tr>
+<tr><td>Sliding window counter</td><td>Cộng có trọng số cửa sổ trước và hiện tại</td><td>Gần đúng, rẻ</td><td>Xấp xỉ</td></tr>
+<tr><td><b>Token bucket</b></td><td>Xô đầy dần theo tốc độ r, tối đa B; request lấy token ra</td><td>Cho phép burst có kiểm soát; dễ giữ/hoàn</td><td>Hai tham số cần chọn</td></tr>
+</tbody></table></div>
+<div class="box impl"><b class="lbl">Implement: giữ trước và hoàn trả bằng Lua (token bucket)</b>
+<pre><code>-- KEYS[1] = bucket của org cho output TPM; ARGV = rate/s, burst, cần, now_ms
+local rate, burst, need, now = tonumber(ARGV[1]), tonumber(ARGV[2]), tonumber(ARGV[3]), tonumber(ARGV[4])
+local b = redis.call('HMGET', KEYS[1], 'tokens', 'ts')
+local tokens = tonumber(b[1]) or burst
+local ts = tonumber(b[2]) or now
+tokens = math.min(burst, tokens + (now - ts) / 1000 * rate)   -- nạp lại theo thời gian trôi
+if tokens &lt; need then
+  return {0, math.ceil((need - tokens) / rate * 1000)}         -- từ chối + số ms nên chờ
+end
+redis.call('HSET', KEYS[1], 'tokens', tokens - need, 'ts', now)
+redis.call('PEXPIRE', KEYS[1], 120000)
+return {1, 0}</code></pre>
+<p>Hoàn trả khi stream xong: chạy script tương tự với <code>need</code> âm bằng <code>max_tokens − output_thật</code>. Dùng thời gian của Redis (<code>redis.call('TIME')</code>) thay vì thời gian của máy gọi nếu các máy lệch đồng hồ.</p></div>
+<div class="box mech"><b class="lbl">Cơ chế: tầng 1 local</b>
+<ul>
+<li><b>Cache từ chối:</b> key vừa bị từ chối kèm <code>retry_after</code> thì các request tiếp theo bị chặn ngay tại chỗ tới hết thời gian đó, không hỏi Redis.</li>
+<li><b>Thuê hạn mức theo lô:</b> node lấy trước một phần hạn mức (ví dụ 5% của org) từ Redis rồi tiêu dần trong RAM, hết mới lấy tiếp. Giảm số lần gọi Redis cho các org lớn; đổi lại có thể vượt nhẹ.</li>
+<li><b>Khi Redis chết:</b> phải chọn trước: <i>fail-open</i> (cho qua, dựa vào hạn mức local ước lượng) giữ dịch vụ sống nhưng mất kiểm soát chi phí; <i>fail-closed</i> an toàn nhưng biến sự cố Redis thành sự cố toàn hệ thống. Thường chọn fail-open có giới hạn local.</li>
+</ul></div>
+
+<h3>9.4 Tokenizer</h3>
+<div class="box mech"><b class="lbl">Cơ chế: BPE</b>
+<p>Byte Pair Encoding bắt đầu với chuỗi byte, rồi lặp lại việc gộp cặp kề nhau có thứ hạng cao nhất trong bảng merge đã học. Ví dụ với bảng merge <code>(t,h)→th</code>, <code>(th,e)→the</code>: "the" → <code>t h e</code> → <code>th e</code> → <code>the</code> → một token. Từ hiếm bị cắt thành nhiều token nhỏ, từ phổ biến thành một token.</p></div>
+<div class="box impl"><b class="lbl">Implement</b>
+<ul>
+<li><b>Bảng từ vựng dùng chung chỉ đọc:</b> nạp một lần vào <code>Arc&lt;Vocab&gt;</code>, mọi thread đọc chung. Dữ liệu không bao giờ đổi nên không cần khoá.</li>
+<li><b>Zero-copy JSON:</b> parse body thành struct chứa <code>&amp;str</code> trỏ thẳng vào buffer request thay vì copy từng chuỗi (serde <code>#[serde(borrow)]</code>).</li>
+<li><b>Template:</b> trước khi tokenize, hội thoại được ghép theo định dạng chat của model, có token đặc biệt đánh dấu vai trò. Sai template thì model trả lời kém mà không báo lỗi.</li>
+<li><b>Cùng một nguồn với model:</b> tokenizer ở 2A và model ở Layer 3 phải dùng đúng một file vocab. Kiểm hash file khi khởi động.</li>
+</ul></div>
+
+<h3>9.5 Safety</h3>
+<ul>
+<li><b>Đầu vào:</b> bộ phân loại chạy song song với tokenize (<code>tokio::join!</code>), không cộng độ trễ.</li>
+<li><b>Đầu ra:</b> token đã gửi thì không lấy lại được. Muốn chặn thật phải <b>giữ lại W token cuối</b> chưa gửi, chạy phân loại trên cửa sổ trượt, và chỉ gửi những token đã ra khỏi vùng giữ lại.</li>
+</ul>
+<div class="box impl"><b class="lbl">Implement: cửa sổ giữ lại</b>
+<pre><code>let mut pending: VecDeque&lt;Token&gt; = VecDeque::new();
+while let Some(tok) = upstream.next().await {
+    pending.push_back(tok);
+    if classifier.flags(&amp;window_of(&amp;sent_tail, &amp;pending)) { return stop_with_error(); }
+    while pending.len() &gt; W { client.send(pending.pop_front().unwrap()).await?; }
+}
+for t in pending.drain(..) { client.send(t).await?; }   // xả phần còn lại khi xong</code></pre>
+Đánh đổi: TTFT tăng thêm khoảng thời gian sinh W token. W nhỏ thì nhanh nhưng bắt kém; W lớn thì ngược lại.</div>
+
+<h3>9.6 Stream orchestrator</h3>
+<div class="box mech"><b class="lbl">Cơ chế</b>
+<p>Mỗi request là một task tokio. Task đọc stream gRPC từ Layer 3, đổi token ID thành văn bản, đóng khung SSE, ghi vào response HTTP. Cứ 15 giây không có dữ liệu thì gửi <code>ping</code>.</p>
+<p>Backpressure tự nhiên: ghi vào response là <code>await</code>; khi client chậm, lệnh ghi treo, task không đọc tiếp từ gRPC, cửa sổ HTTP/2 với Layer 3 về 0, và engine ở Layer 3 tạm dừng sequence (mục 11).</p></div>
+<div class="box warn"><b class="lbl">Cảnh báo: token không phải ký tự</b>
+Tokenizer dạng byte-level có thể cắt một ký tự UTF-8 nhiều byte (ví dụ chữ "ệ" hay emoji) thành 2 token. Detokenize từng token rồi gửi ngay sẽ gửi ra nửa ký tự lỗi. Phải giữ các byte chưa thành ký tự hoàn chỉnh trong buffer, chỉ gửi phần đã là UTF-8 hợp lệ.
+<pre><code>bytes.extend(vocab.bytes_of(tok));
+let valid = match std::str::from_utf8(&amp;bytes) { Ok(s) =&gt; s.len(), Err(e) =&gt; e.valid_up_to() };
+send(&amp;bytes[..valid]); bytes.drain(..valid);</code></pre></div>
+
+<h3>9.7 Billing</h3>
+<div class="box impl"><b class="lbl">Implement: outbox và sổ cái idempotent</b>
+<pre><code>-- Ghi cùng lúc với việc kết thúc request (cùng transaction với dữ liệu local)
+INSERT INTO usage_outbox (request_uuid, org_id, input_tokens, cached_tokens, output_tokens, model, ended_at)
+VALUES ($1, $2, $3, $4, $5, $6, now());
+
+-- Worker đẩy outbox lên log bền, rồi consumer ghi sổ cái:
+INSERT INTO ledger (request_uuid, org_id, amount_microusd, ...)
+VALUES (...)
+ON CONFLICT (request_uuid) DO NOTHING;     -- nhận trùng thì bỏ qua</code></pre>
+<ul>
+<li>Client ngắt giữa chừng: vẫn tính phần token đã sinh (Layer 3 trả <code>output_tokens</code> trong <code>Finish{CANCELLED}</code>).</li>
+<li><code>cached_tokens</code> được tính giá khác <code>input_tokens</code>.</li>
+<li>Hằng ngày đối soát: tổng từ log của Layer 3 so với sổ cái; lệch thì cảnh báo.</li>
+</ul></div>
+
+<h2 id="c10">10. Layer 2B: Managed Agents</h2>
+<h3>10.1 Agent loop là một state machine</h3>
+<pre class="mermaid wide">
+stateDiagram-v2
+  [*] --> CallingModel
+  CallingModel --> ToolRequested: model trả tool_use
+  CallingModel --> Done: model trả end_turn
+  ToolRequested --> ExecutingTool: ghi INTENT vào log
+  ExecutingTool --> Observing: ghi RESULT vào log
+  ExecutingTool --> Observing: lỗi/timeout cũng là kết quả
+  Observing --> CallingModel: thêm kết quả vào ngữ cảnh
+  CallingModel --> Failed: quá số lần thử
+  Done --> [*]
+  Failed --> [*]
+</pre>
+<div class="box impl"><b class="lbl">Implement: mỗi chuyển trạng thái là một sự kiện trong log</b>
+<pre><code>type Event struct {
+    SessionID  string
+    Seq        uint64          // tăng dần, không lỗ hổng
+    Type       string          // MODEL_CALLED, TOOL_INTENT, TOOL_RESULT, CHECKPOINT...
+    PayloadURI string          // dữ liệu lớn để ở object storage
+    Epoch      uint64          // fencing token của worker đang giữ session
+    TimestampNs int64
+}
+
+// Ghi có điều kiện: chỉ thành công nếu seq kế tiếp đúng là seq mong đợi VÀ epoch còn hiệu lực
+func (l *Log) Append(e Event) error {
+    // INSERT ... WHERE (SELECT max(seq) FROM events WHERE session=$1) = $2-1
+    //            AND (SELECT epoch FROM leases WHERE session=$1) = $3
+}</code></pre></div>
+<div class="box mech"><b class="lbl">Cơ chế: phục hồi</b>
+<ol>
+<li>Worker mới giành lease của session, tăng <code>epoch</code>.</li>
+<li>Đọc checkpoint gần nhất, rồi các sự kiện sau đó, dựng lại trạng thái.</li>
+<li>Nếu sự kiện cuối là <code>TOOL_INTENT</code> chưa có <code>TOOL_RESULT</code>: tool có thể đã chạy hoặc chưa. Nếu tool idempotent (có khoá gửi kèm tới API ngoài) thì chạy lại; nếu không, kiểm tra trạng thái bên ngoài trước khi chạy lại.</li>
+<li>Worker cũ nếu tỉnh lại sẽ ghi bị từ chối vì <code>epoch</code> cũ: chặn split-brain.</li>
+</ol></div>
+
+<h3>10.2 Sandbox</h3>
+<div class="tbl"><table>
+<thead><tr><th>Trạng thái</th><th>Ý nghĩa</th></tr></thead>
+<tbody>
+<tr><td>Warm</td><td>MicroVM đã boot sẵn, chưa thuộc ai</td></tr>
+<tr><td>Claimed</td><td>Gắn với một session, nhận danh tính SPIFFE của session</td></tr>
+<tr><td>Running</td><td>Đang chạy lệnh, stream stdout qua vsock</td></tr>
+<tr><td>Draining</td><td>Đồng bộ file/artifact ra object storage</td></tr>
+<tr><td>Destroyed</td><td>Huỷ hoàn toàn. <b>Không tái dùng giữa các khách hàng</b></td></tr>
+</tbody></table></div>
+<p>Firecracker microVM có kernel riêng (cô lập mạnh hơn container dùng chung kernel), boot trong khoảng 125 ms. Warm pool được định cỡ theo dự báo tải: pool lớn tốn tiền, pool nhỏ thì cold start.</p>
+
+<h3>10.3 Egress proxy và tiêm secret</h3>
+<div class="box mech"><b class="lbl">Cơ chế</b>
+<ol>
+<li>Interface mạng của sandbox chỉ đi tới egress proxy (iptables chuyển hướng mọi kết nối ra ngoài).</li>
+<li>Sandbox tin một CA nội bộ. Proxy <b>kết thúc TLS</b> bằng chứng chỉ do CA đó cấp cho tên miền đích. Đây là điều bắt buộc: muốn tiêm header <code>Authorization</code> thì proxy phải nhìn thấy HTTP bên trong; với một đường hầm CONNECT mã hoá đầu-cuối, proxy không chèn được gì.</li>
+<li>Proxy kiểm danh tính SPIFFE của sandbox và luật allowlist ở mức <code>method + host + path</code> (ví dụ chỉ <code>POST api.github.com/repos/{repo}/pulls</code>).</li>
+<li>Lấy token của đúng session đó từ Vault (cache vài phút), chèn header, mở TLS mới tới đích thật.</li>
+<li>Ghi audit: session, đích, method, path, status. Không ghi body.</li>
+</ol></div>
+<div class="box senior"><b class="lbl">Góc nhìn senior</b>
+Không có secret trong sandbox là cần nhưng chưa đủ: code độc hại vẫn có thể <i>dùng</i> quyền đó qua proxy (ví dụ tạo gist công khai chứa dữ liệu). Vì vậy luật phải hẹp theo path, token phải có phạm vi hẹp nhất, và audit phải đủ để phát hiện hành vi bất thường.</div>
+
+<h2 id="c11">11. Layer 3: Inference</h2>
+<p>Đây là tầng đang được build trong <code>inference/</code>. Mỗi thành phần dưới đây ghi rõ trạng thái: <b>đã code</b> (kèm file) hoặc <b>thiết kế</b> (sẽ code theo plan).</p>
+
+<h3>11.1 Bức tranh: hai tầng bên trong Layer 3</h3>
+<pre class="mermaid wide">
+flowchart TB
+  subgraph CL["Cụm (giao tiếp gRPC)"]
+    GW["Gateway: index hash → node, chấm điểm, validate, shed"]
+    D0["Decode node 0"]
+    D1["Decode node 1"]
+    PF["Prefill node"]
+    GW -->|"Generate"| D0
+    GW -->|"Generate"| D1
+    D0 -->|"Prefill"| PF
+    PF -.->|"KvBlock"| D0
+    D0 -.->|"KvEvents 50ms"| GW
+    D1 -.->|"KvEvents 50ms"| GW
+  end
+  subgraph ND["Bên trong một node (giao tiếp qua channel)"]
+    H["gRPC handlers (tokio)"] -->|"EngineMsg qua std mpsc"| EN["Engine thread: scheduler"]
+    EN -->|"GenEvent qua tokio mpsc bounded 32"| H
+    EN --> MD["Model forward"]
+    MD --> AT["Attention kernel"]
+    MD --> KV["KvCache"]
+    AT --> KV
+  end
+</pre>
+<div class="tbl"><table>
+<thead><tr><th>Thành phần</th><th>File</th><th>Trạng thái</th></tr></thead>
+<tbody>
+<tr><td>Hợp đồng gRPC + CLI</td><td><code>proto/inference.proto</code>, <code>src/cli.rs</code></td><td>Đã code (Task 1)</td></tr>
+<tr><td>KvCache</td><td><code>src/kv.rs</code></td><td>Đã code (Task 2)</td></tr>
+<tr><td>Kernel gather / paged</td><td><code>src/attention/</code></td><td>Đã code (Task 3, 4)</td></tr>
+<tr><td>Model forward + FakeModel</td><td><code>src/model.rs</code></td><td>Đã code (Task 5)</td></tr>
+<tr><td>Scheduler / engine</td><td><code>src/scheduler.rs</code></td><td>Thiết kế (Task 6)</td></tr>
+<tr><td>Node gRPC</td><td><code>src/node.rs</code></td><td>Thiết kế (Task 7)</td></tr>
+<tr><td>Remote prefill</td><td><code>src/node.rs</code></td><td>Thiết kế (Task 8)</td></tr>
+<tr><td>Gateway</td><td><code>src/gateway.rs</code></td><td>Thiết kế (Task 9)</td></tr>
+<tr><td>Bench</td><td><code>src/bench.rs</code></td><td>Thiết kế (Task 10)</td></tr>
+</tbody></table></div>
+
+<h3>11.2 KvCache (đã code)</h3>
+<div class="box mech"><b class="lbl">Cơ chế</b>
+<p>Toàn bộ KV của node là một <code>Vec&lt;f32&gt;</code> duy nhất chia thành khối 16 token. Vị trí của một vector:</p>
+<div class="math">offset(block, layer, kv, head) = block × block_floats
+                              + ((layer × 2 + kv) × kv_heads + head) × 16 × head_dim
+block_floats = layers × 2 × kv_heads × 16 × head_dim   (= 184 320 số = 720 KB với SmolLM2)</div>
+<p>Một sequence giữ <code>block_table</code>: token ở vị trí <code>p</code> nằm ở khối <code>table[p / 16]</code>, ô <code>p % 16</code>. Đây là phân trang bộ nhớ áp dụng cho KV.</p></div>
+<div class="tbl"><table>
+<thead><tr><th>API</th><th>Làm gì</th><th>Ai gọi</th></tr></thead>
+<tbody>
+<tr><td><code>block_hashes(tokens)</code></td><td>Chuỗi hash xxh3-128 của các khối đầy</td><td>Scheduler, gateway</td></tr>
+<tr><td><code>match_prefix(hashes)</code></td><td>Lấy các khối trúng liên tiếp từ đầu, refcount+1</td><td>Scheduler khi nhận request</td></tr>
+<tr><td><code>allocate(n)</code></td><td>Cấp n khối hoặc không cấp gì; hết free thì thu hồi LRU</td><td>Scheduler mỗi bước</td></tr>
+<tr><td><code>commit_full(b, h)</code></td><td>Đăng ký khối vừa đầy vào cache, phát <code>stored</code></td><td>Scheduler sau forward</td></tr>
+<tr><td><code>release(blocks)</code></td><td>refcount−1; về 0 thì vào LRU (có hash) hoặc free</td><td>Scheduler khi xong/huỷ/preempt</td></tr>
+<tr><td><code>slot_mut</code> / <code>kv_block</code></td><td>Ghi 1 vector / đọc 16 slot</td><td>Model / kernel</td></tr>
+<tr><td><code>drain_events</code>, <code>snapshot_hashes</code></td><td>Sự kiện cho gateway</td><td>Node (KvEvents)</td></tr>
+</tbody></table></div>
+<div class="box senior"><b class="lbl">Góc nhìn senior: bất biến là hợp đồng</b>
+<code>free + lru + đang_dùng = N</code>, refcount không âm, mỗi hash trong cache trỏ tới đúng khối của nó. Property test kiểm bất biến sau mọi thao tác ngẫu nhiên và đã bắt được một bug thật: commit hai hash cho một khối. Viết bất biến ra thành code là cách nhanh nhất để tìm bug trong cấu trúc dữ liệu có trạng thái.</div>
+
+<h3>11.3 Kernel attention (đã code)</h3>
+<p>Cả hai kernel nhận <code>q</code> shape <code>[tổng_token, 9, 64]</code> và một <code>BatchMeta</code> mô tả từng sequence (<code>q_start</code>, <code>q_len</code>, <code>ctx_len</code>, <code>block_table</code>). Token mới thứ <code>j</code> ở vị trí <code>ctx_len − q_len + j</code> và chỉ nhìn các vị trí ≤ nó (causal).</p>
+<div class="tbl"><table>
+<thead><tr><th></th><th>A: Gather</th><th>B: Paged</th></tr></thead>
+<tbody>
+<tr><td>Đọc KV</td><td>Copy các khối thành tensor liền mạch</td><td>Đọc thẳng từ pool theo block table</td></tr>
+<tr><td>GQA</td><td>Nhân bản K,V từ 3 lên 9 head</td><td>Ánh xạ <code>h / 3</code></td></tr>
+<tr><td>Softmax</td><td>Ma trận điểm đầy đủ <code>[9, q, ctx]</code> + mask</td><td>Online softmax từng key, không giữ ma trận điểm</td></tr>
+<tr><td>Song song</td><td>Do candle</td><td>Rayon trên từng cặp (dòng, head)</td></tr>
+<tr><td>Bộ nhớ phụ</td><td>O(ctx × head) mỗi seq</td><td>O(head_dim) mỗi thread</td></tr>
+</tbody></table></div>
+<div class="box mech"><b class="lbl">Cơ chế: vì sao online softmax đúng</b>
+<p>Softmax cần <code>Σ exp(s_i − m)</code> với <code>m = max s_i</code>. Giả sử đã xử lý k key với max hiện tại <code>m</code>, tổng <code>l = Σ exp(s_i − m)</code>, và <code>acc = Σ exp(s_i − m)·v_i</code>. Gặp key mới có điểm <code>s</code>, max mới <code>m' = max(m, s)</code>. Vì <code>exp(s_i − m') = exp(s_i − m)·exp(m − m')</code>, ta chỉ cần nhân <code>l</code> và <code>acc</code> với <code>c = exp(m − m')</code> rồi cộng thêm số hạng mới <code>exp(s − m')</code>. Kết thúc: <code>out = acc / l</code>, đúng bằng softmax hai lượt.</p></div>
+
+<h3>11.4 Model forward (đã code)</h3>
+<pre class="mermaid wide">
+flowchart LR
+  T["token ids"] --> E["embed"]
+  E --> N1["RMSNorm"] --> QKV["q,k,v proj"] --> R["RoPE q,k"] --> W["ghi k,v vào KvCache"]
+  W --> A["Attention kernel"] --> O["o_proj"] --> P1["+ residual"]
+  P1 --> N2["RMSNorm"] --> M["SwiGLU MLP"] --> P2["+ residual"]
+  P2 -->|"lặp 30 layer"| N1
+  P2 --> F["RMSNorm cuối"] --> LM["lm_head chỉ cho token cuối mỗi seq"] --> LG["logits"]
+</pre>
+<ul>
+<li><b>RMSNorm:</b> chuẩn hoá theo căn trung bình bình phương, nhân với trọng số học được. Rẻ hơn LayerNorm vì không trừ trung bình.</li>
+<li><b>RoPE:</b> xoay từng cặp chiều của q, k theo góc <code>vị_trí × θ^(−2i/d)</code>. Tích vô hướng q·k sau khi xoay chỉ phụ thuộc <b>khoảng cách</b> giữa hai vị trí. Bảng cos/sin tính sẵn cho mọi vị trí; mỗi token tra theo vị trí tuyệt đối, nên một batch trộn được nhiều sequence ở vị trí khác nhau.</li>
+<li><b>SwiGLU:</b> <code>down(silu(gate(x)) × up(x))</code>.</li>
+<li><b>Model trả gì:</b> một hàng logits cho token cuối của mỗi sequence. Sampling (greedy hoặc temperature) do scheduler làm.</li>
+</ul>
+<div class="box impl"><b class="lbl">Implement: kiểm chứng không cần trọng số thật</b>
+<p>Model nhỏ ngẫu nhiên theo seed cố định, kiểm 3 tính chất: prefill một lần = prefill chia đôi; prefill n = prefill n−1 + decode 1; kernel A = kernel B qua toàn model. Điểm mù còn lại: lỗi nhất quán (ví dụ xoay RoPE sai kiểu) vẫn qua cả 3 test. Cần so với model thật khi tải trọng số.</p></div>
+
+<h3>11.5 Scheduler / engine thread (thiết kế, Task 6)</h3>
+<div class="box comm"><b class="lbl">Giao tiếp bên trong node</b>
+<div class="tbl"><table>
+<thead><tr><th>Kênh</th><th>Chiều</th><th>Loại</th><th>Vì sao loại này</th></tr></thead>
+<tbody>
+<tr><td><code>EngineMsg</code></td><td>Handler → engine</td><td><code>std::sync::mpsc</code></td><td>Engine là thread thường (không async), cần chặn chờ có thời hạn (<code>recv_timeout</code>)</td></tr>
+<tr><td><code>GenEvent</code></td><td>Engine → handler (mỗi request)</td><td><code>tokio::sync::mpsc</code> giới hạn 32</td><td><code>try_send</code> từ thread thường không chặn; đầy nghĩa là client chậm → pause</td></tr>
+<tr><td><code>PrefillJob</code></td><td>Engine → worker tokio</td><td><code>tokio unbounded</code></td><td>Engine không được làm I/O mạng; worker gọi gRPC rồi gửi lại <code>KvReady</code>/<code>KvFailed</code></td></tr>
+<tr><td><code>Stats</code></td><td>Handler hỏi engine</td><td><code>oneshot</code></td><td>Một câu hỏi, một câu trả lời</td></tr>
+<tr><td>KV events</td><td>Engine → node</td><td><code>Arc&lt;Mutex&lt;KvEvents&gt;&gt;</code></td><td>Node rút mỗi 50 ms; khoá ngắn, không nằm trên đường nóng</td></tr>
+</tbody></table></div></div>
+<div class="box impl"><b class="lbl">Implement: một bước của scheduler (giả mã)</b>
+<pre><code>loop {
+    // 1. nhận việc
+    while let Ok(msg) = inbox.try_recv() { handle(msg) }   // Generate, Prefill, KvReady, KvFailed, Stats
+    if nothing_runnable() { inbox.recv_timeout(5ms); continue }
+
+    // 2. backpressure
+    for s in running ∪ paused {
+        if s.out.is_closed()        { finish(s, Cancelled) }        // client đã đi
+        else if s.out.capacity()==0 { move_to(paused, s) }          // client chậm
+        else if s in paused         { move_to(running, s) }
+        if s.paused_for &gt; pause_timeout { finish(s, Cancelled) }
+    }
+
+    // 3. xếp batch theo ngân sách token
+    let mut budget = step_tokens;
+    for s in running { take 1 token (decode); budget -= 1 }
+    while budget &gt; 0 &amp;&amp; let Some(s) = waiting.front() {
+        if !admitted(s) &amp;&amp; kv.available() &lt; s.blocks_needed() + watermark { break }
+        let chunk = min(budget, s.remaining_prefill()); take chunk; budget -= chunk
+    }
+
+    // 4. cấp khối, thiếu thì preempt (paused lâu nhất, rồi running vào sau cùng)
+    while kv.allocate(need).is_none() { preempt(victim()) }
+
+    // 5. forward + 6. sample
+    let logits = model.forward(&amp;batch, &amp;mut kv)?;
+    for (s, row) in batch.seqs.zip(logits) {
+        commit_newly_full_blocks(s);
+        if s.finished_prefill() { let t = sample(row, s); s.out.try_send(Token(t)); check_stop(s) }
+    }
+    // 7. ghi thời gian từng giai đoạn vào Stats
+}</code></pre></div>
+<div class="box mech"><b class="lbl">Cơ chế: tra cache trên len − 1 token</b>
+Scheduler gọi <code>match_prefix(block_hashes(&amp;tokens[..len-1]))</code>. Token cuối luôn phải chạy forward để có logits sinh token đầu tiên. Nếu cả prompt trúng cache thì sẽ không còn gì để tính và không có logits.</div>
+<div class="box mech"><b class="lbl">Cơ chế: preempt bằng tính lại</b>
+Sequence bị preempt giải phóng khối, ghép phần đã sinh vào prompt, đưa lên đầu <code>waiting</code>. Khối đầy của nó nằm trong LRU, nên khi chạy lại thường trúng cache và chỉ phải tính lại phần khối cuối. Trên GPU thật còn có lựa chọn swap KV ra RAM CPU; trên CPU hai tầng là một nên tính lại đơn giản hơn.</div>
+
+<h3>11.6 Node gRPC (thiết kế, Task 7)</h3>
+<div class="tbl"><table>
+<thead><tr><th>RPC</th><th>Handler làm gì</th></tr></thead>
+<tbody>
+<tr><td><code>Generate</code></td><td>Tạo channel bounded 32, gửi <code>EngineMsg::Generate</code>, trả về stream chuyển <code>GenEvent</code> thành <code>GenerateEvent</code>. Client drop stream → receiver drop → engine thấy <code>Closed</code></td></tr>
+<tr><td><code>KvEvents</code></td><td>Gửi ngay một lô <code>snapshot=true</code> chứa mọi hash, rồi mỗi 50 ms gửi lô <code>stored/removed</code> kèm <code>queue_tokens</code>, <code>free_blocks</code>. Lô rỗng vẫn gửi để làm heartbeat</td></tr>
+<tr><td><code>Prefill</code></td><td>Gửi <code>EngineMsg::Prefill</code>; nhận từng khối và gửi <code>KvBlock{index, bytes f32 LE}</code></td></tr>
+<tr><td><code>Stats</code></td><td>Hỏi engine qua oneshot</td></tr>
+</tbody></table></div>
+
+<h3>11.7 Remote prefill (thiết kế, Task 8)</h3>
+<pre class="mermaid wide">
+sequenceDiagram
+  participant G as Gateway
+  participant D as Decode engine
+  participant W as Prefill worker (tokio, trên decode node)
+  participant P as Prefill node
+  G->>D: Generate(tokens, prefill_addr)
+  D->>D: match_prefix, allocate khối thiếu, seq vào AwaitingKv
+  D->>W: PrefillJob{seq_id, missing_blocks}
+  W->>P: Prefill(tokens, missing_blocks), timeout 10 s
+  P-->>W: stream KvBlock
+  W->>W: kiểm số khối và độ dài byte
+  W->>D: KvReady{seq_id, blocks} (hoặc KvFailed)
+  D->>D: seq_id còn sống? chép vào khối đã cấp, seq vào Waiting
+</pre>
+<div class="box warn"><b class="lbl">Cảnh báo: tin nhắn đến muộn</b>
+Client có thể huỷ trong lúc KV đang được chuyển. Engine đã giải phóng khối và có thể cấp lại cho sequence khác. Nếu <code>KvReady</code> đến sau và được chép vào, dữ liệu của sequence khác bị ghi đè. Vì vậy mọi tin nhắn gắn <code>seq_id</code> nội bộ không bao giờ dùng lại, và engine bỏ qua tin nhắn của seq không còn tồn tại. Test <code>cancel_during_kv_transfer</code> sẽ kiểm điều này.</div>
+
+<h3>11.8 Gateway (thiết kế, Task 9)</h3>
+<div class="box impl"><b class="lbl">Implement: index và chấm điểm</b>
+<pre><code>struct ClusterIndex {
+    holders: HashMap&lt;BlockHash, HashSet&lt;NodeId&gt;&gt;,   // hash → node đang giữ
+    by_node: HashMap&lt;NodeId, HashSet&lt;BlockHash&gt;&gt;,   // để gỡ nhanh khi node chết hoặc snapshot
+    load: HashMap&lt;NodeId, Load&gt;,                    // queue_tokens, free_blocks
+}
+
+fn cached_blocks(idx: &amp;ClusterIndex, node: NodeId, hashes: &amp;[BlockHash]) -&gt; usize {
+    hashes.iter().take_while(|h| idx.holders.get(h).is_some_and(|s| s.contains(&amp;node))).count()
+}
+
+fn choose_node(idx, hashes, alpha, beta) -&gt; Option&lt;NodeId&gt; {
+    idx.live_nodes().max_by(|a, b| score(a).total_cmp(&amp;score(b)))
+    // score(n) = alpha × cached_blocks(n) × 16 − beta × queue_tokens(n)
+}</code></pre>
+<p>Hàm chấm điểm là hàm thuần: không đụng mạng, không đụng thời gian. Nhờ vậy test được bằng vài dòng dữ liệu giả.</p></div>
+<ul>
+<li><b>Validate:</b> token id &lt; vocab, <code>max_tokens &gt; 0</code>, <code>len + max_tokens ≤ ngữ cảnh tối đa</code>, số khối cần ≤ pool.</li>
+<li><b>Shed:</b> mọi node có <code>queue_tokens &gt; max_queue_tokens</code> hoặc không còn node sống → <code>RESOURCE_EXHAUSTED</code> ngay.</li>
+<li><b>Subscriber:</b> mỗi node một task giữ stream <code>KvEvents</code>, đứt thì gỡ node và reconnect với backoff 100 ms → 5 s.</li>
+</ul>
+
+<h3>11.9 Bản mini khác production thế nào</h3>
+<div class="tbl"><table>
+<thead><tr><th>Production</th><th>Bản mini</th><th>Học được gì nếu nâng cấp</th></tr></thead>
+<tbody>
+<tr><td>Model chia trên nhiều GPU (tensor parallel: mỗi GPU giữ một phần ma trận, all-reduce qua NVLink sau mỗi layer)</td><td>Model nhỏ vừa một process</td><td>Chi phí giao tiếp giữa GPU, vì sao NVLink quan trọng</td></tr>
+<tr><td>Kernel CUDA/Triton viết tay, FlashAttention, PagedAttention trên GPU</td><td>Rust trên CPU</td><td>Mô hình bộ nhớ GPU (HBM, SRAM), tiling</td></tr>
+<tr><td>CUDA graphs để giảm chi phí launch kernel ở batch nhỏ</td><td>Không có</td><td>Overhead CPU khi điều khiển GPU</td></tr>
+<tr><td>KV chuyển qua RDMA, không qua CPU</td><td>gRPC qua TCP</td><td>Zero-copy networking</td></tr>
+<tr><td>KV pool HBM → DRAM → SSD, chia sẻ giữa node (Mooncake)</td><td>1 tầng RAM mỗi node</td><td>Cache phân tầng, đánh đổi độ trễ và dung lượng</td></tr>
+<tr><td>Speculative decoding, quantization</td><td>Không có</td><td>Đổi chất lượng hoặc tính toán lấy tốc độ</td></tr>
+</tbody></table></div>
+
+<div class="part" id="p4"><small>Phần IV</small>Vận hành</div>
+
+<h2 id="c12">12. Quan sát hệ thống</h2>
+<p>Ba công cụ: <b>metrics</b> (con số theo thời gian, rẻ, để cảnh báo), <b>trace</b> (một request đi qua những đâu, mất bao lâu ở mỗi chặng), <b>log</b> (chi tiết sự kiện). Với LLM có thêm ràng buộc: không được ghi nội dung prompt hay câu trả lời.</p>
+<div class="tbl"><table>
+<thead><tr><th>Tầng</th><th>Metrics chính</th><th>Cảnh báo khi</th></tr></thead>
+<tbody>
+<tr><td>Edge</td><td>Số kết nối, tỉ lệ lỗi TLS, phân bố tải giữa backend</td><td>Lệch tải lớn, lỗi tăng</td></tr>
+<tr><td>2A</td><td>RPS, tỉ lệ lỗi theo mã, độ trễ trước khi xuống L3, 429 theo org, độ trễ Redis, shadow mismatch</td><td>5xx vượt ngân sách lỗi; mismatch &gt; 0</td></tr>
+<tr><td>2B</td><td>Session đang chạy, thời gian claim sandbox, tỉ lệ phục hồi, egress bị chặn</td><td>Pool cạn, egress bị chặn tăng đột biến</td></tr>
+<tr><td>L3</td><td>TTFT, TPOT, queue_tokens, free_blocks, tỉ lệ trúng cache, số lần preempt, số seq paused, thời gian mỗi giai đoạn của bước</td><td>TTFT p99 vượt SLO, preempt tăng, cache hit giảm</td></tr>
+</tbody></table></div>
+<div class="box comm"><b class="lbl">Giao tiếp: truyền trace context</b>
+L7 sinh <code>traceparent</code> (chuẩn W3C) cho mỗi request. 2A đọc nó từ header HTTP và gắn vào metadata gRPC khi gọi Layer 3; Layer 3 truyền tiếp sang prefill node. Mọi span (auth, rate limit, tokenize, route, prefill, decode) cùng một trace id, nên xem được một request chậm ở đâu.</div>
+<div class="box senior"><b class="lbl">Góc nhìn senior: log mà không đọc dữ liệu</b>
+Log chỉ chứa: request_id, org_id, số token, độ trễ từng chặng, mã lỗi, hash. Khi cần debug nội dung, tái hiện bằng dữ liệu tổng hợp hoặc nhờ khách hàng tự gửi. Thiết kế điều này từ đầu, vì thêm vào sau thì log cũ đã lỡ chứa dữ liệu.</div>
+
+<h2 id="c13">13. SLO và capacity</h2>
+<div class="math">SLI  = tỉ lệ request thành công VÀ TTFT &lt; 2 s
+SLO  = 99.9% trong 30 ngày
+Ngân sách lỗi = 0.1% × 30 ngày ≈ 43 phút "xấu" mỗi tháng</div>
+<ul>
+<li>Còn ngân sách: được deploy nhanh, thử nghiệm.</li>
+<li>Hết ngân sách: đóng băng tính năng, chỉ sửa độ tin cậy.</li>
+</ul>
+<div class="box senior"><b class="lbl">Góc nhìn senior: autoscale theo tín hiệu nào</b>
+CPU không phải tín hiệu tốt cho tầng inference: GPU bận 100% là bình thường và tốt. Tín hiệu đúng là <b>queue_tokens</b> (việc đang chờ) và TTFT. Với tầng 2A, số stream đang mở tốt hơn RPS, vì một stream sống 60 phút.</div>
+
+<h2 id="c14">14. Deploy và thay đổi</h2>
+<div class="tbl"><table>
+<thead><tr><th>Kỹ thuật</th><th>Dùng khi</th></tr></thead>
+<tbody>
+<tr><td>Canary (1% → 10% → 50% → 100%)</td><td>Mọi thay đổi code, theo dõi metrics ở mỗi nấc</td></tr>
+<tr><td>Shadow traffic</td><td>Viết lại cả hệ thống (Python → Rust), so sánh mà không ảnh hưởng người dùng</td></tr>
+<tr><td>Feature flag</td><td>Bật tắt hành vi mà không deploy; rollback trong vài giây</td></tr>
+<tr><td>Expand / contract</td><td>Đổi schema hoặc proto: thêm trường mới, deploy bên đọc, deploy bên ghi, rồi mới bỏ trường cũ</td></tr>
+<tr><td>Draining</td><td>Mọi tầng giữ kết nối dài</td></tr>
+</tbody></table></div>
+
+<h2 id="c15">15. Chiến lược test</h2>
+<div class="tbl"><table>
+<thead><tr><th>Mức</th><th>Ví dụ trong project</th><th>Bắt được</th></tr></thead>
+<tbody>
+<tr><td>Unit</td><td><code>hash_edges</code>, <code>allocate_all_or_nothing</code></td><td>Lỗi logic từng hàm</td></tr>
+<tr><td>Property</td><td><code>invariants_hold</code>, <code>paged_equals_gather</code></td><td>Trường hợp không ai nghĩ tới</td></tr>
+<tr><td>So với tham chiếu</td><td><code>reference_attention</code>, logits so với model gốc</td><td>Sai công thức</td></tr>
+<tr><td>Kiểm tính chất</td><td><code>chunked_prefill_matches_single_pass</code></td><td>Lỗi trạng thái giữa các lần gọi</td></tr>
+<tr><td>Tích hợp với fake</td><td>Scheduler với <code>FakeModel</code>; cụm node trong một process</td><td>Lỗi điều phối, giao tiếp</td></tr>
+<tr><td>Tiêm lỗi</td><td>Tắt node, prefill trả khối sai</td><td>Đường xử lý lỗi chưa từng chạy</td></tr>
+<tr><td>Tải</td><td>Bench macro, tốc độ đến cố định</td><td>Độ trễ đuôi, nút thắt</td></tr>
+<tr><td>Mô phỏng tất định</td><td>(production) kiểu Antithesis</td><td>Lỗi phụ thuộc thứ tự sự kiện hiếm</td></tr>
+</tbody></table></div>
+
+<h2 id="c16">16. Mô hình bảo mật</h2>
+<div class="tbl"><table>
+<thead><tr><th>Ranh giới tin cậy</th><th>Mối đe doạ</th><th>Biện pháp</th></tr></thead>
+<tbody>
+<tr><td>Internet → Edge</td><td>DDoS, dò API key</td><td>Anycast hấp thụ tải, rate limit theo IP, cache âm cho key sai</td></tr>
+<tr><td>Client → 2A</td><td>Request lớn bất thường, prompt độc</td><td>Giới hạn kích thước, validate, safety đầu vào</td></tr>
+<tr><td>Giữa các dịch vụ</td><td>Dịch vụ bị chiếm gọi dịch vụ khác</td><td>mTLS + danh tính SPIFFE + allowlist</td></tr>
+<tr><td>Sandbox → thế giới</td><td>Code độc, prompt injection, tuồn dữ liệu</td><td>MicroVM, không secret, egress proxy có luật theo path, audit</td></tr>
+<tr><td>Kỹ sư → dữ liệu khách hàng</td><td>Lạm quyền, lộ dữ liệu</td><td>Log không nội dung, so sánh bằng hash, truy cập có kiểm toán</td></tr>
+<tr><td>Client chậm có chủ đích</td><td>Giữ KV làm cạn pool</td><td>Pause timeout, preempt seq paused trước, giới hạn stream mỗi key</td></tr>
+</tbody></table></div>
+
+<div class="part" id="p5"><small>Phần V</small>Sổ tay vấn đề</div>
+
+<h2 id="c17">17. Vấn đề và cách giải</h2>
+<p><span class="chip met">Đã gặp</span> là vấn đề phát hiện và giải trong lúc thiết kế hoặc code. <span class="chip will">Sẽ gặp</span> là vấn đề dự đoán khi chạy thật.</p>
+<div class="tbl wide"><table>
+<thead><tr><th>Vấn đề</th><th>Tầng</th><th>Nguyên nhân</th><th>Cách giải</th><th></th></tr></thead>
+<tbody>
+<tr><td>Prefill phần đuôi cần KV phần đầu nằm ở node khác</td><td>L3</td><td>Chỉ nhìn sơ đồ, không lần theo dữ liệu</td><td>Prefill node có cache riêng</td><td><span class="chip met">Đã gặp</span></td></tr>
+<tr><td>Khối mồ côi khi prefill tự đẩy KV</td><td>L3</td><td>Bên đẩy không biết bên nhận còn sống</td><td>Decode khởi xướng, tự cấp và thu hồi</td><td><span class="chip met">Đã gặp</span></td></tr>
+<tr><td>Trúng cache 100% thì không có logits</td><td>L3</td><td>Không còn token nào để forward</td><td>Tra cache trên <code>len − 1</code></td><td><span class="chip met">Đã gặp</span></td></tr>
+<tr><td>Commit hai hash cho một khối</td><td>L3</td><td>Thiếu kiểm tra khối đã có hash</td><td>Bỏ qua khối đã commit (proptest tìm ra)</td><td><span class="chip met">Đã gặp</span></td></tr>
+<tr><td>Ổ cứng gần đầy khi build</td><td>Môi trường</td><td>Candle + tonic tạo thư mục build lớn</td><td>Tắt debug info và incremental</td><td><span class="chip met">Đã gặp</span></td></tr>
+<tr><td>Greedy ra khác nhau giữa batch 1 và batch lớn</td><td>L3</td><td>Cộng số thực đổi thứ tự → argmax đổi khi hai logit sát nhau</td><td>So logits có dung sai; kernel batch-invariant nếu cần tất định</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>Rayon, candle, tokio giành CPU</td><td>L3</td><td>Mỗi process tự tạo pool bằng số lõi</td><td><code>RAYON_NUM_THREADS</code> theo process, ít worker tokio</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>Preempt liên tục</td><td>L3</td><td>Nhận request khi bộ nhớ vừa đủ</td><td>Watermark, preempt LIFO, không nhận mới trong bước vừa preempt</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>Prefill dài làm TPOT khựng</td><td>L3</td><td>Bước forward chứa nghìn token prefill</td><td>Chunked prefill theo ngân sách, decode ưu tiên</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>Prefix nóng dồn vào một node</td><td>L3</td><td>Router chỉ nhìn cache</td><td>Vế β·queue; prefix tự nhân bản sang node khác</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>Sự kiện KV mất hoặc sai thứ tự</td><td>L3</td><td>Mất kết nối, node khởi động lại</td><td>Snapshot khi kết nối lại; index chỉ là gợi ý</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>KvReady đến sau khi huỷ</td><td>L3</td><td>Tin nhắn bất đồng bộ đến muộn</td><td><code>seq_id</code> không dùng lại; bỏ qua seq đã chết</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>Client đọc chậm giữ bộ nhớ</td><td>L3/2A</td><td>Pause giữ KV</td><td>Pause timeout, preempt paused trước, giới hạn stream mỗi key</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>Model ra chữ vô nghĩa</td><td>L3</td><td>RoPE sai kiểu, GQA sai, thiếu chat template</td><td>So logits với model gốc từng layer</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>NaN trong softmax</td><td>L3</td><td>exp tràn số; ngữ cảnh rỗng</td><td>Trừ max; causal luôn có ít nhất một key</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>Benchmark cho số sai</td><td>L3</td><td>Build debug, không warmup, CPU hạ xung, coordinated omission</td><td>Release, bỏ vòng đầu, tải vòng mở, nhiều lần lấy trung vị</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>Deploy mất cả giờ</td><td>Edge</td><td>Stream 60 phút</td><td>GOAWAY, deploy theo đợt, tuổi thọ kết nối tối đa</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>Bão retry</td><td>Client/Edge</td><td>Mọi client retry cùng lúc, nhiều tầng cùng retry</td><td>Jitter, retry budget, một tầng retry, shed sớm</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>Proxy đóng stream im lặng</td><td>Edge/2A</td><td>Idle timeout, buffering</td><td><code>ping</code> định kỳ, tắt buffering</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>Giữ hạn mức quá tay</td><td>2A</td><td>Giữ trước max_tokens đầy đủ</td><td>Hoàn trả ngay, ước lượng thống kê, token bucket cho burst</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>Redis chết</td><td>2A</td><td>Phụ thuộc đồng bộ</td><td>Fail-open có giới hạn local</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>Billing mất hoặc trùng</td><td>2A</td><td>Node chết trước khi đẩy; retry đẩy hai lần</td><td>Outbox + <code>ON CONFLICT DO NOTHING</code> + đối soát</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>Nửa ký tự UTF-8 trong stream</td><td>2A</td><td>Token cắt giữa ký tự nhiều byte</td><td>Giữ byte chưa hoàn chỉnh trong buffer</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>Tokenizer lệch model</td><td>2A↔L3</td><td>Hai bản vocab khác phiên bản</td><td>Một nguồn, kiểm hash khi khởi động</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>Shadow gây tác dụng phụ</td><td>2A</td><td>Nhánh ngầm cũng billing, trừ hạn mức</td><td>Nhánh ngầm chỉ đọc, dừng ở ranh giới</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>Tool chạy hai lần khi phục hồi</td><td>2B</td><td>Chết giữa INTENT và RESULT</td><td>Khoá idempotency gửi tới API ngoài; kiểm trạng thái</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>Hai worker cùng một session</td><td>2B</td><td>Worker cũ treo rồi tỉnh lại</td><td>Lease + fencing epoch, append có điều kiện</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>Tuồn dữ liệu qua domain được phép</td><td>2B</td><td>Allowlist chỉ theo domain</td><td>Luật theo method + path, token phạm vi hẹp, audit</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>Event log phình to</td><td>2B</td><td>Session dài</td><td>Checkpoint, artifact để ở object storage</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>QUIC đổi mạng tới sai L7</td><td>Edge</td><td>Hash theo 5-tuple</td><td>Định tuyến theo Connection ID</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+</tbody></table></div>
+
+<h2 id="c18">18. Hiệu chỉnh tài liệu gốc</h2>
+<div class="tbl"><table>
+<thead><tr><th>Tài liệu gốc nói</th><th>Chính xác hơn</th></tr></thead>
+<tbody>
+<tr><td>BGP rút tuyến trong vài mili-giây</td><td>Vài giây; dưới một giây cần BFD</td></tr>
+<tr><td>Idempotency-Key giúp model viết tiếp từ điểm ngắt</td><td>Idempotency chống xử lý và tính tiền hai lần. Viết tiếp cần gửi phần đã nhận làm assistant prefill</td></tr>
+<tr><td>Consistent hashing 5-tuple cho cả HTTP/3</td><td>QUIC cần định tuyến theo Connection ID</td></tr>
+<tr><td>Bộ lọc đầu ra ngắt ngay khi vi phạm</td><td>Token đã gửi không thu hồi được; cần cửa sổ giữ lại</td></tr>
+<tr><td>So <code>output_token_count</code> giữa hai nhánh migration</td><td>Chỉ có nghĩa khi greedy; hash đầu vào là tín hiệu chính</td></tr>
+<tr><td>Egress proxy tiêm header vào HTTPS</td><td>Đúng, nhưng chỉ khi proxy kết thúc TLS và sandbox tin CA nội bộ; tài liệu gốc không nói điều kiện này</td></tr>
+<tr><td>Giảm CPU còn 1/3 nhờ Rust/Go</td><td>Số liệu từ bài nói, chưa kiểm chứng độc lập</td></tr>
+</tbody></table></div>
+
+<div class="part" id="p6"><small>Phần VI</small>Từ junior lên senior</div>
+
+<h2 id="c19">19. Senior khác junior ở đâu</h2>
+<div class="tbl"><table>
+<thead><tr><th>Tình huống</th><th>Junior thường hỏi</th><th>Senior hỏi thêm</th></tr></thead>
+<tbody>
+<tr><td>Nhận yêu cầu</td><td>Dùng công nghệ gì?</td><td>Phục vụ ai, quy mô bao nhiêu, cái gì không được hỏng, đo thành công bằng gì?</td></tr>
+<tr><td>Thiết kế thành phần</td><td>Nó làm gì?</td><td>Ai sở hữu trạng thái? Nguồn sự thật ở đâu? Nó chết thì sao?</td></tr>
+<tr><td>Kết nối hai dịch vụ</td><td>Gọi API nào?</td><td>Deadline? Ai retry? Có idempotent không? Huỷ lan thế nào? Backpressure ở đâu?</td></tr>
+<tr><td>Tối ưu</td><td>Viết lại cho nhanh</td><td>Đo chưa? Phần này chiếm bao nhiêu % thời gian? Lợi bao nhiêu tiền?</td></tr>
+<tr><td>Viết test</td><td>Code chạy đúng không?</td><td>Bất biến là gì? Trường hợp biên của chính tối ưu này là gì? Đường lỗi đã chạy bao giờ chưa?</td></tr>
+<tr><td>Chọn giải pháp</td><td>Cái nào tốt nhất?</td><td>Đánh đổi là gì, và trong bối cảnh này bên nào đáng hơn? Khi nào quyết định này sai?</td></tr>
+<tr><td>Viết tài liệu</td><td>Mô tả code</td><td>Ghi lý do, phương án đã loại, giới hạn đã biết, cách nâng cấp</td></tr>
+</tbody></table></div>
+
+<h2 id="c20">20. Khung tư duy khi design</h2>
+<ol>
+<li><b>Làm rõ yêu cầu:</b> chức năng, phi chức năng có con số, người dùng, ngoài phạm vi.</li>
+<li><b>Ước lượng:</b> QPS, dữ liệu, băng thông, bộ nhớ, chi phí (mục 2).</li>
+<li><b>Hợp đồng API:</b> định nghĩa giao diện trước (như file proto).</li>
+<li><b>Mô hình dữ liệu và trạng thái:</b> ai sở hữu, ở đâu, bền hay không.</li>
+<li><b>Kiến trúc tổng thể:</b> các tầng và mũi tên.</li>
+<li><b>Đi sâu 2–3 thành phần khó nhất:</b> ở đây là KV cache, scheduler, rate limiter.</li>
+<li><b>Bảng giao tiếp:</b> mỗi mũi tên điền đủ cột ở mục 4.</li>
+<li><b>Bảng lỗi:</b> mỗi thành phần chết thì sao, ai phát hiện, phục hồi thế nào.</li>
+<li><b>Nút thắt và cách scale.</b></li>
+<li><b>Vận hành:</b> đo gì, cảnh báo gì, deploy thế nào.</li>
+</ol>
+<div class="box senior"><b class="lbl">Góc nhìn senior: viết quyết định dưới dạng đánh đổi</b>
+Mẫu câu: "Chọn <i>A</i> thay vì <i>B</i> vì <i>bối cảnh</i>; cái giá là <i>X</i>; sẽ xem lại khi <i>điều kiện</i>." Ví dụ: "Chọn xếp KV theo khối thay vì theo layer vì cần truyền khối giữa node; cái giá là kernel đọc kém liền mạch hơn; xem lại khi chuyển sang GPU."</div>
+
+<h2 id="c21">21. Bài tập có lời giải</h2>
+<p>Tự trả lời trước, rồi mới mở lời giải.</p>
+
+<div class="box ex"><b class="lbl">Bài 1 · Ước lượng</b>
+Model có 40 layer, 8 KV head, head_dim 128, bf16. Một GPU còn 40 GB cho KV. Chứa được bao nhiêu token? Bao nhiêu request 32k token?
+<details><summary>Lời giải</summary>
+KV/token = 2 × 40 × 8 × 128 × 2 = 163 840 B = 160 KB. 40 GB / 160 KB ≈ 262 000 token ≈ 8 request 32k. Nếu không có prefix cache và mỗi request 32k thì batch tối đa chỉ 8, rất thấp cho decode. Đây là lý do GQA (ít KV head) và quantize KV quan trọng.</details></div>
+
+<div class="box ex"><b class="lbl">Bài 2 · Giao tiếp</b>
+2A gọi Layer 3 và nhận được 50 token thì kết nối gRPC đứt. 2A có nên tự retry sang node khác không?
+<details><summary>Lời giải</summary>
+Không. 50 token đã gửi tới client; retry sẽ sinh lại từ đầu (hoặc khác đi nếu có temperature) và client nhận nội dung trùng hoặc mâu thuẫn. 2A gửi <code>event: error</code>, tính tiền 50 token đã sinh, để client quyết định. Retry tự động chỉ an toàn khi chưa gửi token nào.</details></div>
+
+<div class="box ex"><b class="lbl">Bài 3 · Router</b>
+Node A giữ 4 khối cache (64 token), queue 200 token. Node B không có cache, queue 20 token. α = β = 1. Chọn node nào? Nếu prompt chỉ 70 token thì có hợp lý không?
+<details><summary>Lời giải</summary>
+Điểm A = 64 − 200 = −136, B = 0 − 20 = −20, chọn B. Hợp lý: tiết kiệm 64 token prefill không bù được 200 token phải chờ. Nếu prompt 100k token và A giữ 90k, A sẽ thắng rõ. Điểm cân bằng phụ thuộc tỉ lệ α/β, nên cần đo chi phí thật của 1 token prefill so với 1 token chờ.</details></div>
+
+<div class="box ex"><b class="lbl">Bài 4 · Scheduler</b>
+Vì sao preempt sequence <i>vào sau cùng</i> thay vì sequence dài nhất (giải phóng nhiều khối nhất)?
+<details><summary>Lời giải</summary>
+Sequence vào sau cùng đã đầu tư ít công tính toán nhất, nên mất ít nhất khi phải tính lại; các sequence cũ được ưu tiên hoàn thành và giải phóng bộ nhớ một cách tự nhiên. Preempt sequence dài nhất có thể đuổi đúng cái sắp xong, lãng phí nhiều nhất, và dễ gây preempt liên tục với sequence dài.</details></div>
+
+<div class="box ex"><b class="lbl">Bài 5 · Rate limiter</b>
+Redis chậm 200 ms trong 5 phút. Điều gì xảy ra với hệ thống nếu gọi Redis đồng bộ không timeout? Thiết kế lại.
+<details><summary>Lời giải</summary>
+Mọi request cộng thêm 200 ms TTFT, task tích lại, bộ nhớ tăng, có thể vi phạm SLO toàn hệ thống vì một phụ thuộc phụ. Thiết kế lại: timeout 5 ms; quá hạn thì dùng hạn mức local đã thuê (fail-open có giới hạn); cảnh báo; circuit breaker ngừng gọi Redis một lúc nếu lỗi liên tục.</details></div>
+
+<div class="box ex"><b class="lbl">Bài 6 · KV cache</b>
+Vì sao chuỗi hash phải xích (mỗi khối phụ thuộc khối trước) thay vì hash từng khối độc lập?
+<details><summary>Lời giải</summary>
+KV của token phụ thuộc mọi token đứng trước (qua attention). Hai khối giống hệt 16 token nhưng đứng sau prefix khác nhau có KV khác nhau. Hash độc lập sẽ cho chúng cùng hash và trả về KV sai mà không báo lỗi. Xích hash mã hoá cả prefix vào từng khối.</details></div>
+
+<div class="box ex"><b class="lbl">Bài 7 · Agent</b>
+Agent chạy tool "chuyển 100 USD" thì worker chết sau khi API ngân hàng nhận lệnh nhưng trước khi ghi RESULT. Worker mới phục hồi thế nào?
+<details><summary>Lời giải</summary>
+Log có INTENT mà không có RESULT. Không được chạy lại mù quáng. Lúc ghi INTENT phải sinh sẵn khoá idempotency và gửi kèm tới API ngân hàng; worker mới gửi lại với cùng khoá, API trả về kết quả lần trước thay vì chuyển lần nữa. Nếu API không hỗ trợ khoá, phải truy vấn trạng thái giao dịch trước khi quyết định.</details></div>
+
+<div class="box ex"><b class="lbl">Bài 8 · Backpressure</b>
+Ai đó thêm một <code>Vec</code> không giới hạn để gom token trong 2A cho "mượt". Chuyện gì xảy ra với client mạng yếu?
+<details><summary>Lời giải</summary>
+Chuỗi backpressure bị cắt ở 2A: 2A đọc hết từ Layer 3 vào Vec, engine không bao giờ thấy client chậm, sequence không được pause, bộ nhớ 2A tăng theo số client chậm. Với nhiều client mạng yếu, 2A có thể hết bộ nhớ. Mọi buffer phải có giới hạn.</details></div>
+
+<div class="box ex"><b class="lbl">Bài 9 · Kernel</b>
+Với ngữ cảnh 4096 token, ước lượng số byte phụ mà kernel gather phải copy mỗi layer cho một sequence (3 KV head, head_dim 64, f32). Nhân với 30 layer.
+<details><summary>Lời giải</summary>
+Copy K và V: 2 × 4096 × 3 × 64 × 4 B ≈ 6.3 MB, rồi nhân bản lên 9 head thêm ×3 ≈ 18.9 MB mỗi layer. 30 layer ≈ 566 MB đọc ghi thêm mỗi bước decode cho một sequence. Kernel paged không có khoản này. Đây là lý do dự đoán kernel B thắng ở ngữ cảnh dài.</details></div>
+
+<div class="box ex"><b class="lbl">Bài 10 · Thiết kế mở</b>
+Thêm tính năng "batch API": khách hàng gửi 10 000 request, nhận kết quả trong 24 giờ với giá rẻ hơn 50%. Thay đổi những tầng nào?
+<details><summary>Lời giải gợi ý</summary>
+2A: endpoint nhận file, lưu vào object storage, trả job id. Thêm hàng đợi job và worker đọc dần. Layer 3: thêm mức ưu tiên thấp; scheduler chỉ cho request batch dùng phần ngân sách thừa, preempt chúng trước. Router có thể gom request batch cùng prefix vào một node để trúng cache. Billing: giá riêng. Rate limit: hạn mức riêng không ảnh hưởng hạn mức realtime. Lợi ích: lấp đầy GPU lúc thấp điểm, nên bán rẻ vẫn lời.</details></div>
+
+<h2 id="c22">22. Thuật ngữ</h2>
+<div class="tbl"><table>
+<thead><tr><th>Thuật ngữ</th><th>Nghĩa</th></tr></thead>
+<tbody>
+<tr><td>TTFT / TPOT</td><td>Thời gian tới token đầu / thời gian mỗi token sau đó</td></tr>
+<tr><td>Prefill / Decode</td><td>Pha xử lý cả prompt (compute-bound) / pha sinh từng token (memory-bound)</td></tr>
+<tr><td>KV-cache</td><td>Vector Key, Value của token đã xử lý, giữ lại để không tính lại</td></tr>
+<tr><td>PagedAttention</td><td>Quản lý KV theo khối cố định với block table</td></tr>
+<tr><td>Continuous batching</td><td>Thêm bớt sequence khỏi batch ở từng bước</td></tr>
+<tr><td>Chunked prefill</td><td>Chia prefill dài thành nhiều phần xen với decode</td></tr>
+<tr><td>Disaggregation</td><td>Tách prefill và decode ra hai cụm</td></tr>
+<tr><td>GQA</td><td>Nhiều query head dùng chung một KV head</td></tr>
+<tr><td>RoPE</td><td>Mã hoá vị trí bằng phép xoay q, k</td></tr>
+<tr><td>Online softmax</td><td>Softmax một lượt bằng cách điều chỉnh tổng khi gặp max mới</td></tr>
+<tr><td>Tensor parallel</td><td>Chia ma trận của model lên nhiều GPU, all-reduce sau mỗi layer</td></tr>
+<tr><td>Anycast / ECMP</td><td>Nhiều nơi cùng quảng bá một IP / chia gói theo hash trên nhiều đường</td></tr>
+<tr><td>Maglev</td><td>Consistent hashing bằng bảng tra hoán vị cho L4</td></tr>
+<tr><td>DSR</td><td>Chiều về đi thẳng từ backend, không qua LB</td></tr>
+<tr><td>P2C</td><td>Chọn ngẫu nhiên 2, lấy cái nhẹ hơn</td></tr>
+<tr><td>GOAWAY</td><td>Khung HTTP/2 báo client đừng mở stream mới trên kết nối này</td></tr>
+<tr><td>WINDOW_UPDATE</td><td>Khung HTTP/2 mở rộng cửa sổ flow control</td></tr>
+<tr><td>SSE</td><td>Server-Sent Events: HTTP response giữ mở đẩy sự kiện văn bản</td></tr>
+<tr><td>mTLS / SPIFFE</td><td>TLS xác thực hai chiều / chuẩn danh tính dịch vụ</td></tr>
+<tr><td>Token bucket</td><td>Thuật toán rate limit cho phép burst có kiểm soát</td></tr>
+<tr><td>Fail-open / fail-closed</td><td>Khi phụ thuộc chết: cho qua / chặn lại</td></tr>
+<tr><td>Outbox pattern</td><td>Ghi sự kiện cùng transaction, đẩy đi sau</td></tr>
+<tr><td>Idempotency</td><td>Thực hiện nhiều lần cho cùng kết quả như một lần</td></tr>
+<tr><td>Lease / fencing token</td><td>Quyền giữ có thời hạn / số hiệu chặn người giữ cũ</td></tr>
+<tr><td>Event sourcing</td><td>Lưu trạng thái dưới dạng chuỗi sự kiện, dựng lại bằng cách phát lại</td></tr>
+<tr><td>Coordinated omission</td><td>Sai lệch đo khi bộ tạo tải tự chậm theo hệ thống</td></tr>
+<tr><td>SLI / SLO / error budget</td><td>Chỉ số đo / mục tiêu / phần được phép hỏng</td></tr>
+<tr><td>Thundering herd</td><td>Nhiều client cùng hành động một lúc đánh sập hệ thống</td></tr>
+</tbody></table></div>
+</main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return; // diagrams stay readable as text without the library
+  var root = document.documentElement.getAttribute('data-theme');
+  var dark = root ? root === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  window.mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'neutral', securityLevel: 'strict' });
+})();
+</script>
