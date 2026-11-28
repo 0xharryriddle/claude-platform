@@ -27,3 +27,6 @@ incremental = false
 [profile.test]
 debug = 0
 incremental = false
+
+[dev-dependencies]
+proptest = "1.12.0"
