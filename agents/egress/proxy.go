@@ -36,31 +36,42 @@ type ProxyConfig struct {
 	Sessions  SessionLookup
 	Certs     *CertCache
 	Upstreams map[string]string // host → base URL configured by the operator (e.g. fakeapi.local)
-	Transport http.RoundTripper // outbound transport (SSRF-guarded in production)
-	Audit     Auditor
-	Tracer    trace.Tracer
+	Transport http.RoundTripper // for hosts the agent chose (SSRF-guarded in production)
+	// UpstreamTransport serves the operator's Upstreams mappings, which may
+	// legitimately be internal addresses (default: a plain transport).
+	UpstreamTransport http.RoundTripper
+	Audit             Auditor
+	Tracer            trace.Tracer
 	// Inject sets credentials on the outbound request; nil = none (Task 7).
 	Inject func(ctx context.Context, orgID, host string, out *http.Request) error
 }
 
 type proxy struct {
-	cfg    ProxyConfig
-	client *http.Client
+	cfg      ProxyConfig
+	client   *http.Client
+	upstream *http.Client
 }
 
 func NewProxy(cfg ProxyConfig) http.Handler {
-	if cfg.Transport == nil {
+	plain := func() http.RoundTripper {
 		t := http.DefaultTransport.(*http.Transport).Clone()
 		t.Proxy = nil
-		cfg.Transport = t
+		return t
 	}
+	if cfg.Transport == nil {
+		cfg.Transport = plain()
+	}
+	if cfg.UpstreamTransport == nil {
+		cfg.UpstreamTransport = plain()
+	}
+	noRedirect := func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	if cfg.Tracer == nil {
 		cfg.Tracer = otel.Tracer("egress")
 	}
-	return &proxy{cfg: cfg, client: &http.Client{
-		Transport:     cfg.Transport,
-		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
-	}}
+	return &proxy{cfg: cfg,
+		client:   &http.Client{Transport: cfg.Transport, CheckRedirect: noRedirect},
+		upstream: &http.Client{Transport: cfg.UpstreamTransport, CheckRedirect: noRedirect},
+	}
 }
 
 // errRefused marks outbound failures the proxy reports as a policy decision.
@@ -233,7 +244,11 @@ func (p *proxy) handle(ctx context.Context, req *http.Request, sid, org string, 
 			return finish(textResponse(http.StatusServiceUnavailable, "credentials unavailable"), "vault_unavailable", 0)
 		}
 	}
-	resp, err := p.client.Do(out)
+	client := p.client
+	if mapped {
+		client = p.upstream
+	}
+	resp, err := client.Do(out)
 	if err != nil {
 		var refused *errRefused
 		if errors.As(err, &refused) {

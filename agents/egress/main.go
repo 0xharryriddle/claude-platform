@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/netip"
 	"os"
 	"os/signal"
 	"strings"
@@ -51,6 +52,14 @@ func run() error {
 	schema := flag.String("schema", "agents", "schema holding sessions and audit")
 	upstreams := kv{}
 	flag.Var(upstreams, "upstream", "host=baseURL mapping (repeatable), e.g. fakeapi.local=http://fakeapi:8310")
+	integrations := kv{}
+	flag.Var(integrations, "integration", "host=integration whose credential is injected (repeatable), e.g. fakeapi.local=fakeapi")
+	var exceptions []netip.Prefix
+	flag.Func("allow-private", "CIDR exempt from the SSRF guard (repeatable; development only)", func(s string) error {
+		p, err := netip.ParsePrefix(s)
+		exceptions = append(exceptions, p)
+		return err
+	})
 	flag.Parse()
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -79,7 +88,10 @@ func run() error {
 		Sessions:  PostgresSessions(pool, *schema),
 		Certs:     NewCertCache(ca, caSigner),
 		Upstreams: upstreams,
+		Transport: GuardedTransport(Guard{Exceptions: exceptions}),
 		Audit:     PostgresAuditor{pool: pool, schema: *schema},
+		Inject: InjectFrom(NewVaultClient(config.Env("VAULT_URL", "http://vault:8320"), os.Getenv("VAULT_EGRESS_TOKEN"), time.Minute),
+			integrations),
 	})
 	srv := &http.Server{Addr: *listen, Handler: handler, ReadHeaderTimeout: 10 * time.Second}
 	go func() {

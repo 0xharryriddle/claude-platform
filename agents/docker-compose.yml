@@ -28,9 +28,11 @@ services:
       - --ca-cert=/ca/ca.pem
       - --ca-key=/ca/ca.key
       - --upstream=fakeapi.local=http://fakeapi:8310
+      - --integration=fakeapi.local=fakeapi
     environment:
       DATABASE_URL: postgres://platform:platform@postgres:5432/platform
       OTEL_EXPORTER_OTLP_ENDPOINT: jaeger:4317
+      VAULT_URL: http://vault:8320
     env_file:
       - path: .dev.env
         required: false
