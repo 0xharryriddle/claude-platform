@@ -6,3 +6,4 @@ pub mod pb {
 pub mod attention;
 pub mod kv;
 pub mod model;
+pub mod scheduler;
