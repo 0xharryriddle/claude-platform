@@ -45,7 +45,7 @@ cargo test --workspace          # test dùng bản giả, không cần Docker
 ./scripts/test-infra.sh         # thêm Redis và Postgres thật
 ```
 
-- 98 test, coverage 84% số dòng. Tokenizer khớp 192 chuỗi mẫu sinh từ HF `tokenizers`.
+- 99 test, coverage 84% số dòng. Tokenizer khớp 192 chuỗi mẫu sinh từ HF `tokenizers`.
 - Overhead của riêng lớp này (từ lúc nhận request tới lúc gọi Inference Layer): p50 16 µs, p99 24 µs.
 - Sau một lượt chạy với model thật: outbox và sổ cái khớp nhau tới từng token.
 

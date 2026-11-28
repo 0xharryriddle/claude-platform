@@ -330,3 +330,50 @@ async fn ratelimit_timeout_fails_open() {
         "did not wait for the slow limiter"
     );
 }
+
+#[tokio::test]
+async fn request_larger_than_org_limit_is_400_and_does_not_lock_the_org() {
+    // An org allowed 100 output tokens per minute asks for 200 in one request:
+    // it can never succeed, and it must not lock the org's other requests out.
+    let mut w = world(FakeInference::text("ok")).await;
+    let small = proto::platform::Limits {
+        rpm: 60,
+        input_tpm: 100_000,
+        output_tpm: 100,
+    };
+    w.auth = Arc::new(FakeAuth::with_key_limits(KEY, "acme", small));
+    let w = rebuild(w).await;
+    let mut big = body("hi", false);
+    big["max_tokens"] = json!(200);
+    let resp = send(&w, big, KEY).await;
+    assert_eq!(resp.status(), 400);
+    assert!(
+        w.rl.reserves().is_empty(),
+        "no reservation for a request that can never fit"
+    );
+    let mut ok = body("hi", false);
+    ok["max_tokens"] = json!(50);
+    assert_eq!(
+        send(&w, ok, KEY).await.status(),
+        200,
+        "the org is not locked out"
+    );
+}
+
+/// Re-serves the router with the (possibly replaced) dependencies of `w`.
+async fn rebuild(w: World) -> World {
+    let app = router(Arc::new(AppState {
+        tokenizer: test_tokenizer(),
+        auth: w.auth.clone(),
+        ratelimit: w.rl.clone(),
+        safety: w.safety.clone(),
+        inference: w.inference.clone(),
+        usage: w.usage.clone(),
+        local: Default::default(),
+        cfg: AppConfig::default(),
+    }));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}/v1/messages", listener.local_addr().unwrap());
+    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    World { url, ..w }
+}

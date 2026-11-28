@@ -63,7 +63,7 @@ cargo test --workspace          # unit, property and HTTP tests with fakes (no D
 ./scripts/test-infra.sh         # the same plus real Redis and Postgres
 ```
 
-98 tests; 84% line coverage with infrastructure enabled
+99 tests; 84% line coverage with infrastructure enabled
 (`cargo llvm-cov --workspace`). The tokenizer is checked against 192
 encodings generated with Hugging Face `tokenizers`.
 

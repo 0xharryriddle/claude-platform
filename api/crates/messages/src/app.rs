@@ -259,6 +259,16 @@ async fn reserve(
     max_tokens: u32,
 ) -> Result<u32, ApiError> {
     let id = &org.org_id;
+    let l = org.limits;
+    // a request bigger than a whole minute of quota can never succeed: say so,
+    // and keep it out of the deny cache so it cannot lock the org out
+    if input_tokens > l.input_tpm || max_tokens > l.output_tpm || l.rpm == 0 {
+        return Err(ApiError::invalid(format!(
+            "request needs {input_tokens} input and {max_tokens} output tokens; \
+             your limits are {} input and {} output tokens per minute",
+            l.input_tpm, l.output_tpm
+        )));
+    }
     if let Some(ms) = s.local.quota.deny_remaining_ms(id) {
         return Err(ApiError::rate_limited(ms));
     }

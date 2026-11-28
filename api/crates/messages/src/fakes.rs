@@ -49,12 +49,16 @@ pub struct FakeAuth {
 
 impl FakeAuth {
     pub fn with_key(key: &str, org: &str) -> Self {
+        Self::with_key_limits(key, org, TEST_LIMITS)
+    }
+
+    pub fn with_key_limits(key: &str, org: &str, limits: Limits) -> Self {
         let mut keys = HashMap::new();
         keys.insert(
             key_hash(key),
             OrgInfo {
                 org_id: org.into(),
-                limits: TEST_LIMITS,
+                limits,
             },
         );
         Self {
