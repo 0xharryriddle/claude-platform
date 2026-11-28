@@ -1,0 +1,16 @@
+[
+  {"content": [
+    {"type": "text", "text": "I'll write a small report script first."},
+    {"type": "tool_use", "id": "toolu_demo_1", "name": "write_file", "input": {"path": "report.py", "content": "import platform, statistics\nlatencies = [12, 15, 11, 19, 14]\nprint(f'python {platform.python_version()}')\nprint(f'p50 latency: {statistics.median(latencies)} ms')\nprint(f'max latency: {max(latencies)} ms')\n"}}
+  ], "stop_reason": "tool_use"},
+  {"content": [
+    {"type": "tool_use", "id": "toolu_demo_2", "name": "bash", "input": {"command": "python3 /workspace/report.py"}}
+  ], "stop_reason": "tool_use"},
+  {"content": [
+    {"type": "text", "text": "Filing the result as an issue."},
+    {"type": "tool_use", "id": "toolu_demo_3", "name": "http_request", "input": {"method": "POST", "url": "https://fakeapi.local/repos/demo/issues", "body": "{\"title\": \"Latency report\", \"body\": \"p50 latency: 14 ms, max latency: 19 ms\"}"}}
+  ], "stop_reason": "tool_use"},
+  {"content": [
+    {"type": "text", "text": "Done: the report ran in the sandbox and the result is filed as issue #1 in demo."}
+  ], "stop_reason": "end_turn"}
+]
