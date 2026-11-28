@@ -20,7 +20,7 @@ use crate::attention::make_attention;
 use crate::cli::Args;
 use crate::kv::{BlockHash, KvCache};
 use crate::model::{FakeModel, LlamaModel, Model, ModelConfig};
-use crate::pb::{self, generate_event::E, node_server::NodeServer};
+use crate::pb::{self, generate_event::E, node_client::NodeClient, node_server::NodeServer};
 use crate::scheduler::{
     EngineConfig, EngineHandle, EngineMsg, FinishReason, GenEvent, GenRequest, PrefillJob,
     spawn_engine,
@@ -30,6 +30,8 @@ use crate::scheduler::{
 pub const FAKE_VOCAB: u32 = 49_152;
 /// How often the KV event stream flushes (also its heartbeat).
 pub const KV_EVENT_INTERVAL: Duration = Duration::from_millis(50);
+/// A remote prefill slower than this is abandoned for local prefill.
+pub const PREFILL_TIMEOUT: Duration = Duration::from_secs(10);
 
 type GrpcStream<T> = Pin<Box<dyn Stream<Item = Result<T, Status>> + Send>>;
 
@@ -79,13 +81,60 @@ pub async fn spawn_node(args: &Args) -> anyhow::Result<(SocketAddr, JoinHandle<(
     Ok((addr, task))
 }
 
-/// Remote prefill worker (Task 8). For now every job falls back to local prefill.
+/// Remote prefill worker: one task per job, so a slow prefill node never
+/// delays another sequence. Any failure (connect, RPC, bad bytes, timeout)
+/// becomes `KvFailed` and the engine prefills locally; block counts and sizes
+/// are validated by the engine.
 pub async fn run_prefill_jobs(
     mut jobs: mpsc::UnboundedReceiver<PrefillJob>,
     engine: std::sync::mpsc::Sender<EngineMsg>,
 ) {
     while let Some(job) = jobs.recv().await {
-        let _ = engine.send(EngineMsg::KvFailed { seq_id: job.seq_id });
+        let engine = engine.clone();
+        tokio::spawn(async move {
+            let seq_id = job.seq_id;
+            let msg = match tokio::time::timeout(PREFILL_TIMEOUT, fetch_blocks(job)).await {
+                Ok(Ok(blocks)) => EngineMsg::KvReady { seq_id, blocks },
+                Ok(Err(e)) => {
+                    eprintln!("remote prefill for seq {seq_id} failed, prefilling locally: {e:#}");
+                    EngineMsg::KvFailed { seq_id }
+                }
+                Err(_) => {
+                    eprintln!("remote prefill for seq {seq_id} timed out, prefilling locally");
+                    EngineMsg::KvFailed { seq_id }
+                }
+            };
+            let _ = engine.send(msg);
+        });
+    }
+}
+
+async fn fetch_blocks(job: PrefillJob) -> anyhow::Result<Vec<(u32, Vec<f32>)>> {
+    let mut client = NodeClient::connect(with_scheme(&job.addr))
+        .await
+        .with_context(|| format!("connect {}", job.addr))?;
+    let mut stream = client
+        .prefill(pb::PrefillRequest {
+            request_id: job.seq_id.to_string(),
+            token_ids: job.token_ids,
+            missing_blocks: job.missing_blocks,
+        })
+        .await?
+        .into_inner();
+    let mut blocks = Vec::new();
+    while let Some(b) = stream.message().await? {
+        let data = f32_from_le_bytes(&b.data).context("KV block is not whole f32s")?;
+        blocks.push((b.block_index, data));
+    }
+    Ok(blocks)
+}
+
+/// Accept `host:port` as well as a full URI.
+pub fn with_scheme(addr: &str) -> String {
+    if addr.contains("://") {
+        addr.to_string()
+    } else {
+        format!("http://{addr}")
     }
 }
 
