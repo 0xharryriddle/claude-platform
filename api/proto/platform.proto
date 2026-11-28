@@ -1,0 +1,29 @@
+syntax = "proto3";
+package platform;
+
+message Empty {}
+message Limits { uint32 rpm = 1; uint32 input_tpm = 2; uint32 output_tpm = 3; }
+message Cost   { uint32 requests = 1; uint32 input_tokens = 2; uint32 output_tokens = 3; }
+
+service Auth { rpc VerifyKey(VerifyKeyRequest) returns (VerifyKeyResponse); }
+message VerifyKeyRequest  { bytes key_sha256 = 1; }
+message VerifyKeyResponse { bool valid = 1; string org_id = 2; Limits limits = 3; }
+
+service RateLimit {
+  rpc Reserve(ReserveRequest) returns (ReserveResponse);
+  rpc Refund(RefundRequest)   returns (Empty);
+  rpc Lease(LeaseRequest)     returns (LeaseResponse);
+}
+message ReserveRequest  { string org_id = 1; Limits limits = 2; Cost cost = 3; }
+message ReserveResponse { bool allowed = 1; uint32 retry_after_ms = 2; }
+message RefundRequest   { string org_id = 1; Limits limits = 2; Cost cost = 3; }
+message LeaseRequest    { string org_id = 1; Limits limits = 2; Cost want = 3; }
+message LeaseResponse   { Cost granted = 1; uint32 ttl_ms = 2; }
+
+service Safety {
+  rpc ClassifyInput(ClassifyInputRequest) returns (Verdict);
+  rpc ClassifyOutput(stream OutputWindow) returns (stream Verdict);
+}
+message ClassifyInputRequest { string request_id = 1; string text = 2; }
+message OutputWindow { uint64 seq = 1; string text = 2; }
+message Verdict      { uint64 seq = 1; bool allowed = 2; string category = 3; }
