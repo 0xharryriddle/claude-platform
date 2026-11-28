@@ -33,7 +33,7 @@ Với model thật (tải khoảng 270 MB):
 ```bash
 ./scripts/fetch-model.sh            # tải về models/smollm2-135m/
 ./scripts/up.sh --attn paged
-MODEL_DIR=models/smollm2-135m cargo test --release -- --ignored
+MODEL_DIR=models/smollm2-135m cargo test --release -- --ignored --test-threads=1
 ```
 
 Engine nhận token id, không nhận text. Tokenizer thuộc lớp Messages API.

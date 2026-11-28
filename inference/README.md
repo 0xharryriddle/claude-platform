@@ -43,7 +43,7 @@ With the real model (~270 MB download):
 ```bash
 ./scripts/fetch-model.sh            # into models/smollm2-135m/
 ./scripts/up.sh --attn paged        # real cluster
-MODEL_DIR=models/smollm2-135m cargo test --release -- --ignored   # real-model tests
+MODEL_DIR=models/smollm2-135m cargo test --release -- --ignored --test-threads=1   # real-model tests
 ```
 
 The engine takes token ids, not text: there is no tokenizer in this layer

@@ -1,6 +1,7 @@
 //! Real-model smoke test of the whole cluster (prefill + decode + gateway).
 //! Needs the weights: `./scripts/fetch-model.sh`, then
-//! `MODEL_DIR=models/smollm2-135m cargo test --release --test smoke -- --ignored`.
+//! `MODEL_DIR=models/smollm2-135m cargo test --release --test smoke -- --ignored --test-threads=1`
+//! (one at a time: each test loads the 135M model, ~0.6 GB of f32 per engine).
 
 use clap::Parser;
 use inference::cli::Args;
@@ -79,4 +80,41 @@ async fn real_model_cluster_is_deterministic_and_caches() {
         "greedy decoding must be deterministic"
     );
     assert!(runs[1].1 > 0, "second run should reuse the cached prefix");
+}
+
+/// Semantic check that a consistent math error (e.g. wrong RoPE layout) would
+/// fail: greedy decoding must complete a well-known fact, with both kernels.
+/// Token ids come from SmolLM2's tokenizer.json vocab.
+#[tokio::test]
+#[ignore = "needs model weights (MODEL_DIR)"]
+async fn real_model_completes_known_facts() {
+    use inference::scheduler::{GenEvent, GenRequest};
+    let dir = std::env::var("MODEL_DIR").expect("set MODEL_DIR to the SmolLM2-135M directory");
+    // "The capital of France is" → " Paris"; "The capital of Germany is" → " Berlin"
+    let cases = [
+        (vec![504, 3575, 282, 4649, 314], 7042),
+        (vec![504, 3575, 282, 4521, 314], 11452),
+    ];
+    for attn in ["gather", "paged"] {
+        let a = args(&dir, &["--role", "decode", "--attn", attn]);
+        let (engine, _jobs) = inference::node::build_engine(&a).unwrap();
+        for (prompt, want) in &cases {
+            let mut rx = engine
+                .generate(GenRequest {
+                    request_id: "fact".into(),
+                    token_ids: prompt.clone(),
+                    max_tokens: 1,
+                    temperature: 0.0,
+                    seed: 0,
+                    prefill_addr: None,
+                })
+                .unwrap();
+            let first = rx.recv().await.unwrap();
+            assert_eq!(
+                first,
+                GenEvent::Token(*want),
+                "attn {attn}, prompt {prompt:?}"
+            );
+        }
+    }
 }
