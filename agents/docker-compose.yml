@@ -17,6 +17,31 @@ services:
       - "127.0.0.1:16686:16686"
     networks: [egress-net]
 
+  # The only peer a sandbox can reach. Joins the internal sandbox network,
+  # the default network (Postgres) and egress-net (the outside world).
+  egress:
+    build:
+      context: .
+      dockerfile: egress/Dockerfile
+    image: agents-egress
+    command:
+      - --ca-cert=/ca/ca.pem
+      - --ca-key=/ca/ca.key
+      - --upstream=fakeapi.local=http://fakeapi:8310
+    environment:
+      DATABASE_URL: postgres://platform:platform@postgres:5432/platform
+      OTEL_EXPORTER_OTLP_ENDPOINT: jaeger:4317
+    env_file:
+      - path: .dev.env
+        required: false
+    volumes:
+      - ./ca:/ca:ro
+    networks: [sandbox-net, egress-net, default]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles: [platform]
+
 networks:
   sandbox-net:
     internal: true
