@@ -1,0 +1,12 @@
+#!/bin/sh
+# http-request METHOD URL [BODY]
+# The http_request tool: goes out through HTTPS_PROXY (the egress proxy,
+# authenticated by the session token in the proxy URL) and carries the
+# trace context and idempotency key of the tool call.
+set -eu
+method=$1 url=$2 body=${3:-}
+set -- -sS --max-time 60 -X "$method" \
+  -H "traceparent: ${TRACEPARENT:-}" -H "Idempotency-Key: ${IDEMPOTENCY_KEY:-}" \
+  -H "Content-Type: application/json" -w '\nHTTP %{http_code}\n'
+if [ -n "$body" ]; then set -- "$@" --data-binary "$body"; fi
+exec curl "$@" "$url"
