@@ -16,7 +16,7 @@ Muốn dùng production thì xem vLLM, SGLang, mistral.rs, Dynamo, Envoy, Tempor
 | Lớp | Nội dung | Trạng thái |
 |---|---|---|
 | **Inference Layer** ([`inference/`](inference/)) | Mini inference engine Rust + candle, CPU, SmolLM2-135M. Gồm: paged KV cache + prefix cache, 2 attention kernel (gather vs paged), continuous batching, tách prefill/decode, router nhận biết KV | Xong (Task 1–10), xem [README](inference/README.vi.md) |
-| Messages API Layer | Rust: rate limiter 2 tầng, tokenizer, safety, streaming SSE, billing | Chưa bắt đầu |
+| **Messages API Layer** ([`api/`](api/)) | Năm service Rust: `/v1/messages` tương thích Anthropic (stream, tool use), tokenizer BPE tự viết, rate limit 2 tầng, safety giữ lại output qua bidi stream, billing outbox | Xong (Task 1–10), xem [README](api/README.vi.md) |
 | Managed Agents Layer | Go: durable agent, event log, sandbox, egress proxy | Chưa bắt đầu |
 | Client & Edge Layer | Anycast, L4 Maglev, L7 P2C/draining | Chưa bắt đầu |
 
@@ -26,7 +26,15 @@ Muốn dùng production thì xem vLLM, SGLang, mistral.rs, Dynamo, Envoy, Tempor
 - [Spec Inference Layer](docs/specs/2026-11-28-layer3-inference-design.md)
 - [Plan Inference Layer](docs/plans/2026-11-28-layer3-inference.md)
 
-## Chạy thử (Inference Layer)
+## Chạy thử
+
+Nói chuyện với model qua toàn bộ nền tảng (cần Docker):
+
+```bash
+cd api && ./scripts/up.sh --real-model
+```
+
+Rồi làm theo [api/README.vi.md](api/README.vi.md). Chỉ chạy riêng Inference Layer:
 
 ```bash
 cd inference

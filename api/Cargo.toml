@@ -1,0 +1,44 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.dependencies]
+anyhow = "1.0.105"
+async-stream = "0.3.6"
+axum = "0.8.9"
+bytes = "1.12.2"
+clap = { version = "4.6.10", features = ["derive", "env"] }
+futures = "0.3.34"
+prost = "0.14.6"
+protoc-bin-vendored = "3.3.0"
+proptest = "1.12.0"
+rand = "0.9.5"
+redis = { version = "1.8.3", default-features = false, features = ["script", "tokio-comp"] }
+regex = "1.13.2"
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "stream"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = "0.10.9"
+tokio = { version = "1.54.1", features = ["full"] }
+tokio-postgres = { version = "0.7.18", features = ["with-uuid-1", "with-serde_json-1"] }
+tokio-stream = { version = "0.1.19", features = ["net"] }
+tonic = "0.14.9"
+tonic-prost = "0.14.9"
+tonic-prost-build = "0.14.9"
+tower = { version = "0.5.3", features = ["util"] }
+uuid = { version = "1.29.3", features = ["v4", "serde"] }
+proto = { path = "crates/proto" }
+common = { path = "crates/common" }
+
+# ponytail: debug info off to keep the build directory small; set debug = 1 when space allows
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.test]
+debug = 0
+incremental = false
