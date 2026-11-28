@@ -2,6 +2,7 @@
 //! be benchmarked against each other: `gather` (framework) and `paged` (own code).
 
 pub mod gather;
+pub mod paged;
 
 use candle_core::{Result, Tensor};
 
@@ -34,7 +35,7 @@ pub trait Attention: Send {
 pub fn make_attention(kind: AttnKind, n_heads: usize, n_kv_heads: usize) -> Box<dyn Attention> {
     match kind {
         AttnKind::Gather => Box::new(GatherAttention::new(n_heads, n_kv_heads)),
-        AttnKind::Paged => unimplemented!("paged kernel lands in Task 4"),
+        AttnKind::Paged => Box::new(paged::PagedAttention::new(n_heads, n_kv_heads)),
     }
 }
 
