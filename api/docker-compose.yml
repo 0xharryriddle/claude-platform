@@ -1,3 +1,5 @@
+name: platform
+
 # Infrastructure for the Messages API Layer: Redis (rate limiting) and Postgres (auth, outbox, ledger).
 services:
   redis:

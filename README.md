@@ -20,7 +20,7 @@ Temporal and friends.
 |---|---|---|
 | **Inference Layer** ([`inference/`](inference/)) | Mini inference engine in Rust + candle, CPU, SmolLM2-135M: paged KV cache with prefix caching, two attention kernels (gather vs paged), continuous batching, disaggregated prefill, KV-aware router | Done (Tasks 1–10), see its [README](inference/README.md) |
 | **Messages API Layer** ([`api/`](api/)) | Five Rust services: Anthropic-compatible `/v1/messages` with streaming and tool use, hand-written BPE tokenizer, two-tier rate limiting (Redis Lua + local lease), safety hold-back over a bidirectional stream, transactional billing outbox | Done (Tasks 1–10), see its [README](api/README.md) |
-| Managed Agents Layer | Go: durable agent runtime, event log, sandbox, egress proxy | Not started |
+| **Managed Agents Layer** ([`agents/`](agents/)) | Go services: durable agent loop over a fenced Postgres event log, crash recovery with idempotency keys, Docker sandbox, TLS-terminating egress proxy (allowlist, SSRF guard, credential injection from a vault), OpenTelemetry traces | Done (Tasks 1–11), see its [README](agents/README.md) |
 | Client & Edge Layer | Anycast, L4 Maglev load balancing, L7 P2C and draining | Not started |
 
 ## Documents
@@ -30,6 +30,8 @@ Temporal and friends.
   how to solve them, with exercises.
 - [Inference Layer spec](docs/specs/2026-11-28-layer3-inference-design.md)
 - [Inference Layer plan](docs/plans/2026-11-28-layer3-inference.md)
+- [Managed Agents Layer spec](docs/specs/2026-11-29-managed-agents-layer-design.md)
+- [Managed Agents Layer plan](docs/plans/2026-11-29-managed-agents-layer.md)
 
 ## Try it
 

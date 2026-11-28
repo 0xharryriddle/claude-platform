@@ -739,6 +739,8 @@ ON CONFLICT (request_uuid) DO NOTHING;     -- nhận trùng thì bỏ qua</code>
 </ul></div>
 
 <h2 id="c10">10. Layer 2B: Managed Agents</h2>
+<div class="box ex" style="border-style:solid"><b class="lbl" style="color:var(--accent)">Đã build trong <code>agents/</code></b>
+<p>Chương này đã được hiện thực bằng các service Go: <code>agentd</code> (API, worker pool, agent loop), <code>egress</code> (proxy terminate TLS), <code>vault</code>, cùng một API ngoài giả lập và một model theo kịch bản cho demo tất định. Mỗi bước của một turn là một lần append có điều kiện vào event log Postgres (<code>seq</code> kế tiếp + epoch của lease); giết <code>agentd</code> khi request tạo issue đang bay thì turn vẫn xong ở epoch 2 với đúng một issue, nhờ idempotency key. Từ network sandbox không tới được Internet, cloud metadata, Postgres, vault hay host; qua proxy thì mọi đích nội bộ đều bị chặn SSRF kể cả khi nằm trong allowlist. Mỗi turn một trace: <code>AGENT</code> → <code>CHAT_MODEL</code> / <code>TOOL</code> → <code>HTTP</code>. Khác với bản phác thảo dưới đây: payload nằm ngay trong log (chưa có object storage, chưa có checkpoint); token sandbox đi trong URL proxy; lệnh cancel chặn worker đang chạy bằng cách chiếm <code>seq</code> kế tiếp. Xem <a href="../agents/README.vi.md">agents/README.vi.md</a>.</p></div>
 <h3>10.1 Agent loop là một state machine</h3>
 <pre class="mermaid wide">
 stateDiagram-v2
@@ -1105,9 +1107,10 @@ CPU không phải tín hiệu tốt cho tầng inference: GPU bận 100% là bì
 <tr><td>Nửa ký tự UTF-8 trong stream</td><td>2A</td><td>Token cắt giữa ký tự nhiều byte</td><td>Giữ byte chưa hoàn chỉnh trong buffer</td><td><span class="chip will">Sẽ gặp</span></td></tr>
 <tr><td>Tokenizer lệch model</td><td>2A↔L3</td><td>Hai bản vocab khác phiên bản</td><td>Một nguồn, kiểm hash khi khởi động</td><td><span class="chip will">Sẽ gặp</span></td></tr>
 <tr><td>Shadow gây tác dụng phụ</td><td>2A</td><td>Nhánh ngầm cũng billing, trừ hạn mức</td><td>Nhánh ngầm chỉ đọc, dừng ở ranh giới</td><td><span class="chip will">Sẽ gặp</span></td></tr>
-<tr><td>Tool chạy hai lần khi phục hồi</td><td>2B</td><td>Chết giữa INTENT và RESULT</td><td>Khoá idempotency gửi tới API ngoài; kiểm trạng thái</td><td><span class="chip will">Sẽ gặp</span></td></tr>
-<tr><td>Hai worker cùng một session</td><td>2B</td><td>Worker cũ treo rồi tỉnh lại</td><td>Lease + fencing epoch, append có điều kiện</td><td><span class="chip will">Sẽ gặp</span></td></tr>
-<tr><td>Tuồn dữ liệu qua domain được phép</td><td>2B</td><td>Allowlist chỉ theo domain</td><td>Luật theo method + path, token phạm vi hẹp, audit</td><td><span class="chip will">Sẽ gặp</span></td></tr>
+<tr><td>Tool chạy hai lần khi phục hồi</td><td>2B</td><td>Chết giữa INTENT và RESULT</td><td>Khoá idempotency gửi tới API ngoài; kiểm trạng thái</td><td><span class="chip met">Đã gặp</span></td></tr>
+<tr><td>Hai worker cùng một session</td><td>2B</td><td>Worker cũ treo rồi tỉnh lại</td><td>Lease + fencing epoch, append có điều kiện</td><td><span class="chip met">Đã gặp</span></td></tr>
+<tr><td>Tuồn dữ liệu qua domain được phép</td><td>2B</td><td>Allowlist chỉ theo domain</td><td>Luật theo method + path, token phạm vi hẹp, audit</td><td><span class="chip met">Đã gặp</span></td></tr>
+<tr><td>Lỗi telemetry của chính docker CLI lọt vào output của tool</td><td>2B</td><td>CLI là process con: kế thừa biến <code>OTEL_*</code> của agentd và ghi chẩn đoán vào output bị bắt</td><td>Chạy CLI với môi trường không có <code>OTEL_*</code>; có test chạy <code>echo hi</code> khi các biến này được đặt</td><td><span class="chip met">Đã gặp</span></td></tr>
 <tr><td>Event log phình to</td><td>2B</td><td>Session dài</td><td>Checkpoint, artifact để ở object storage</td><td><span class="chip will">Sẽ gặp</span></td></tr>
 <tr><td>QUIC đổi mạng tới sai L7</td><td>Edge</td><td>Hash theo 5-tuple</td><td>Định tuyến theo Connection ID</td><td><span class="chip will">Sẽ gặp</span></td></tr>
 </tbody></table></div>

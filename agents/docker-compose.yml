@@ -1,0 +1,84 @@
+# Infrastructure for the Managed Agents Layer. Postgres is shared with the
+# Messages API Layer (included below); this file adds Jaeger and the sandbox
+# networks, and (profile "platform") the egress proxy, the vault and fakeapi.
+# sandbox-net is internal: containers on it have no route out, and the egress
+# proxy is their only reachable peer.
+name: platform
+
+include:
+  - ../api/docker-compose.yml
+
+services:
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "127.0.0.1:4317:4317"
+      - "127.0.0.1:16686:16686"
+    networks: [egress-net]
+
+  # The only peer a sandbox can reach. Joins the internal sandbox network,
+  # the default network (Postgres) and egress-net (the outside world).
+  egress:
+    build:
+      context: .
+      args: { SERVICE: egress }
+    image: agents-egress
+    command:
+      - --ca-cert=/ca/ca.pem
+      - --ca-key=/ca/ca.key
+      - --upstream=fakeapi.local=http://fakeapi:8310
+      - --integration=fakeapi.local=fakeapi
+    environment:
+      DATABASE_URL: postgres://platform:platform@postgres:5432/platform
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+      VAULT_URL: http://vault:8320
+    env_file:
+      - path: .dev.env
+        required: false
+    volumes:
+      - ./ca:/ca:ro
+    networks: [sandbox-net, egress-net, default]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles: [platform]
+
+  # Secrets: written by agentd (host, :8320), read by egress. Not on sandbox-net.
+  vault:
+    build:
+      context: .
+      args: { SERVICE: vault }
+    image: agents-vault
+    command: [--listen=0.0.0.0:8320]
+    environment:
+      DATABASE_URL: postgres://platform:platform@postgres:5432/platform
+    env_file:
+      - path: .dev.env
+        required: false
+    ports: ["127.0.0.1:8320:8320"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles: [platform]
+
+  # The demo's external API (reached by egress as fakeapi.local).
+  fakeapi:
+    build:
+      context: .
+      args: { SERVICE: fakeapi }
+    image: agents-fakeapi
+    # A slow API (2 s per new issue) gives crash-demo.sh a window to kill
+    # agentd while the request is in flight.
+    command: [--listen=0.0.0.0:8310, --delay=2s]
+    env_file:
+      - path: .dev.env
+        required: false
+    ports: ["127.0.0.1:8310:8310"]
+    profiles: [platform]
+
+networks:
+  sandbox-net:
+    internal: true
+  egress-net: {}

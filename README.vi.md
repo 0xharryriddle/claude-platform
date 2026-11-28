@@ -17,7 +17,7 @@ Muốn dùng production thì xem vLLM, SGLang, mistral.rs, Dynamo, Envoy, Tempor
 |---|---|---|
 | **Inference Layer** ([`inference/`](inference/)) | Mini inference engine Rust + candle, CPU, SmolLM2-135M. Gồm: paged KV cache + prefix cache, 2 attention kernel (gather vs paged), continuous batching, tách prefill/decode, router nhận biết KV | Xong (Task 1–10), xem [README](inference/README.vi.md) |
 | **Messages API Layer** ([`api/`](api/)) | Năm service Rust: `/v1/messages` tương thích Anthropic (stream, tool use), tokenizer BPE tự viết, rate limit 2 tầng, safety giữ lại output qua bidi stream, billing outbox | Xong (Task 1–10), xem [README](api/README.vi.md) |
-| Managed Agents Layer | Go: durable agent, event log, sandbox, egress proxy | Chưa bắt đầu |
+| **Managed Agents Layer** ([`agents/`](agents/)) | Các service Go: agent loop bền vững trên event log Postgres có fencing, khôi phục sau crash bằng idempotency key, sandbox Docker, egress proxy terminate TLS (allowlist, chặn SSRF, gắn credential từ vault), trace OpenTelemetry | Xong (Task 1–11), xem [README](agents/README.vi.md) |
 | Client & Edge Layer | Anycast, L4 Maglev, L7 P2C/draining | Chưa bắt đầu |
 
 ## Tài liệu
