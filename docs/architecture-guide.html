@@ -738,6 +738,8 @@ ON CONFLICT (request_uuid) DO NOTHING;     -- duplicates are ignored</code></pre
 </ul></div>
 
 <h2 id="c10">10. Managed Agents Layer</h2>
+<div class="box ex" style="border-style:solid"><b class="lbl" style="color:var(--accent)">Built in <code>agents/</code></b>
+<p>This chapter is implemented as Go services: <code>agentd</code> (API, worker pool, agent loop), <code>egress</code> (TLS-terminating proxy), <code>vault</code>, plus a fake external API and a scripted model for deterministic demos. Every step of a turn is a conditional append to a Postgres event log (next <code>seq</code> + lease epoch); killing <code>agentd</code> while an issue request is in flight ends with the turn finished at epoch 2 and exactly one issue, thanks to the idempotency key. From the sandbox network, the Internet, cloud metadata, Postgres, the vault and the host are unreachable, and through the proxy every internal target is refused by the SSRF guard even when allowlisted. One trace per turn: <code>AGENT</code> → <code>CHAT_MODEL</code> / <code>TOOL</code> → <code>HTTP</code>. Differences from the sketch below: payloads live in the log itself (no object storage, no checkpoints); the sandbox token travels in the proxy URL; cancellation fences the running worker by taking the next <code>seq</code>. See <a href="../agents/README.md">agents/README.md</a>.</p></div>
 <h3>10.1 The agent loop is a state machine</h3>
 <pre class="mermaid wide">
 stateDiagram-v2
@@ -1119,9 +1121,10 @@ CPU is a poor signal for the inference tier: a GPU at 100% is normal and good. T
 <tr><td>Half a UTF-8 character in the stream</td><td>Messages API</td><td>A token boundary inside a multi-byte character</td><td>Buffer incomplete bytes</td><td><span class="chip will">Will meet</span></td></tr>
 <tr><td>Tokenizer out of sync with the model</td><td>Messages API ↔ Inference</td><td>Two different vocabulary versions</td><td>One source, hash checked at startup</td><td><span class="chip will">Will meet</span></td></tr>
 <tr><td>Shadow traffic with side effects</td><td>Messages API</td><td>The shadow path also bills and spends quota</td><td>Shadow path is read-only and stops at the boundary</td><td><span class="chip will">Will meet</span></td></tr>
-<tr><td>A tool runs twice during recovery</td><td>Managed Agents</td><td>Crash between INTENT and RESULT</td><td>Idempotency keys to external APIs; check external state</td><td><span class="chip will">Will meet</span></td></tr>
-<tr><td>Two workers on one session</td><td>Managed Agents</td><td>An old worker hangs and wakes up</td><td>Lease + fencing epoch, conditional appends</td><td><span class="chip will">Will meet</span></td></tr>
-<tr><td>Exfiltration through an allowed domain</td><td>Managed Agents</td><td>Domain-only allow lists</td><td>Method + path rules, narrow-scope tokens, audit</td><td><span class="chip will">Will meet</span></td></tr>
+<tr><td>A tool runs twice during recovery</td><td>Managed Agents</td><td>Crash between INTENT and RESULT</td><td>Idempotency keys to external APIs; check external state</td><td><span class="chip met">Met</span></td></tr>
+<tr><td>Two workers on one session</td><td>Managed Agents</td><td>An old worker hangs and wakes up</td><td>Lease + fencing epoch, conditional appends</td><td><span class="chip met">Met</span></td></tr>
+<tr><td>Exfiltration through an allowed domain</td><td>Managed Agents</td><td>Domain-only allow lists</td><td>Method + path rules, narrow-scope tokens, audit</td><td><span class="chip met">Met</span></td></tr>
+<tr><td>The docker CLI's own telemetry errors appear in tool output</td><td>Managed Agents</td><td>The CLI is a child process: it inherits agentd's <code>OTEL_*</code> settings and writes diagnostics to the captured output</td><td>Give the CLI an environment without <code>OTEL_*</code>; a test runs <code>echo hi</code> with them set</td><td><span class="chip met">Met</span></td></tr>
 <tr><td>Event logs growing without bound</td><td>Managed Agents</td><td>Long sessions</td><td>Checkpoints, artifacts in object storage</td><td><span class="chip will">Will meet</span></td></tr>
 <tr><td>QUIC network change lands on the wrong L7</td><td>Edge</td><td>Hashing on the 5-tuple</td><td>Route by Connection ID</td><td><span class="chip will">Will meet</span></td></tr>
 </tbody></table></div>

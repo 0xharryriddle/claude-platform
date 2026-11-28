@@ -5,6 +5,7 @@ package otelx
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc"
@@ -32,7 +33,13 @@ func Setup(ctx context.Context, service, endpoint string) (func(context.Context)
 	if endpoint == "" {
 		return func(context.Context) error { return nil }, nil
 	}
-	exp, err := otlptracegrpc.New(ctx, otlptracegrpc.WithEndpoint(endpoint), otlptracegrpc.WithInsecure())
+	// The SDK also reads OTEL_EXPORTER_OTLP_ENDPOINT itself and wants a URL;
+	// accept both "http://host:4317" and "host:4317".
+	where := otlptracegrpc.WithEndpoint(endpoint)
+	if strings.Contains(endpoint, "://") {
+		where = otlptracegrpc.WithEndpointURL(endpoint)
+	}
+	exp, err := otlptracegrpc.New(ctx, where, otlptracegrpc.WithInsecure())
 	if err != nil {
 		return nil, fmt.Errorf("otlp exporter: %w", err)
 	}

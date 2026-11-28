@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func post(h http.Handler, tok, key, body string) *httptest.ResponseRecorder {
@@ -72,4 +73,23 @@ func TestListIssues(t *testing.T) {
 	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"title":"a"`) {
 		t.Fatalf("list = %d %s", rec.Code, rec.Body)
 	}
+}
+
+// A slow API records the issue before it answers: a client that dies while
+// waiting has still created it (the case idempotency keys exist for).
+func TestDelayRecordsBeforeReplying(t *testing.T) {
+	h := NewServer([]string{"good"})
+	h.Delay = 50 * time.Millisecond
+	done := make(chan struct{})
+	go func() { post(h, "good", "k1", `{"title":"slow"}`); close(done) }()
+	time.Sleep(20 * time.Millisecond)
+	if n := len(issues(t, h)); n != 1 {
+		t.Fatalf("issues while replying = %d, want 1", n)
+	}
+	select {
+	case <-done:
+		t.Fatal("replied before the delay")
+	default:
+	}
+	<-done
 }

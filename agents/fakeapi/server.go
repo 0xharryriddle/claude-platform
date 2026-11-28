@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 	"sync"
+	"time"
 )
 
 // Issue as stored. AuthToken records which credential created it, so tests
@@ -25,6 +26,9 @@ type reply struct {
 
 // Server is a tiny GitHub-like API standing in for an external service.
 type Server struct {
+	// Delay holds each new issue's reply after the issue is recorded, like a
+	// slow API whose response can be lost (crash-demo uses it).
+	Delay  time.Duration
 	tokens []string
 	mu     sync.Mutex
 	issues []Issue
@@ -63,10 +67,10 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request, tok string) {
 	}
 	key := r.Header.Get("Idempotency-Key")
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	if prev, ok := s.seen[key]; ok && key != "" {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(prev.status)
+		s.mu.Unlock()
 		_, _ = w.Write(prev.body)
 		return
 	}
@@ -76,6 +80,8 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request, tok string) {
 	if key != "" {
 		s.seen[key] = reply{http.StatusCreated, body}
 	}
+	s.mu.Unlock()
+	time.Sleep(s.Delay)
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 	_, _ = w.Write(body)

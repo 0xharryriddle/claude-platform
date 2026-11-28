@@ -120,3 +120,13 @@ func TestDockerFindAlive(t *testing.T) {
 }
 
 func TestMain(m *testing.M) { os.Exit(m.Run()) }
+
+// The docker CLI is itself instrumented with OpenTelemetry; agentd's OTEL_*
+// settings must not reach it, or its diagnostics land in tool output.
+func TestDockerOutputFreeOfCLIDiagnostics(t *testing.T) {
+	t.Setenv("OTEL_EXPORTER_OTLP_ENDPOINT", "127.0.0.1:4317")
+	box := acquire(t, dockerSandbox(t))
+	if res := run(t, box, "echo hi"); res.Output != "hi\n" {
+		t.Fatalf("output = %q", res.Output)
+	}
+}

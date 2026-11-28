@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"os"
 	"os/exec"
 	"sort"
 	"strconv"
@@ -53,6 +54,7 @@ func NewDocker(cfg DockerConfig) *Docker {
 
 func docker(ctx context.Context, stdin []byte, args ...string) (string, int, error) {
 	cmd := exec.CommandContext(ctx, "docker", args...)
+	cmd.Env = cliEnv()
 	if stdin != nil {
 		cmd.Stdin = bytes.NewReader(stdin)
 	}
@@ -64,6 +66,18 @@ func docker(ctx context.Context, stdin []byte, args ...string) (string, int, err
 		return out.String(), exit.ExitCode(), nil
 	}
 	return out.String(), 0, err
+}
+
+// cliEnv is agentd's environment minus OTEL_*: the docker CLI is itself
+// instrumented and would otherwise write its diagnostics into tool output.
+func cliEnv() []string {
+	var env []string
+	for _, kv := range os.Environ() {
+		if !strings.HasPrefix(kv, "OTEL_") {
+			env = append(env, kv)
+		}
+	}
+	return env
 }
 
 func randomName() string {
