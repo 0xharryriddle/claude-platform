@@ -3,3 +3,9 @@ models/
 bench-results.jsonl
 lab/certs/
 lab/results.jsonl
+web/bff/dist/*
+!web/bff/dist/.gitkeep
+web/ui/node_modules/
+web/ui/test-results/
+web/ui/playwright-report/
+web/ui/coverage/
