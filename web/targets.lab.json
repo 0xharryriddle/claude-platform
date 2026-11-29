@@ -1,0 +1,5 @@
+{"targets": [
+  {"name": "edge", "url": "https://10.100.0.1", "ca_file": "/certs/ca.pem", "models": ["fake-model"]},
+  {"name": "direct", "url": "http://host.docker.internal:8080", "key_env": "PLATFORM_API_KEY",
+   "models": ["smollm2-135m-instruct"]}
+]}

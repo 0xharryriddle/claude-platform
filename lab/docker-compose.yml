@@ -138,6 +138,23 @@ services:
     command: ["backend", "backend", "--name", "backend-3"]
     networks:
       backbone: {ipv4_address: 10.9.0.33}
+  web:
+    profiles: [web]
+    build:
+      context: ..
+      dockerfile: web/Dockerfile
+    image: edge-web
+    container_name: web
+    hostname: web
+    init: true
+    cap_add: [NET_ADMIN]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    environment: {ROUTE_VIA: 10.0.0.2, PLATFORM_API_KEY: "${PLATFORM_API_KEY:-}"}
+    volumes: ["./certs:/certs:ro", "../web/targets.lab.json:/targets.json:ro"]
+    ports: ["127.0.0.1:8090:8090"]
+    networks:
+      internet: {ipv4_address: 10.0.0.20}
+      web-pub: {}
 
 networks:
   internet:
@@ -164,3 +181,4 @@ networks:
     internal: true
     driver_opts: {com.docker.network.bridge.name: edge-backbone}
     ipam: {config: [{subnet: 10.9.0.0/24}]}
+  web-pub: {}   # not internal: publishes the BFF on the host
