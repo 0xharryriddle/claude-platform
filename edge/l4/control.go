@@ -57,6 +57,7 @@ type Controller struct {
 type nodeState struct {
 	tr     health.Tracker
 	up     bool
+	mac    string // last MAC written to the data plane
 	last   Result
 	purged bool
 }
@@ -70,6 +71,9 @@ func (c *Controller) Tick(ctx context.Context) error {
 		st := &c.state[i]
 		st.last = c.Check(ctx, n)
 		up, changed := st.tr.Observe(st.last == Up)
+		if up && !changed {
+			c.refreshMAC(i) // a recreated L7 keeps its IP but gets a new MAC
+		}
 		if changed && up {
 			if err := c.useBackend(i); err != nil {
 				slog.Warn("backend not usable", "node", n.Name, "err", err)
@@ -120,7 +124,22 @@ func (c *Controller) useBackend(i int) error {
 	if err != nil {
 		return err
 	}
-	return c.Maps.SetBackend(uint32(i), Backend{IP: n.IP, MAC: mac})
+	if err := c.Maps.SetBackend(uint32(i), Backend{IP: n.IP, MAC: mac}); err != nil {
+		return err
+	}
+	c.state[i].mac = mac.String()
+	return nil
+}
+
+func (c *Controller) refreshMAC(i int) {
+	mac, err := c.Resolve(c.Nodes[i].IP)
+	if err != nil || mac.String() == c.state[i].mac {
+		return
+	}
+	slog.Info("backend MAC changed", "node", c.Nodes[i].Name, "from", c.state[i].mac, "to", mac)
+	if err := c.useBackend(i); err != nil {
+		slog.Warn("rewrite backend", "node", c.Nodes[i].Name, "err", err)
+	}
 }
 
 func (c *Controller) healthyNames() []string {

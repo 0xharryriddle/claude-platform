@@ -17,12 +17,17 @@ import (
 )
 
 type fakeMaps struct {
+	macs   map[uint32]string
 	log    []string
 	tables [][]uint32
 	purged []uint32
 }
 
 func (f *fakeMaps) SetBackend(i uint32, b Backend) error {
+	if f.macs == nil {
+		f.macs = map[uint32]string{}
+	}
+	f.macs[i] = b.MAC.String()
 	f.log = append(f.log, "backend "+strconv.Itoa(int(i)))
 	return nil
 }
@@ -250,5 +255,24 @@ func TestCheckHTTP(t *testing.T) {
 	closed.AdminPort = 1
 	if got := check(context.Background(), closed); got != Dead {
 		t.Errorf("closed port: %v, want Dead", got)
+	}
+}
+
+// A recreated L7 container comes back with a new MAC while the L4's ARP cache
+// may still hold the old one; the controller must follow the change.
+func TestMACChangeRewritesBackend(t *testing.T) {
+	h := newHarness("maglev")
+	mac := net.HardwareAddr{2, 0, 0, 0, 0, 1}
+	h.c.Resolve = func(netip.Addr) (net.HardwareAddr, error) { return mac, nil }
+	h.tick(t, 2)
+	mac = net.HardwareAddr{2, 0, 0, 0, 0, 9}
+	h.tick(t, 1)
+	if h.maps.macs[1] != mac.String() {
+		t.Fatalf("backend 1 still has MAC %s", h.maps.macs[1])
+	}
+	writes := len(h.maps.log)
+	h.tick(t, 3)
+	if len(h.maps.log) != writes {
+		t.Fatalf("backends rewritten without a change: %v", h.maps.log[writes:])
 	}
 }

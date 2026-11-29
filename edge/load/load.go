@@ -33,7 +33,7 @@ type Options struct {
 }
 
 // Percentiles of a latency distribution.
-type Percentiles struct{ P50, P99, Max time.Duration }
+type Percentiles struct{ P50, P99, Max, Mean time.Duration }
 
 // Result of a run.
 type Result struct {
@@ -199,7 +199,11 @@ func percentiles(d []time.Duration) Percentiles {
 	}
 	slices.Sort(d)
 	at := func(q float64) time.Duration { return d[min(len(d)-1, int(q*float64(len(d))))] }
-	return Percentiles{P50: at(0.50), P99: at(0.99), Max: d[len(d)-1]}
+	var sum time.Duration
+	for _, x := range d {
+		sum += x
+	}
+	return Percentiles{P50: at(0.50), P99: at(0.99), Max: d[len(d)-1], Mean: sum / time.Duration(len(d))}
 }
 
 // JSON renders the result as one line for lab/results.jsonl.
@@ -208,7 +212,7 @@ func (r Result) JSON(label string) []byte {
 	b, _ := json.Marshal(map[string]any{
 		"label": label, "ok": r.OK, "http_errors": r.HTTPErrors, "broken": r.Broken, "conn_errors": r.ConnErrors,
 		"ttfb_p50_ms": ms(r.TTFB.P50), "ttfb_p99_ms": ms(r.TTFB.P99),
-		"total_p50_ms": ms(r.Total.P50), "total_p99_ms": ms(r.Total.P99), "total_max_ms": ms(r.Total.Max),
+		"total_p50_ms": ms(r.Total.P50), "total_p99_ms": ms(r.Total.P99), "total_max_ms": ms(r.Total.Max), "total_mean_ms": ms(r.Total.Mean),
 		"backends": r.Backends, "l7s": r.L7s, "broken_l7s": r.BrokenL7s,
 	})
 	return b

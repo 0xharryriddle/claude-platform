@@ -2,6 +2,7 @@ package load
 
 import (
 	"context"
+	"time"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -59,7 +60,14 @@ func TestLoadRecordsBackends(t *testing.T) {
 	if r.Backends["b1"] != 3 || r.L7s["l7-x"] != 3 || r.OK != 3 {
 		t.Fatalf("%+v", r)
 	}
-	if r.Total.P50 <= 0 || r.TTFB.P99 <= 0 {
+	if r.Total.P50 <= 0 || r.TTFB.P99 <= 0 || r.Total.Mean <= 0 {
 		t.Fatalf("percentiles not recorded: %+v", r)
+	}
+}
+
+func TestPercentiles(t *testing.T) {
+	p := percentiles([]time.Duration{4, 1, 3, 2})
+	if p.P50 != 3 || p.Max != 4 || p.Mean != 2 { // mean 2.5 truncated
+		t.Fatalf("%+v", p)
 	}
 }

@@ -30,7 +30,7 @@ func main() {
 	r := load.Run(context.Background(), o)
 	fmt.Printf("%s: ok=%d http_errors=%d broken=%d conn_errors=%d in %s\n",
 		*label, r.OK, r.HTTPErrors, r.Broken, r.ConnErrors, time.Since(start).Round(time.Millisecond))
-	fmt.Printf("  ttfb p50=%s p99=%s  total p50=%s p99=%s max=%s\n", r.TTFB.P50, r.TTFB.P99, r.Total.P50, r.Total.P99, r.Total.Max)
+	fmt.Printf("  ttfb p50=%s p99=%s  total p50=%s p99=%s max=%s mean=%s\n", r.TTFB.P50, r.TTFB.P99, r.Total.P50, r.Total.P99, r.Total.Max, r.Total.Mean)
 	fmt.Printf("  backends %v  l7s %v  broken by l7 %v\n", r.Backends, r.L7s, r.BrokenL7s)
 	line := r.JSON(*label)
 	fmt.Println(string(line))
