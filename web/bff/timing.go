@@ -22,11 +22,11 @@ type timings struct {
 // withTimings returns ctx carrying an httptrace that fills the returned timings.
 func withTimings(ctx context.Context) (context.Context, *timings) {
 	t := &timings{}
-	since := func(start time.Time, dst *time.Duration) {
+	since := func(start *time.Time, dst *time.Duration) {
 		t.mu.Lock()
 		defer t.mu.Unlock()
 		if !start.IsZero() {
-			*dst = time.Since(start)
+			*dst = time.Since(*start)
 		}
 	}
 	mark := func(dst *time.Time) {
@@ -36,11 +36,11 @@ func withTimings(ctx context.Context) (context.Context, *timings) {
 	}
 	return httptrace.WithClientTrace(ctx, &httptrace.ClientTrace{
 		DNSStart:          func(httptrace.DNSStartInfo) { mark(&t.dnsAt) },
-		DNSDone:           func(httptrace.DNSDoneInfo) { since(t.dnsAt, &t.dns) },
+		DNSDone:           func(httptrace.DNSDoneInfo) { since(&t.dnsAt, &t.dns) },
 		ConnectStart:      func(string, string) { mark(&t.connAt) },
-		ConnectDone:       func(string, string, error) { since(t.connAt, &t.connect) },
+		ConnectDone:       func(string, string, error) { since(&t.connAt, &t.connect) },
 		TLSHandshakeStart: func() { mark(&t.tlsAt) },
-		TLSHandshakeDone:  func(tls.ConnectionState, error) { since(t.tlsAt, &t.tls) },
+		TLSHandshakeDone:  func(tls.ConnectionState, error) { since(&t.tlsAt, &t.tls) },
 		GotConn: func(info httptrace.GotConnInfo) {
 			if info.Reused { // a dial raced by this request may have filled them; not this request's cost
 				t.mu.Lock()
@@ -49,7 +49,7 @@ func withTimings(ctx context.Context) (context.Context, *timings) {
 			}
 		},
 		WroteRequest:         func(httptrace.WroteRequestInfo) { mark(&t.wroteAt) },
-		GotFirstResponseByte: func() { since(t.wroteAt, &t.ttfb) },
+		GotFirstResponseByte: func() { since(&t.wroteAt, &t.ttfb) },
 	}), t
 }
 

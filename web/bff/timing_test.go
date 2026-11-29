@@ -58,3 +58,24 @@ func TestProxySetsServerTiming(t *testing.T) {
 		t.Fatalf("Server-Timing %q", h)
 	}
 }
+
+// Happy eyeballs dials IPv4 and IPv6 in parallel, so connect hooks run on
+// several goroutines at once; under -race this must stay clean.
+func TestTimingHooksConcurrent(t *testing.T) {
+	ctx, tm := withTimings(context.Background())
+	tr := httptrace.ContextClientTrace(ctx)
+	done := make(chan struct{})
+	for range 4 {
+		go func() {
+			defer func() { done <- struct{}{} }()
+			for range 200 {
+				tr.ConnectStart("tcp", "x")
+				tr.ConnectDone("tcp", "x", nil)
+			}
+		}()
+	}
+	for range 4 {
+		<-done
+	}
+	_ = tm.header()
+}
