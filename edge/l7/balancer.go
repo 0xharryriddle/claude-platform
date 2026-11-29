@@ -111,13 +111,14 @@ var ErrNoBackend = errors.New("no backend available")
 type Pool struct {
 	Backends []*Backend
 	Policy   Policy
+	Outlier  *Outlier // optional
 }
 
 // Available returns the backends that may take requests.
 func (p *Pool) Available() []*Backend {
 	out := make([]*Backend, 0, len(p.Backends))
 	for _, b := range p.Backends {
-		if !b.down.Load() {
+		if !b.down.Load() && (p.Outlier == nil || !p.Outlier.Ejected(b)) {
 			out = append(out, b)
 		}
 	}
@@ -133,5 +134,12 @@ func (p *Pool) Acquire() (*Backend, func(ok bool), error) {
 	}
 	b.inflight.Add(1)
 	var once sync.Once
-	return b, func(ok bool) { once.Do(func() { b.inflight.Add(-1) }) }, nil
+	return b, func(ok bool) {
+		once.Do(func() {
+			b.inflight.Add(-1)
+			if p.Outlier != nil {
+				p.Outlier.Report(b, ok, len(p.Backends))
+			}
+		})
+	}, nil
 }

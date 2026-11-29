@@ -65,7 +65,7 @@ func run(c config) error {
 	if err != nil {
 		return err
 	}
-	pool := &l7.Pool{Backends: bs, Policy: policy}
+	pool := &l7.Pool{Backends: bs, Policy: policy, Outlier: &l7.Outlier{}}
 	gw := &l7.Gateway{Pool: pool, Transport: l7.NewTransport()}
 	srv := &http.Server{
 		Addr:              c.listen,
@@ -77,8 +77,13 @@ func run(c config) error {
 	admin.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })
 	admin.HandleFunc("/metrics", func(w http.ResponseWriter, _ *http.Request) {
 		fmt.Fprintf(w, "edge_l7_inflight %d\nedge_l7_response_bytes_total %d\n", gw.Inflight(), gw.BytesSent())
+		avail := map[*l7.Backend]bool{}
+		for _, b := range pool.Available() {
+			avail[b] = true
+		}
 		for _, b := range pool.Backends {
 			fmt.Fprintf(w, "edge_l7_backend_inflight{backend=%q} %d\n", b.Name, b.Inflight())
+			fmt.Fprintf(w, "edge_l7_backend_available{backend=%q} %d\n", b.Name, map[bool]int{false: 0, true: 1}[avail[b]])
 		}
 	})
 	go func() {
@@ -88,6 +93,7 @@ func run(c config) error {
 	}()
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
+	go l7.RunHealth(ctx, pool, &http.Client{Timeout: 500 * time.Millisecond}, time.Second)
 	errc := make(chan error, 1)
 	go func() { errc <- srv.ListenAndServeTLS(c.cert, c.key) }()
 	slog.Info("l7 listening", "addr", c.listen, "policy", c.policy, "backends", len(bs))
