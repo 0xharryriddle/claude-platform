@@ -2,6 +2,7 @@
 # Builds the lab image and starts every node.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+scripts/gen-ca.sh
 docker compose build
 export BFD=0
 [[ "${1:-}" == --bfd ]] && export BFD=1

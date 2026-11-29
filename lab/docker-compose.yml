@@ -6,7 +6,7 @@ x-node: &node
   image: edge-lab
   privileged: true
   init: true
-  volumes: ["./bird:/etc/bird-lab:ro"]
+  volumes: ["./bird:/etc/bird-lab:ro", "./certs:/certs:ro"]
 
 services:
   client:
@@ -77,7 +77,7 @@ services:
     container_name: l7-a1
     hostname: l7-a1
     environment: {GW: 10.1.0.2}
-    command: ["l7"]
+    command: ["l7", "l7", "--backends", "backend-1=http://10.9.0.31:8000,backend-2=http://10.9.0.32:8000,backend-3=http://10.9.0.33:8000", "--policy", "${POLICY:-p2c}", "--drain-window", "${DRAIN_WINDOW:-20s}"]
     networks:
       pop-a: {ipv4_address: 10.1.0.21}
       backbone: {ipv4_address: 10.9.0.21}
@@ -86,7 +86,7 @@ services:
     container_name: l7-a2
     hostname: l7-a2
     environment: {GW: 10.1.0.2}
-    command: ["l7"]
+    command: ["l7", "l7", "--backends", "backend-1=http://10.9.0.31:8000,backend-2=http://10.9.0.32:8000,backend-3=http://10.9.0.33:8000", "--policy", "${POLICY:-p2c}", "--drain-window", "${DRAIN_WINDOW:-20s}"]
     networks:
       pop-a: {ipv4_address: 10.1.0.22}
       backbone: {ipv4_address: 10.9.0.22}
@@ -95,7 +95,7 @@ services:
     container_name: l7-a3
     hostname: l7-a3
     environment: {GW: 10.1.0.2}
-    command: ["l7"]
+    command: ["l7", "l7", "--backends", "backend-1=http://10.9.0.31:8000,backend-2=http://10.9.0.32:8000,backend-3=http://10.9.0.33:8000", "--policy", "${POLICY:-p2c}", "--drain-window", "${DRAIN_WINDOW:-20s}"]
     networks:
       pop-a: {ipv4_address: 10.1.0.23}
       backbone: {ipv4_address: 10.9.0.23}
@@ -104,7 +104,7 @@ services:
     container_name: l7-b1
     hostname: l7-b1
     environment: {GW: 10.2.0.2}
-    command: ["l7"]
+    command: ["l7", "l7", "--backends", "backend-1=http://10.9.0.31:8000,backend-2=http://10.9.0.32:8000,backend-3=http://10.9.0.33:8000", "--policy", "${POLICY:-p2c}", "--drain-window", "${DRAIN_WINDOW:-20s}"]
     networks:
       pop-b: {ipv4_address: 10.2.0.21}
       backbone: {ipv4_address: 10.9.0.24}
@@ -113,7 +113,7 @@ services:
     container_name: l7-b2
     hostname: l7-b2
     environment: {GW: 10.2.0.2}
-    command: ["l7"]
+    command: ["l7", "l7", "--backends", "backend-1=http://10.9.0.31:8000,backend-2=http://10.9.0.32:8000,backend-3=http://10.9.0.33:8000", "--policy", "${POLICY:-p2c}", "--drain-window", "${DRAIN_WINDOW:-20s}"]
     networks:
       pop-b: {ipv4_address: 10.2.0.22}
       backbone: {ipv4_address: 10.9.0.25}
@@ -121,21 +121,21 @@ services:
     <<: *node
     container_name: backend-1
     hostname: backend-1
-    command: ["backend"]
+    command: ["backend", "backend", "--name", "backend-1"]
     networks:
       backbone: {ipv4_address: 10.9.0.31}
   backend-2:
     <<: *node
     container_name: backend-2
     hostname: backend-2
-    command: ["backend"]
+    command: ["backend", "backend", "--name", "backend-2"]
     networks:
       backbone: {ipv4_address: 10.9.0.32}
   backend-3:
     <<: *node
     container_name: backend-3
     hostname: backend-3
-    command: ["backend"]
+    command: ["backend", "backend", "--name", "backend-3"]
     networks:
       backbone: {ipv4_address: 10.9.0.33}
 

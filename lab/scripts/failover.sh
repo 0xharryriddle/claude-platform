@@ -5,8 +5,8 @@
 # until requests succeed through PoP B. Run after up.sh, or up.sh --bfd.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-URL=${URL:-http://10.100.0.1:443/}
-CURL_ARGS=${CURL_ARGS:-}
+URL=${URL:-https://10.100.0.1/v1/models}
+CURL_ARGS=${CURL_ARGS:---cacert /certs/ca.pem}
 # Precondition: the isp routes the VIP through PoP A.
 for _ in $(seq 1 60); do docker exec isp ip route show 10.100.0.1 | grep -q 10.0.1.3 && break; sleep 1; done
 docker exec isp ip route show 10.100.0.1 | grep -q 10.0.1.3 || { echo "FAIL: isp does not route the VIP via PoP A" >&2; exit 1; }
