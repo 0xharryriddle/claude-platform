@@ -1,0 +1,7 @@
+*
+!web/
+web/ui/node_modules
+web/ui/coverage
+web/ui/test-results
+web/ui/playwright-report
+web/bff/dist

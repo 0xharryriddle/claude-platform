@@ -1,0 +1,1 @@
+{"targets": [{"name": "local", "url": "http://127.0.0.1:18000", "models": ["fake-model"]}]}

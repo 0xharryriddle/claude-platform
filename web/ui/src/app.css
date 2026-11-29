@@ -1,0 +1,18 @@
+@import "tailwindcss";
+@import "./lib/theme.css";
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-g3: var(--g3);
+  --color-g6: var(--g6);
+  --color-g10: var(--g10);
+  --color-g20: var(--g20);
+  --color-g40: var(--g40);
+  --color-g60: var(--g60);
+}
+
+html, body, #app { height: 100%; }
+body { background: var(--bg); color: var(--fg); }

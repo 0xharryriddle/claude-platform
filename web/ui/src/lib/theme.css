@@ -1,0 +1,25 @@
+/* Two seed colours per scheme; every grey is mixed from them (the idea, not
+   the code, comes from Open WebUI's two-colour themes). */
+:root {
+  color-scheme: light dark;
+  --bg: oklch(0.99 0.003 80);
+  --fg: oklch(0.22 0.01 60);
+  --accent: oklch(0.58 0.14 40);
+  --danger: oklch(0.55 0.19 25);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: oklch(0.19 0.006 60);
+    --fg: oklch(0.94 0.006 80);
+    --accent: oklch(0.72 0.13 45);
+    --danger: oklch(0.7 0.17 25);
+  }
+}
+:root {
+  --g3: color-mix(in oklab, var(--fg) 3%, var(--bg));
+  --g6: color-mix(in oklab, var(--fg) 6%, var(--bg));
+  --g10: color-mix(in oklab, var(--fg) 10%, var(--bg));
+  --g20: color-mix(in oklab, var(--fg) 20%, var(--bg));
+  --g40: color-mix(in oklab, var(--fg) 40%, var(--bg));
+  --g60: color-mix(in oklab, var(--fg) 60%, var(--bg));
+}

@@ -1,0 +1,5 @@
+{"targets": [
+  {"name": "direct", "url": "http://127.0.0.1:8080", "key_env": "PLATFORM_API_KEY",
+   "models": ["smollm2-135m-instruct"]},
+  {"name": "local", "url": "http://127.0.0.1:8000", "models": ["fake-model"]}
+]}

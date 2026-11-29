@@ -23,6 +23,24 @@ type Server struct {
 	latency    time.Duration
 	tokenDelay time.Duration
 	errorRate  float64
+	errStatus  int
+}
+
+// SetErrorStatus sets the status of injected failures (default 500); 429 is
+// answered as rate_limit_error with retry-after: 1.
+func (s *Server) SetErrorStatus(code int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.errStatus = code
+}
+
+func (s *Server) errorStatus() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.errStatus == 0 {
+		return http.StatusInternalServerError
+	}
+	return s.errStatus
 }
 
 // SetBehaviour sets the delay before the first byte, between tokens, and the
@@ -68,6 +86,7 @@ func (s *Server) admin(w http.ResponseWriter, r *http.Request) {
 		LatencyMS    *int     `json:"latency_ms"`
 		TokenDelayMS *int     `json:"token_delay_ms"`
 		ErrorRate    *float64 `json:"error_rate"`
+		ErrorStatus  *int     `json:"error_status"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&in); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid_request_error", err.Error())
@@ -84,6 +103,9 @@ func (s *Server) admin(w http.ResponseWriter, r *http.Request) {
 		er = *in.ErrorRate
 	}
 	s.SetBehaviour(lat, td, er)
+	if in.ErrorStatus != nil {
+		s.SetErrorStatus(*in.ErrorStatus)
+	}
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -105,7 +127,12 @@ func (s *Server) messages(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if rand.Float64() < errorRate {
-		writeError(w, http.StatusInternalServerError, "api_error", "injected failure")
+		if code := s.errorStatus(); code == http.StatusTooManyRequests {
+			w.Header().Set("retry-after", "1")
+			writeError(w, code, "rate_limit_error", "injected rate limit")
+		} else {
+			writeError(w, code, "api_error", "injected failure")
+		}
 		return
 	}
 	n := max(req.MaxTokens, 0)

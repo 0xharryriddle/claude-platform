@@ -497,6 +497,8 @@ flowchart TB
 <h2 id="c7">7. Layer 1: Client</h2>
 <p>Client không chỉ là giao diện. Nó gánh ba trách nhiệm kiến trúc: <b>giữ trạng thái hội thoại</b> (để server stateless), <b>sắp xếp payload để tối đa hoá cache</b>, và <b>xử lý lỗi mạng</b>.</p>
 
+<div class="box ex" style="border-style:solid"><b class="lbl" style="color:var(--accent)">Đã build trong <code>web/</code></b>
+<p>Chương này được hiện thực bằng một ứng dụng Svelte một trang, phục vụ bởi một backend-for-frontend nhỏ viết bằng Go: BFF giữ API key, proxy tới một target có tên (Messages API trực tiếp, hoặc VIP anycast của lab Edge) và báo thời gian upstream qua <code>Server-Timing</code>. Hội thoại là cây có nhánh; hàm dựng request đặt <code>cache_control</code> ở system prompt và lượt áp chót; parser SSE giữ đúng dòng và ký tự UTF-8 bị cắt giữa hai chunk; nút Stop huỷ request tới tận upstream. Mỗi câu trả lời có panel soi: header đường đi (<code>request-id</code>, <code>traceparent</code>, <code>x-l7</code>, <code>x-backend</code>), biểu đồ thời gian nối chặng BFF với chặng trình duyệt, usage và event thô. Khác với phác thảo bên dưới: không tự retry (lỗi được hiện ra, có nút Retry và đếm ngược <code>retry-after</code>), và "tiếp tục bằng prefill" ở §7.3 không có vì template của Messages API đóng lượt assistant cuối. Xem <a href="../web/README.vi.md">web/README.vi.md</a>.</p></div>
 <h3>7.1 Context builder</h3>
 <div class="box mech"><b class="lbl">Cơ chế</b>
 <p>Client giữ cây hội thoại (người dùng có thể sửa một lượt cũ, tạo nhánh mới). Mỗi lượt, nó chọn nhánh hiện tại và đóng gói theo thứ tự từ ít thay đổi nhất tới thay đổi nhiều nhất:</p>

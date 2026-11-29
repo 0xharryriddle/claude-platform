@@ -496,6 +496,8 @@ flowchart TB
 <h2 id="c7">7. Client Layer</h2>
 <p>The client is more than a UI. It carries three architectural responsibilities: <b>holding conversation state</b> (so the server can stay stateless), <b>ordering the payload to maximise cache hits</b>, and <b>handling network failures</b>.</p>
 
+<div class="box ex" style="border-style:solid"><b class="lbl" style="color:var(--accent)">Built in <code>web/</code></b>
+<p>This chapter is implemented as a Svelte single-page app served by a small Go backend-for-frontend that holds the API key, proxies to a named target (the Messages API directly, or the Edge lab's anycast VIP) and reports its upstream timings in <code>Server-Timing</code>. The conversation is a tree with branches; the request builder places <code>cache_control</code> on the system prompt and the second-to-last turn; the SSE parser keeps lines and UTF-8 characters split across chunks; Stop cancels the request end to end. Every answer has an inspector: route headers (<code>request-id</code>, <code>traceparent</code>, <code>x-l7</code>, <code>x-backend</code>), a waterfall joining the BFF's and the browser's timings, usage and the raw events. Differences from the sketch below: there are no automatic retries (errors are shown, with a Retry button and a <code>retry-after</code> countdown), and §7.3's "continue by prefill" is not offered because the Messages API template closes a trailing assistant turn. See <a href="../web/README.md">web/README.md</a>.</p></div>
 <h3>7.1 Context builder</h3>
 <div class="box mech"><b class="lbl">Mechanism</b>
 <p>The client keeps a conversation tree (users can edit an old turn and create a new branch). Each turn it picks the current branch and packs it from the least to the most frequently changing part:</p>
