@@ -126,3 +126,30 @@ func TestServesH2C(t *testing.T) {
 		t.Fatalf("proto %s status %d", resp.Proto, resp.StatusCode)
 	}
 }
+
+func TestErrorStatus429(t *testing.T) {
+	s, ts := newServer(t)
+	s.SetBehaviour(0, 0, 1)
+	s.SetErrorStatus(429)
+	resp := post(t, ts.URL, `{"max_tokens":1,"messages":[]}`)
+	var e struct{ Error struct{ Type string } }
+	json.NewDecoder(resp.Body).Decode(&e)
+	if resp.StatusCode != 429 || resp.Header.Get("retry-after") != "1" || e.Error.Type != "rate_limit_error" {
+		t.Fatalf("status %d retry-after %q type %q", resp.StatusCode, resp.Header.Get("retry-after"), e.Error.Type)
+	}
+}
+
+func TestAdminSetsErrorStatus(t *testing.T) {
+	s, ts := newServer(t)
+	s.SetBehaviour(0, 0, 1)
+	resp, err := http.Post(ts.URL+"/_admin", "application/json", strings.NewReader(`{"error_status":503}`))
+	if err != nil || resp.StatusCode != 204 {
+		t.Fatalf("admin: %v %v", err, resp)
+	}
+	resp = post(t, ts.URL, `{"max_tokens":1,"messages":[]}`)
+	var e struct{ Error struct{ Type string } }
+	json.NewDecoder(resp.Body).Decode(&e)
+	if resp.StatusCode != 503 || e.Error.Type != "api_error" || resp.Header.Get("retry-after") != "" {
+		t.Fatalf("status %d type %q", resp.StatusCode, e.Error.Type)
+	}
+}

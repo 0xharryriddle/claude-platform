@@ -15,9 +15,11 @@ func main() {
 	latency := flag.Duration("latency", 0, "delay before the first byte")
 	tokenDelay := flag.Duration("token-delay", 20e6, "delay between streamed tokens")
 	errorRate := flag.Float64("error-rate", 0, "fraction of requests answered 500")
+	errorStatus := flag.Int("error-status", 500, "status of injected failures (429 adds retry-after)")
 	flag.Parse()
 	s := &backend.Server{Name: *name}
 	s.SetBehaviour(*latency, *tokenDelay, *errorRate)
+	s.SetErrorStatus(*errorStatus)
 	srv := backend.NewHTTPServer(s)
 	srv.Addr = *listen
 	slog.Info("backend listening", "name", *name, "addr", *listen)

@@ -49,7 +49,8 @@ func proxy(w http.ResponseWriter, r *http.Request, t *target) {
 		writeError(w, http.StatusBadRequest, "invalid_request_error", "request body is not JSON")
 		return
 	}
-	req, err := http.NewRequestWithContext(r.Context(), http.MethodPost, t.base.JoinPath("v1/messages").String(), bytes.NewReader(body))
+	ctx, tm := withTimings(r.Context())
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, t.base.JoinPath("v1/messages").String(), bytes.NewReader(body))
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "api_error", err.Error())
 		return
@@ -74,6 +75,7 @@ func proxy(w http.ResponseWriter, r *http.Request, t *target) {
 			h.Set(k, v)
 		}
 	}
+	h.Set("Server-Timing", tm.header())
 	if h.Get("request-id") == "" {
 		h.Set("request-id", id)
 	}
