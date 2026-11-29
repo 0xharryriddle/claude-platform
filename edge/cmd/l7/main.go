@@ -73,8 +73,9 @@ func run(c config) error {
 		ReadHeaderTimeout: 10 * time.Second,
 		TLSConfig:         &tls.Config{MinVersion: tls.VersionTLS13, NextProtos: []string{"h2", "http/1.1"}},
 	}
+	drainer := &l7.Drainer{Server: srv, Gateway: gw, Delay: c.drainDelay, Window: c.drainWindow}
 	admin := http.NewServeMux()
-	admin.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })
+	admin.HandleFunc("/healthz", drainer.Healthz)
 	admin.HandleFunc("/metrics", func(w http.ResponseWriter, _ *http.Request) {
 		fmt.Fprintf(w, "edge_l7_inflight %d\nedge_l7_response_bytes_total %d\n", gw.Inflight(), gw.BytesSent())
 		avail := map[*l7.Backend]bool{}
@@ -101,6 +102,8 @@ func run(c config) error {
 	case err := <-errc:
 		return err
 	case <-ctx.Done():
-		return srv.Close()
+		stop() // a second signal kills the process
+		_, err := drainer.Drain(context.Background())
+		return err
 	}
 }

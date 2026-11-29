@@ -17,3 +17,7 @@ be=$(printf '%s' "$out" | awk -F': ' 'tolower($1)=="x-backend"{print $2}' | tr -
 echo "response: $status via $l7 -> $be"
 [[ $status == "HTTP/2 200"* ]] && grep -q "event: message_stop" <<<"$out" && [[ -n $be ]] \
   || { echo "FAIL: no complete stream through the VIP" >&2; printf '%s\n' "$out" | head -20 >&2; exit 1; }
+# A request body far larger than one packet (MSS against the 1480/1500 MTUs).
+big=$(docker exec client edgeload --requests 1 --concurrency 1 --stream=false --body-bytes 200000 --max-tokens 5 --label big-body | head -1)
+echo "200 KB body: $big"
+[[ $big == *"ok=1 "* ]] || { echo "FAIL: large request body" >&2; exit 1; }

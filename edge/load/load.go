@@ -39,7 +39,9 @@ type Percentiles struct{ P50, P99, Max time.Duration }
 type Result struct {
 	OK, HTTPErrors, Broken, ConnErrors int
 	TTFB, Total                        Percentiles
-	Backends                           map[string]int
+	Backends                           map[string]int // by x-backend
+	L7s                                map[string]int // by x-l7
+	BrokenL7s                          map[string]int // broken streams by x-l7
 }
 
 type outcome int
@@ -54,7 +56,7 @@ const (
 type sample struct {
 	out         outcome
 	ttfb, total time.Duration
-	backend     string
+	backend, l7 string
 }
 
 // Run sends requests with Concurrency workers, each with its own connection
@@ -131,7 +133,7 @@ func one(ctx context.Context, c *http.Client, url string, body []byte, stream bo
 		return sample{out: connError}
 	}
 	defer resp.Body.Close()
-	s := sample{backend: resp.Header.Get("x-backend")}
+	s := sample{backend: resp.Header.Get("x-backend"), l7: resp.Header.Get("x-l7")}
 	if resp.StatusCode != http.StatusOK {
 		io.Copy(io.Discard, resp.Body)
 		s.out = httpError
@@ -162,7 +164,7 @@ func one(ctx context.Context, c *http.Client, url string, body []byte, stream bo
 }
 
 func aggregate(samples []sample) Result {
-	res := Result{Backends: map[string]int{}}
+	res := Result{Backends: map[string]int{}, L7s: map[string]int{}, BrokenL7s: map[string]int{}}
 	var ttfb, total []time.Duration
 	for _, s := range samples {
 		switch s.out {
@@ -174,11 +176,17 @@ func aggregate(samples []sample) Result {
 			res.HTTPErrors++
 		case broken:
 			res.Broken++
+			if s.l7 != "" {
+				res.BrokenL7s[s.l7]++
+			}
 		case connError:
 			res.ConnErrors++
 		}
 		if s.backend != "" {
 			res.Backends[s.backend]++
+		}
+		if s.l7 != "" {
+			res.L7s[s.l7]++
 		}
 	}
 	res.TTFB, res.Total = percentiles(ttfb), percentiles(total)
@@ -201,7 +209,7 @@ func (r Result) JSON(label string) []byte {
 		"label": label, "ok": r.OK, "http_errors": r.HTTPErrors, "broken": r.Broken, "conn_errors": r.ConnErrors,
 		"ttfb_p50_ms": ms(r.TTFB.P50), "ttfb_p99_ms": ms(r.TTFB.P99),
 		"total_p50_ms": ms(r.Total.P50), "total_p99_ms": ms(r.Total.P99), "total_max_ms": ms(r.Total.Max),
-		"backends": r.Backends,
+		"backends": r.Backends, "l7s": r.L7s, "broken_l7s": r.BrokenL7s,
 	})
 	return b
 }

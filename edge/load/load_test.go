@@ -49,10 +49,14 @@ func TestLoadCountsBrokenStreams(t *testing.T) {
 }
 
 func TestLoadRecordsBackends(t *testing.T) {
-	s := httptest.NewServer(&backend.Server{Name: "b1"})
+	b := &backend.Server{Name: "b1"}
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("x-l7", "l7-x")
+		b.ServeHTTP(w, r)
+	}))
 	defer s.Close()
 	r := Run(context.Background(), Options{URL: s.URL, Concurrency: 2, Requests: 3, MaxTokens: 2})
-	if r.Backends["b1"] != 3 || r.OK != 3 {
+	if r.Backends["b1"] != 3 || r.L7s["l7-x"] != 3 || r.OK != 3 {
 		t.Fatalf("%+v", r)
 	}
 	if r.Total.P50 <= 0 || r.TTFB.P99 <= 0 {
