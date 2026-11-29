@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import Markdown from './Markdown.svelte';
+  import Inspector from './Inspector.svelte';
   import type { Message } from '../lib/types';
 
   let {
@@ -22,6 +23,7 @@
   let editing = $state(false);
   let draft = $state('');
   let copied = $state(false);
+  let inspecting = $state(false);
   let now = $state(Date.now());
   const tick = setInterval(() => (now = Date.now()), 1000);
   onDestroy(() => clearInterval(tick));
@@ -101,9 +103,11 @@
           >
         {:else}
           <button disabled={streaming} onclick={onRegenerate}>Regenerate</button>
+          {#if msg.meta}<button aria-expanded={inspecting} onclick={() => (inspecting = !inspecting)}>Inspect</button>{/if}
         {/if}
         <button onclick={copy}>{copied ? 'Copied' : 'Copy'}</button>
       </span>
     </div>
+    {#if inspecting && msg.meta}<Inspector meta={msg.meta} />{/if}
   {/if}
 </article>

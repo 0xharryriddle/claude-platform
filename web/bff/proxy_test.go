@@ -235,3 +235,15 @@ func TestSPAFallback(t *testing.T) {
 		t.Fatalf("no UI: status %d, want 503", resp.StatusCode)
 	}
 }
+
+func TestProxyEchoesTraceparent(t *testing.T) {
+	seen := make(chan string, 1)
+	_, bff := setup(t, func(w http.ResponseWriter, r *http.Request) {
+		seen <- r.Header.Get("traceparent")
+		w.Header().Set("traceparent", "00-upstream-should-not-win")
+	})
+	resp := post(t, bff.URL+"/api/messages?target=t", `{}`)
+	if sent := <-seen; resp.Header.Get("traceparent") != sent {
+		t.Fatalf("response traceparent %q, sent %q", resp.Header.Get("traceparent"), sent)
+	}
+}

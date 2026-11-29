@@ -59,7 +59,8 @@ func proxy(w http.ResponseWriter, r *http.Request, t *target) {
 	req.Header.Set("content-type", "application/json")
 	req.Header.Set("anthropic-version", "2023-06-01")
 	req.Header.Set("request-id", id)
-	req.Header.Set("traceparent", "00-"+randHex(16)+"-"+randHex(8)+"-01")
+	trace := "00-" + randHex(16) + "-" + randHex(8) + "-01"
+	req.Header.Set("traceparent", trace)
 	if t.key != "" {
 		req.Header.Set("x-api-key", t.key)
 	}
@@ -76,6 +77,7 @@ func proxy(w http.ResponseWriter, r *http.Request, t *target) {
 		}
 	}
 	h.Set("Server-Timing", tm.header())
+	h.Set("traceparent", trace) // the trace this request started, for the inspector
 	if h.Get("request-id") == "" {
 		h.Set("request-id", id)
 	}
