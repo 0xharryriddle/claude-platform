@@ -80,7 +80,7 @@ lab/
   scripts/                  up.sh, down.sh, gen-ca.sh and one script per measurement
 ```
 
-New dependencies: `github.com/cilium/ebpf`, `golang.org/x/net`. XDP code is compiled inside the image build, so the host needs only Docker and Go.
+New dependency: `github.com/cilium/ebpf`. (`golang.org/x/net` turned out unnecessary: Go 1.25's `net/http` serves and dials unencrypted HTTP/2.) XDP code is compiled inside the image build, so the host needs only Docker and Go.
 
 ## 4. Anycast and BGP
 
@@ -88,7 +88,7 @@ New dependencies: `github.com/cilium/ebpf`, `golang.org/x/net`. XDP code is comp
 - PoP routers merge equal paths into a multipath kernel route (ECMP) with `net.ipv4.fib_multipath_hash_policy=1` (5-tuple hash) and re-announce the VIP to `isp`.
 - `pop-b-rtr` prepends its AS twice, so `isp` prefers PoP A; PoP B takes over when A's route disappears.
 - Timers: hold 9 s / keepalive 3 s by default. BFD (300 ms × 3) is a lab flag, to compare failover times.
-- Hard failure is simulated with `docker pause pop-a-rtr` (no graceful withdraw); graceful withdraw with `birdc disable`.
+- Hard failure is simulated by dropping every packet on `pop-a-rtr` (iptables DROP on INPUT, FORWARD and OUTPUT: links stay up, no graceful withdraw). `docker pause` is not enough: it freezes BIRD but the kernel keeps forwarding. Graceful withdraw with `birdc disable`.
 
 ## 5. L4: XDP data plane and control plane
 
@@ -146,7 +146,7 @@ Each has a script in `lab/scripts/` that sets up the condition, runs `edgeload` 
 | # | Proves | Setup and expected result |
 |---|---|---|
 | 1 | Maglev balance and minimal disruption | Go test: with N = 3..64 backends and m = 65 537, slot counts per backend within 1 % of m/N; removing one backend moves only its slots. Contrast: `hash % N` moves about (N−1)/N of keys |
-| 2 | Anycast failover | `failover.sh`: steady new requests at 20/s; pause `pop-a-rtr`. Reports the gap until requests succeed via PoP B: about the hold time (≤ 9 s) without BFD, ≤ 1.5 s with BFD |
+| 2 | Anycast failover | `failover.sh`: steady new requests at 20/s; black-hole `pop-a-rtr`. Reports the gap until requests succeed via PoP B: about the hold time (≤ 9 s) without BFD, ≤ 1.5 s with BFD |
 | 3 | L4 changes do not break flows | `l4-churn.sh`: (a) 50 long streams, remove `l4-a2` from ECMP → 0 broken (the other L4 computes the same table). (b) Remove `l7-a3` as **dead** with the LRU off: Maglev breaks only `l7-a3`'s streams (≈ 1/3), `modulo` mode breaks ≈ 2/3 |
 | 4 | Draining loses nothing | `drain.sh`: 100 streams of about 10 s each, SIGTERM `l7-a1` → 0 failed streams, new requests avoid `l7-a1` within the drain delay. With streams longer than the window, only those are cut and counted |
 | 5 | DSR | `dsr.sh`: 20 large streamed responses; L4 per-backend bytes against L7 bytes sent. L4 sees only the client → server direction (≪ response bytes) |

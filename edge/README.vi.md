@@ -63,4 +63,33 @@ lab/scripts/test-priv.sh ./...                     # tất cả, gồm XDP qua B
 
 ## Kết quả
 
-RESULTS_PLACEHOLDER
+Đo trên máy này (Go 1.25, Docker Desktop 4.56, kernel VM 6.12, XDP generic
+mode), tất cả qua `lab/scripts/test-lab.sh` (8/8 PASS):
+
+- **Test:** 54 test Go, trong đó 7 test chạy chương trình XDP trên frame tự
+  dựng bằng `BPF_PROG_TEST_RUN`. Coverage **85,1 %** phần code viết tay
+  (67,4 % nếu tính cả binding bpf2go sinh tự động và phần nối dây `cmd/`).
+- **Maglev:** bỏ 1 trong 10 backend thì 10,2 % bảng đổi chủ (0,2 % thuộc
+  backend khác); `hash % N` đổi 90 %.
+- **Failover anycast** (pop-a-rtr bị "hố đen"): 5,3–8,5 s với hold timer 9 s,
+  khoảng 1 s với BFD (300 ms × 3; probe timeout 1 s nên đây là cận trên).
+- **L4 churn:** 50 stream, l4-a2 rời nhóm ECMP → 0 stream đứt. 90 stream,
+  l7-a3 chết khi tắt bảng flow → Maglev chỉ làm đứt stream của l7-a3 (27–36 %
+  tổng số), hash modulo làm đứt 67–72 % (của l7-a3 cộng một nửa số còn lại).
+- **Drain:** 100 stream khoảng 10 s, SIGTERM l7-a1 → 0 lỗi, kết nối mới chỉ
+  tới l7-a2/l7-a3. Với stream khoảng 30 s và cửa sổ 20 s → đúng 34 stream của
+  l7-a1 bị cắt, và l7-a1 ghi log `cut=34`.
+- **DSR:** 20 stream 2 000 token: L4 chỉ thấy 6,5–7,6 % số byte mà L7 gửi
+  (chiều client → server: request, ACK, bắt tay TLS).
+- **P2C** (backend-3 chậm gấp 5; 600 request, 30 đồng thời): random gửi 30 %
+  request vào backend chậm (trung bình 415 ms), round-robin 33 % (432 ms),
+  least 10 % (266 ms), P2C 12 % (282 ms); p99 của mọi policy đều khoảng
+  920 ms vì vẫn hơn 1 % request tới backend chậm. Khi có thông tin chính xác
+  tại chỗ, `least` tốt ngang P2C; mô phỏng herd (10 balancer dùng chung số liệu
+  tải làm mới mỗi 5 tick) cho thấy vì sao không dùng nó: đỉnh tải trung bình
+  189,8 với `least` so với 40,7 với P2C (tải trung bình 25). Với thông tin cũ
+  như vậy, random (32,9) còn nhỉnh hơn P2C.
+- **Outlier ejection** (backend-2 trả 500 cho mọi request): mỗi L7 ở PoP A
+  loại nó sau 5 lỗi; client thấy 15–16 lỗi trên 600 request (2,5 %).
+- Body request 200 KB đi qua được đường đóng gói (MTU 1480 phía client, 1500
+  trong PoP).

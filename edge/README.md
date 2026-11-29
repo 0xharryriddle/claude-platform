@@ -84,4 +84,42 @@ edge/l4/generate.sh                                # regenerate the bpf2go bindi
 
 ## Results
 
-RESULTS_PLACEHOLDER
+Measured on this machine (Go 1.25, Docker Desktop 4.56, VM kernel 6.12, XDP in
+generic mode), all by `lab/scripts/test-lab.sh` (8/8 PASS):
+
+- **Tests:** 54 Go tests, 7 of them run the XDP program on crafted frames with
+  `BPF_PROG_TEST_RUN`. Coverage **85.1 %** of handwritten code (67.4 % counting
+  the generated bpf2go bindings and the `cmd/` wiring that the lab exercises).
+- **Maglev:** removing 1 of 10 backends moves 10.2 % of the table (0.2 % of it
+  owned by other backends); `hash % N` moves 90 %.
+- **Anycast failover** (pop-a-rtr black-holed): 5.3–8.5 s with the 9 s hold
+  timer, about 1 s with BFD (300 ms × 3; probes time out after 1 s, so this is
+  an upper bound).
+- **L4 churn:** 50 streams, l4-a2 leaves the ECMP group → 0 broken. 90 streams,
+  l7-a3 dies with the flow table off → Maglev breaks only l7-a3's streams
+  (27–36 % of all), modulo hashing breaks 67–72 % (l7-a3's plus half of the
+  others).
+- **Drain:** 100 streams of ~10 s, SIGTERM to l7-a1 → 0 failed, new connections
+  reach only l7-a2/l7-a3. With ~30 s streams and a 20 s window → exactly
+  l7-a1's 34 streams are cut, and l7-a1 logs `cut=34`.
+- **DSR:** 20 streams of 2 000 tokens: L4 sees 6.5–7.6 % of the bytes the L7s
+  send (the client → server direction: requests, ACKs, TLS handshakes).
+- **P2C** (backend-3 5× slower; 600 requests, 30 concurrent):
+
+  | policy | requests to the slow backend | mean | p99 |
+  |---|---|---|---|
+  | random | 30 % | 415 ms | 925 ms |
+  | round-robin | 33 % | 432 ms | 922 ms |
+  | least | 10 % | 266 ms | 923 ms |
+  | p2c | 12 % | 282 ms | 923 ms |
+
+  p99 stays at the slow backend's latency for every policy (more than 1 % of
+  requests still reach it); P2C cuts its share and the mean. With exact local
+  information `least` is as good; the herd simulation (10 balancers sharing
+  load figures refreshed every 5 ticks) shows why it is not used: mean peak
+  load 189.8 for `least` against 40.7 for P2C (mean load 25). With information
+  that stale, plain random (32.9) does slightly better than P2C.
+- **Outlier ejection** (backend-2 answers 500 to everything): each PoP A L7
+  ejects it after 5 failures; clients see 15–16 errors in 600 requests (2.5 %).
+- A 200 KB request body crosses the encapsulated path (MTU 1480 on the client
+  side, 1500 inside the PoP).
