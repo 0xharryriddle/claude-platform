@@ -1,0 +1,17 @@
+# L4 node: announce the VIP to the PoP router. The static protocol starts
+# disabled; the l4 control plane enables it while an L7 is healthy.
+router id @OWN@;
+log stderr all;
+protocol device {}
+protocol static vip {
+  ipv4;
+  disabled yes;
+  route 10.100.0.1/32 blackhole;
+}
+protocol bgp rtr {
+  local @OWN@ as @AS@;
+  neighbor @PEER@ as @PEER_AS@;
+  hold time 9; keepalive time 3;
+  error wait time 1, 5; connect retry time 2;
+  ipv4 { import none; export where proto = "vip"; };
+}

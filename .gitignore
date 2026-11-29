@@ -1,3 +1,5 @@
 target/
 models/
 bench-results.jsonl
+lab/certs/
+lab/results.jsonl
