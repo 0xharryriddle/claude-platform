@@ -90,7 +90,7 @@ itself.
 
 ## Results
 
-- **BFF:** 15 Go tests, coverage **85.5 %**: key never echoed, targets hide
+- **BFF:** 16 Go tests, coverage **85.5 %**: key never echoed, targets hide
   URLs and keys, the first SSE event reaches the client before the upstream
   finishes, a client cancel cancels the upstream request, errors in the
   Anthropic envelope (400, 413, 502), `Server-Timing` with and without a

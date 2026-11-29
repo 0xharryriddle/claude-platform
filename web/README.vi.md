@@ -58,7 +58,7 @@ pnpm --dir web/ui test
 pnpm --dir web/ui build && pnpm --dir web/ui e2e   # Playwright, dùng Google Chrome có sẵn
 ```
 
-- **BFF:** 15 test Go, coverage **85,5 %**.
+- **BFF:** 16 test Go, coverage **85,5 %**.
 - **Logic UI:** 54 test Vitest trên `src/lib`, coverage **100 %** số dòng.
 - **Playwright:** 6 luồng PASS: stream, Stop giữ phần đã nhận, sửa câu hỏi tạo
   nhánh `2/2` và chuyển về được, reload còn lịch sử, 429 hiện
