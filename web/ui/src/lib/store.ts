@@ -28,21 +28,33 @@ export function createStore(storage: Storage, now: () => number = Date.now) {
   }
 
   const state = writable<State>(initial);
+  let latest = initial;
   let timer: ReturnType<typeof setTimeout> | undefined;
+
+  function save() {
+    clearTimeout(timer);
+    timer = undefined;
+    try {
+      storage.setItem(KEY, JSON.stringify(latest));
+      storageError.set(null);
+    } catch (e) {
+      storageError.set(`could not save chats: ${(e as Error).message}; they live in this tab only`);
+    }
+  }
+
+  // Throttled, not debounced: a stream changes the state on every token, and a
+  // debounce would postpone the save until the stream ends.
   let first = true;
   state.subscribe((s) => {
+    latest = s;
     if (first) return void (first = false);
-    if (readOnly) return;
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      try {
-        storage.setItem(KEY, JSON.stringify(s));
-        storageError.set(null);
-      } catch (e) {
-        storageError.set(`could not save chats: ${(e as Error).message}; they live in this tab only`);
-      }
-    }, SAVE_DELAY_MS);
+    if (!readOnly && timer === undefined) timer = setTimeout(save, SAVE_DELAY_MS);
   });
+
+  // flush saves a pending change now (the app calls it on pagehide).
+  function flush() {
+    if (timer !== undefined) save();
+  }
 
   function patchMessage(chatId: string, msgId: string, f: (m: Message) => Message) {
     state.update((s) => {
@@ -52,5 +64,5 @@ export function createStore(storage: Storage, now: () => number = Date.now) {
     });
   }
 
-  return { state, storageError, patchMessage };
+  return { state, storageError, patchMessage, flush };
 }

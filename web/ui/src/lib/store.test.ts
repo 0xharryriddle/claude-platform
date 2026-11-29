@@ -102,4 +102,37 @@ describe('createStore', () => {
     expect(get(s.state).chats.c1.history.messages.a.text).toBe('x');
     expect(get(s.state).chats.c1.updatedAt).toBe(42);
   });
+
+  it('saves during a steady stream of changes, at most every 300 ms', () => {
+    const st = new MemStorage();
+    const s = createStore(st);
+    s.state.update((v) => addChat(v, 'c1'));
+    for (let i = 0; i < 20; i++) {
+      vi.advanceTimersByTime(50); // a token every 50 ms for 1 s
+      s.patchMessage('c1', 'a', (m) => ({ ...m, text: m.text + 'x' }));
+    }
+    expect(st.setItem.mock.calls.length).toBeGreaterThanOrEqual(3);
+    expect(st.setItem.mock.calls.length).toBeLessThanOrEqual(4);
+    vi.advanceTimersByTime(300);
+    expect(JSON.parse(st.data.get('cp.chats')!).chats.c1.history.messages.a.text).toHaveLength(20);
+  });
+
+  it('flush writes pending changes at once', () => {
+    const st = new MemStorage();
+    const s = createStore(st);
+    s.state.update((v) => addChat(v, 'c1'));
+    s.flush();
+    expect(st.setItem).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(1000);
+    expect(st.setItem).toHaveBeenCalledTimes(1); // nothing left pending
+  });
+
+  it('flush never writes over unreadable data', () => {
+    const st = new MemStorage();
+    st.data.set('cp.chats', '{not json');
+    const s = createStore(st);
+    s.state.update((v) => addChat(v, 'c1'));
+    s.flush();
+    expect(st.setItem).not.toHaveBeenCalled();
+  });
 });

@@ -11,7 +11,7 @@
   import { runTurn } from './lib/turn';
   import type { Chat, History } from './lib/types';
 
-  const { state: chats, storageError, patchMessage } = createStore(localStorage);
+  const { state: chats, storageError, patchMessage, flush } = createStore(localStorage);
   let targets = $state<Target[]>([]);
   let targetsError = $state('');
   let selected = $state<string | null>(null);
@@ -112,6 +112,8 @@
     stream(chatId, userId, a);
   }
 </script>
+
+<svelte:window onpagehide={flush} />
 
 <div class="flex h-full">
   <Sidebar
