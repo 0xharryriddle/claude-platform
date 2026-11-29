@@ -10,5 +10,5 @@ x -d l7-a1 socat TCP-LISTEN:80,bind=10.100.0.1,fork,reuseaddr EXEC:/tmp/r.sh
 sleep 0.5
 x -d pop-a-rtr sh -c 'timeout 5 tcpdump -nn -c 6 -i any "host 10.0.0.10 and not ip proto 4" > /tmp/dump 2>/dev/null'
 sleep 0.5
-echo "response: $(x client c""url -s --max-time 3 http://10.100.0.1/)"
+r=$(x client c""url -s --max-time 3 http://10.100.0.1/ || true); echo "response: $r"; [[ $r == l7-* ]] || { echo "FAIL: no response through the VIP" >&2; exit 1; }
 sleep 1; x pop-a-rtr cat /tmp/dump
