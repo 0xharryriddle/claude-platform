@@ -2,4 +2,4 @@
 # Stops and removes the lab.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-docker compose down --remove-orphans
+docker compose --profile web down --remove-orphans   # --profile web: also the Web UI container
